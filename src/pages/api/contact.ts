@@ -52,14 +52,38 @@ export const POST: APIRoute = async ({ request, cookies }) => {
   const budget = readText(payload.budget);
   const message = readText(payload.message);
   const websiteUrl = readText(payload.website_url);
-  const validBudgets = new Set(['under-1000', '1000-5000', '5000-15000', '15000-plus']);
+  const validBudgets = new Set([
+    'under-500',
+    '500-1500',
+    '1500-5000',
+    '5000-15000',
+    '15000-plus',
+    'not-decided',
+    'under-1000',
+    '1000-5000',
+  ]);
   const validServices = new Set([
+    'Custom Software',
+    'Web App',
+    'SaaS',
+    'WordPress',
+    'WooCommerce',
+    'E-Commerce',
+    'Headless CMS',
+    'Cloud/DevOps',
+    'API',
+    'Mobile App',
+    'UI/UX',
+    'SEO',
+    'Performance',
+    'Security',
+    'Product Support',
+    'Tech Advisory',
+    'Not Sure Yet',
     'Web App Development',
     'AI & Automation',
-    'Mobile App',
     'Cloud & DevOps',
     'Lead Generation',
-    'Not Sure Yet',
   ]);
 
   if (

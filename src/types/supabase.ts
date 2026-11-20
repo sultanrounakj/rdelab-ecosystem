@@ -1,4 +1,5 @@
 export type ProfileRole = 'student' | 'genz' | 'client' | 'admin';
+export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[];
 
 type TableDefinition<Row, Insert, Update, Relationships = []> = {
   Row: Row;
@@ -117,6 +118,15 @@ type AIChatRow = {
   ai_mate?: string | null;
   content?: string | null;
   message?: string | null;
+  created_at: string;
+};
+
+type AgreementRow = {
+  agreement_id: string;
+  access_token_hash: string;
+  client: Json;
+  project: Json;
+  pricing: Json;
   created_at: string;
 };
 
@@ -297,9 +307,28 @@ export interface Database {
       blogs: TableDefinition<BlogRow, Partial<BlogRow>, Partial<BlogRow>>;
       posts: TableDefinition<BlogRow, Partial<BlogRow>, Partial<BlogRow>>;
       ai_chats: TableDefinition<AIChatRow, Partial<AIChatRow>, Partial<AIChatRow>>;
+      agreements: TableDefinition<
+        AgreementRow,
+        Omit<AgreementRow, 'created_at'> & { created_at?: string },
+        Partial<AgreementRow>
+      >;
     };
     Views: { [_ in never]: never };
-    Functions: { [_ in never]: never };
+    Functions: {
+      get_agreement_for_access: {
+        Args: {
+          p_agreement_id: string;
+          p_access_token_hash: string;
+        };
+        Returns: Array<{
+          agreement_id: string;
+          client: Json;
+          project: Json;
+          pricing: Json;
+          created_at: string;
+        }>;
+      };
+    };
     Enums: { [_ in never]: never };
     CompositeTypes: { [_ in never]: never };
   };

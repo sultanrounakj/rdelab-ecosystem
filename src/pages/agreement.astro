@@ -2,20 +2,20 @@
 import Layout from '../layouts/Layout.astro';
 import PublicFooter from '../components/PublicFooter.astro';
 import PublicNav from '../components/PublicNav.astro';
+import AgreementCalculator from '../components/AgreementCalculator';
 import { projectPackages } from '../lib/project-packages';
 
-const countryCodes = [
-  { code: '+91', country: 'India' },
-  { code: '+1', country: 'US / Canada' },
-  { code: '+44', country: 'UK' },
-  { code: '+971', country: 'UAE' },
-  { code: '+61', country: 'Australia' },
-];
+const packages = projectPackages.map(({ id, name, price, description }) => ({
+  id,
+  name,
+  price,
+  description,
+}));
 ---
 
 <Layout
   title="Generate Your Project Agreement"
-  description="Choose a project package and get an instant, transparent estimate with a clear 30/40/30 payment schedule."
+  description="Choose a project package and get a clear estimate with a live 40% kickoff deposit calculation."
   noindex={true}
 >
   <PublicNav />
@@ -33,268 +33,14 @@ const countryCodes = [
         Generate Your Project Agreement.
       </h1>
       <p class="mx-auto mt-5 max-w-2xl text-base leading-7 text-gray-600 md:text-lg">
-        Transparent pricing, instant scope, zero commitment. Pick a package and see your total.
+        Share the essentials, choose your package, and see your estimate update instantly.
       </p>
     </section>
 
-    <section class="relative mx-auto max-w-7xl px-6 pb-20 md:pb-24">
-      <form id="agreement-form" method="post" action="/agreement" class="grid items-start gap-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(340px,0.85fr)] lg:gap-8">
-        <div class="rounded-3xl border border-gray-100 bg-white p-6 shadow-xl shadow-indigo-950/5 md:p-9">
-          <div class="mb-8">
-            <p class="text-xs font-extrabold uppercase tracking-[0.18em] text-brand-secondary">Project details</p>
-            <h2 class="mt-2 text-2xl font-extrabold tracking-tight text-brand-text">Let's make it official.</h2>
-            <p class="mt-2 text-sm leading-6 text-gray-500">Share a few details to prepare your agreement summary.</p>
-          </div>
-
-          <div class="grid gap-5 sm:grid-cols-2">
-            <div>
-              <label for="client-name" class="mb-2 block text-sm font-bold text-brand-text">Client name <span class="text-brand-secondary">*</span></label>
-              <input id="client-name" name="clientName" type="text" autocomplete="name" required maxlength="120" placeholder="Your full name" class="w-full rounded-xl border border-gray-200 bg-gray-50/70 px-4 py-3.5 text-sm text-brand-text outline-none transition placeholder:text-gray-400 focus:border-brand-primary focus:bg-white focus:ring-4 focus:ring-brand-primary/10" />
-            </div>
-            <div>
-              <label for="company" class="mb-2 block text-sm font-bold text-brand-text">Company</label>
-              <input id="company" name="company" type="text" autocomplete="organization" maxlength="160" placeholder="Company or organization" class="w-full rounded-xl border border-gray-200 bg-gray-50/70 px-4 py-3.5 text-sm text-brand-text outline-none transition placeholder:text-gray-400 focus:border-brand-primary focus:bg-white focus:ring-4 focus:ring-brand-primary/10" />
-            </div>
-            <div>
-              <label for="client-email" class="mb-2 block text-sm font-bold text-brand-text">Email address <span class="text-brand-secondary">*</span></label>
-              <input id="client-email" name="email" type="email" autocomplete="email" required maxlength="254" placeholder="you@company.com" class="w-full rounded-xl border border-gray-200 bg-gray-50/70 px-4 py-3.5 text-sm text-brand-text outline-none transition placeholder:text-gray-400 focus:border-brand-primary focus:bg-white focus:ring-4 focus:ring-brand-primary/10" />
-            </div>
-            <div>
-              <label for="phone" class="mb-2 block text-sm font-bold text-brand-text">Phone <span class="text-brand-secondary">*</span></label>
-              <div class="flex gap-2">
-                <select id="phone-country-code" name="countryCode" aria-label="Phone country code" class="w-[116px] shrink-0 rounded-xl border border-gray-200 bg-gray-50/70 px-3 py-3.5 text-sm text-brand-text outline-none transition focus:border-brand-primary focus:bg-white focus:ring-4 focus:ring-brand-primary/10">
-                  {countryCodes.map((country) => (
-                    <option value={country.code}>{country.code} {country.country}</option>
-                  ))}
-                </select>
-                <input id="phone" name="phone" type="tel" inputmode="numeric" autocomplete="tel-national" required minlength="6" maxlength="15" pattern="[0-9]{6,15}" placeholder="9876543210" class="min-w-0 flex-1 rounded-xl border border-gray-200 bg-gray-50/70 px-4 py-3.5 text-sm text-brand-text outline-none transition placeholder:text-gray-400 focus:border-brand-primary focus:bg-white focus:ring-4 focus:ring-brand-primary/10" />
-              </div>
-            </div>
-          </div>
-
-          <div class="mt-5">
-            <label for="project-title" class="mb-2 block text-sm font-bold text-brand-text">Project title <span class="text-brand-secondary">*</span></label>
-            <input id="project-title" name="projectTitle" type="text" required maxlength="160" placeholder="e.g. Customer booking platform" class="w-full rounded-xl border border-gray-200 bg-gray-50/70 px-4 py-3.5 text-sm text-brand-text outline-none transition placeholder:text-gray-400 focus:border-brand-primary focus:bg-white focus:ring-4 focus:ring-brand-primary/10" />
-          </div>
-
-          <div class="mt-8">
-            <div class="mb-3">
-              <label for="package" class="block text-sm font-bold text-brand-text">Choose your package <span class="text-brand-secondary">*</span></label>
-              <p class="mt-1 text-xs leading-5 text-gray-500">Each package includes a defined starting scope and delivery plan.</p>
-            </div>
-            <select id="package" name="packageId" required class="w-full rounded-xl border border-gray-200 bg-white px-4 py-4 text-sm font-bold text-brand-text outline-none transition focus:border-brand-primary focus:ring-4 focus:ring-brand-primary/10">
-              {projectPackages.map((projectPackage) => (
-                <option
-                  value={projectPackage.id}
-                  data-name={projectPackage.name}
-                  data-price={projectPackage.price}
-                >
-                  {projectPackage.name} - ${projectPackage.price.toLocaleString('en-US')}
-                </option>
-              ))}
-            </select>
-            <div class="mt-3 grid gap-3 sm:grid-cols-3">
-              {projectPackages.map((projectPackage) => (
-                <div class="rounded-xl border border-gray-100 bg-gray-50/70 p-3">
-                  <p class="text-xs font-extrabold text-brand-text">{projectPackage.name}</p>
-                  <p class="mt-1 text-sm font-extrabold text-brand-primary">${projectPackage.price.toLocaleString('en-US')}</p>
-                  <p class="mt-1 text-[10px] leading-4 text-gray-500">{projectPackage.description}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          <p id="agreement-status" class="mt-5 hidden rounded-xl border border-red-100 bg-red-50 px-4 py-3 text-sm text-red-700" role="alert"></p>
-
-          <div class="mt-7 border-t border-gray-100 pt-5">
-            <p class="text-xs leading-5 text-gray-500">This is an estimate based on the package you select. Applicable taxes, final scope, and delivery terms will be confirmed before work begins.</p>
-            <button type="submit" class="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-brand-primary px-6 py-4 text-sm font-extrabold text-white shadow-lg shadow-brand-primary/25 transition hover:-translate-y-0.5 hover:bg-indigo-600 focus:outline-none focus:ring-4 focus:ring-brand-primary/25">
-              Generate Agreement
-              <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14m-7-7 7 7-7 7"></path>
-              </svg>
-            </button>
-            <p class="mt-3 text-center text-[11px] leading-5 text-gray-400">No payment is collected on this page.</p>
-          </div>
-        </div>
-
-        <aside class="lg:sticky lg:top-28">
-          <div class="overflow-hidden rounded-3xl border border-indigo-100 bg-white shadow-xl shadow-indigo-950/10">
-            <div class="bg-gradient-to-br from-brand-primary to-indigo-700 p-6 text-white md:p-7">
-              <p class="text-[10px] font-extrabold uppercase tracking-[0.18em] text-indigo-100">Live project summary</p>
-              <h2 class="mt-2 text-2xl font-extrabold">Your estimate</h2>
-              <p class="mt-2 text-sm leading-6 text-indigo-100">A clear view of your selected package and milestone payments.</p>
-            </div>
-
-            <div class="p-6 md:p-7">
-              <div class="space-y-4 border-b border-gray-100 pb-5">
-                <div class="flex justify-between gap-4 text-sm">
-                  <span class="text-gray-500">Client</span>
-                  <strong id="summary-client" class="max-w-[65%] truncate text-right text-brand-text">Your name</strong>
-                </div>
-                <div class="flex justify-between gap-4 text-sm">
-                  <span class="text-gray-500">Project</span>
-                  <strong id="summary-project" class="max-w-[65%] truncate text-right text-brand-text">Project title</strong>
-                </div>
-                <div class="flex justify-between gap-4 text-sm">
-                  <span class="text-gray-500">Package</span>
-                  <strong id="summary-package" class="max-w-[65%] text-right text-brand-text">{projectPackages[0].name}</strong>
-                </div>
-              </div>
-
-              <dl class="space-y-4 border-b border-gray-100 py-5">
-                <div class="flex items-center justify-between gap-4 text-sm">
-                  <dt class="text-gray-500">Base price</dt>
-                  <dd id="summary-base-price" class="font-bold text-brand-text">$300.00</dd>
-                </div>
-                <div class="flex items-center justify-between gap-4 text-sm">
-                  <dt class="text-gray-500">Taxes</dt>
-                  <dd id="summary-taxes" class="font-semibold text-gray-500">$0.00</dd>
-                </div>
-                <div class="flex items-center justify-between gap-4">
-                  <dt class="font-extrabold text-brand-text">Total estimate</dt>
-                  <dd id="summary-total" class="text-xl font-extrabold text-brand-primary">$300.00</dd>
-                </div>
-              </dl>
-
-              <div class="mt-5 rounded-2xl border border-orange-100 bg-orange-50/70 p-4">
-                <div class="flex items-center justify-between gap-3">
-                  <div>
-                    <p class="text-xs font-bold text-orange-900">30% advance · due after scope approval</p>
-                    <p class="mt-1 text-[10px] leading-4 text-orange-800/80">Then 40% at the mid-milestone and 30% at final delivery.</p>
-                  </div>
-                  <strong id="summary-deposit" class="text-lg font-extrabold text-orange-700">$90.00</strong>
-                </div>
-                <div class="mt-3 flex justify-between gap-3 border-t border-orange-200/70 pt-3 text-xs">
-                  <span class="font-semibold text-orange-900">40% mid-milestone</span>
-                  <strong id="summary-milestone" class="text-orange-800">$120.00</strong>
-                </div>
-                <div class="mt-2 flex justify-between gap-3 text-xs">
-                  <span class="font-semibold text-orange-900">30% final delivery</span>
-                  <strong id="summary-final" class="text-orange-800">$90.00</strong>
-                </div>
-              </div>
-
-              <p class="mt-5 text-[10px] leading-5 text-gray-400">All amounts are in USD. Taxes are not included and will be confirmed for your billing location.</p>
-            </div>
-          </div>
-          <div class="mt-4 flex items-center justify-center gap-2 text-xs font-semibold text-gray-400">
-            <svg class="h-4 w-4 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2h-1V7a5 5 0 00-10 0v4H6a2 2 0 00-2 2v6a2 2 0 002 2zm3-10V7a3 3 0 016 0v4"></path>
-            </svg>
-            Your details stay in this browser.
-          </div>
-        </aside>
-      </form>
+    <section class="relative mx-auto max-w-7xl px-6 pb-20 md:pb-24" aria-label="Agreement details and live estimate">
+      <AgreementCalculator client:load packages={packages} />
     </section>
   </main>
-
-  <script>
-    const agreementForm = document.querySelector<HTMLFormElement>('#agreement-form');
-    const packageSelect = document.querySelector<HTMLSelectElement>('#package');
-    const statusMessage = document.querySelector<HTMLElement>('#agreement-status');
-    const submitButton = agreementForm?.querySelector<HTMLButtonElement>('button[type="submit"]');
-    const currencyFormatter = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
-
-    const getSelectedPackage = () => {
-      const option = packageSelect?.selectedOptions[0];
-      const price = Number(option?.dataset.price);
-
-      return {
-        option,
-        name: option?.dataset.name ?? 'Choose a package',
-        price: Number.isFinite(price) ? price : 0,
-      };
-    };
-
-    const updateSummary = () => {
-      if (!agreementForm) return;
-
-      const formData = new FormData(agreementForm);
-      const selectedPackage = getSelectedPackage();
-      const total = selectedPackage.price;
-      const advancePayment = Math.round(total * 0.3 * 100) / 100;
-      const milestonePayment = Math.round(total * 0.4 * 100) / 100;
-      const finalDelivery = Math.round((total - advancePayment - milestonePayment) * 100) / 100;
-      const clientName = String(formData.get('clientName') ?? '').trim();
-      const projectTitle = String(formData.get('projectTitle') ?? '').trim();
-
-      const summaryClient = document.querySelector<HTMLElement>('#summary-client');
-      const summaryProject = document.querySelector<HTMLElement>('#summary-project');
-      const summaryPackage = document.querySelector<HTMLElement>('#summary-package');
-      const summaryBasePrice = document.querySelector<HTMLElement>('#summary-base-price');
-      const summaryTaxes = document.querySelector<HTMLElement>('#summary-taxes');
-      const summaryTotal = document.querySelector<HTMLElement>('#summary-total');
-      const summaryDeposit = document.querySelector<HTMLElement>('#summary-deposit');
-      const summaryMilestone = document.querySelector<HTMLElement>('#summary-milestone');
-      const summaryFinal = document.querySelector<HTMLElement>('#summary-final');
-
-      if (summaryClient) summaryClient.textContent = clientName || 'Your name';
-      if (summaryProject) summaryProject.textContent = projectTitle || 'Project title';
-      if (summaryPackage) summaryPackage.textContent = selectedPackage.name;
-      if (summaryBasePrice) summaryBasePrice.textContent = currencyFormatter.format(selectedPackage.price);
-      if (summaryTaxes) summaryTaxes.textContent = currencyFormatter.format(0);
-      if (summaryTotal) summaryTotal.textContent = currencyFormatter.format(total);
-      if (summaryDeposit) summaryDeposit.textContent = currencyFormatter.format(advancePayment);
-      if (summaryMilestone) summaryMilestone.textContent = currencyFormatter.format(milestonePayment);
-      if (summaryFinal) summaryFinal.textContent = currencyFormatter.format(finalDelivery);
-    };
-
-    agreementForm?.addEventListener('input', updateSummary);
-    agreementForm?.addEventListener('change', updateSummary);
-    updateSummary();
-
-    agreementForm?.addEventListener('submit', (event) => {
-      event.preventDefault();
-      if (!agreementForm.reportValidity() || !statusMessage || !submitButton) return;
-
-      const formData = new FormData(agreementForm);
-      const selectedPackage = getSelectedPackage();
-      const total = selectedPackage.price;
-      const advancePayment = Math.round(total * 0.3 * 100) / 100;
-      const milestonePayment = Math.round(total * 0.4 * 100) / 100;
-      const finalDelivery = Math.round((total - advancePayment - milestonePayment) * 100) / 100;
-      const randomBytes = crypto.getRandomValues(new Uint8Array(2));
-      const randomId = Array.from(randomBytes, (byte) => byte.toString(16).padStart(2, '0')).join('').toUpperCase();
-      const agreement = {
-        agreementId: `RDL-${randomId}`,
-        generatedAt: new Date().toISOString(),
-        client: {
-          name: String(formData.get('clientName') ?? '').trim(),
-          company: String(formData.get('company') ?? '').trim(),
-          email: String(formData.get('email') ?? '').trim(),
-          phone: `${String(formData.get('countryCode') ?? '')} ${String(formData.get('phone') ?? '').trim()}`.trim(),
-        },
-        project: {
-          title: String(formData.get('projectTitle') ?? '').trim(),
-          packageId: selectedPackage.option?.value ?? '',
-          packageName: selectedPackage.name,
-        },
-        pricing: {
-          currency: 'USD',
-          basePrice: total,
-          taxes: 0,
-          total,
-          kickoffDeposit: advancePayment,
-          depositPercent: 30,
-          midMilestone: milestonePayment,
-          finalDelivery,
-        },
-      };
-
-      statusMessage.classList.add('hidden');
-      submitButton.disabled = true;
-      try {
-        localStorage.setItem('rdelab_agreement', JSON.stringify(agreement));
-        window.location.assign('/agreement-success');
-      } catch (error) {
-        console.error('Unable to save the generated agreement:', error);
-        statusMessage.textContent = 'This browser could not save your agreement. Check your storage settings and try again.';
-        statusMessage.classList.remove('hidden');
-        submitButton.disabled = false;
-      }
-    });
-  </script>
 
   <PublicFooter />
 </Layout>

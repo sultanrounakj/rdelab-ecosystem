@@ -2,6 +2,8 @@
 import Layout from '../layouts/Layout.astro';
 import PublicFooter from '../components/PublicFooter.astro';
 import PublicNav from '../components/PublicNav.astro';
+
+Astro.response.headers.set('Cache-Control', 'public, max-age=3600');
 ---
 
 <Layout
@@ -106,7 +108,3 @@ import PublicNav from '../components/PublicNav.astro';
     .success-mark { animation: none; }
   }
 </style>
-
-<script>
-  localStorage.removeItem('rdelab_agreement');
-</script>

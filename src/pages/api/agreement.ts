@@ -9,6 +9,24 @@ const legacyProjectPackages = [
   { id: 'custom-saas', name: 'Custom SaaS', price: 5000 },
   { id: 'enterprise-ai', name: 'Enterprise AI', price: 10000 },
 ] as const;
+const scopeOptions = new Set([
+  'User accounts',
+  'Payment gateway',
+  'Admin dashboard',
+  'Search & filters',
+  'Email notifications',
+  'Reports & analytics',
+  'Mobile responsive',
+  'Multi-language',
+  'Third-party integrations',
+  'CMS / content editing',
+  'AI / automation',
+  'Other',
+]);
+const contentReadinessOptions = new Set(['Ready', 'Partially ready', 'Not ready', 'Using placeholders']);
+const brandAssetsOptions = new Set(['Logo + guide', 'Logo only', 'Need logo', 'Need full identity']);
+const hostingPreferenceOptions = new Set(['Rdelab manages', 'I have hosting', 'AWS/GCP', 'Not decided']);
+const communicationOptions = new Set(['Email', 'WhatsApp', 'Slack', 'Meet/Zoom', 'Any']);
 
 const response = (body: { error: string } | { success: true }, status: number) => new Response(
   JSON.stringify(body),
@@ -51,6 +69,18 @@ function readSectionText(section: Record<string, unknown>, key: string, maxLengt
   return readText(section[key], maxLength);
 }
 
+function isValidWebsiteUrl(value: string) {
+  if (!value) return true;
+  try {
+    const url = new URL(value);
+    return (url.protocol === 'http:' || url.protocol === 'https:')
+      && !url.username
+      && !url.password;
+  } catch {
+    return false;
+  }
+}
+
 export const POST: APIRoute = async ({ request }) => {
   let payload: unknown;
   try {
@@ -76,7 +106,7 @@ export const POST: APIRoute = async ({ request }) => {
     return response({ error: 'Agreement details are incomplete.' }, 400);
   }
 
-  const agreementId = readText(agreement.agreementId, 32);
+  const agreementId = readText(agreement.agreementId, 36);
   const name = readText(client.name, 120);
   const company = readText(client.company, 160);
   const email = readText(client.email, 254);
@@ -100,21 +130,23 @@ export const POST: APIRoute = async ({ request }) => {
     && typeof deposit === 'number'
     && Number.isFinite(deposit)
     && (currentPackage
-      ? pricing.depositPercent === 30
+      ? (pricing.depositPercent === 30
         && typeof milestonePayment === 'number'
         && Number.isFinite(milestonePayment)
         && typeof finalDelivery === 'number'
         && Number.isFinite(finalDelivery)
         && Math.round(total * 0.3 * 100) / 100 === deposit
         && Math.round(total * 0.4 * 100) / 100 === milestonePayment
-        && Math.round((total - deposit - milestonePayment) * 100) / 100 === finalDelivery
+        && Math.round((total - deposit - milestonePayment) * 100) / 100 === finalDelivery)
+        || (pricing.depositPercent === 40
+          && Math.round(total * 0.4 * 100) / 100 === deposit)
       : Boolean(legacyPackage)
         && pricing.depositPercent === 40
         && Math.round(total * 0.4 * 100) / 100 === deposit);
 
   if (
     !agreementId
-    || !/^RDL-[A-F0-9]{4}$/.test(agreementId)
+    || !/^RDL-[A-F0-9]{4,32}$/.test(agreementId)
     || !name
     || !email
     || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
@@ -166,54 +198,47 @@ export const POST: APIRoute = async ({ request }) => {
   const confirmedPhone = readSectionText(section1, 'phone', 40);
   const confirmedProject = readSectionText(section2, 'title', 160);
   const projectGoals = readSectionText(section2, 'goals', 3000);
-  const targetUsers = readSectionText(section2, 'targetUsers', 1000);
-  const successCriteria = readSectionText(section2, 'successCriteria', 1500);
-  const scopeItems = readStringList(section3.items, 20, 120);
-  const scopeNotes = readSectionText(section3, 'notes', 1500);
-  const contentStatus = readSectionText(section4, 'contentStatus', 100);
-  const assetTypes = readStringList(section4.assetTypes, 12, 100);
-  const contentNotes = readSectionText(section4, 'notes', 1500);
+  const targetAudience = readSectionText(section2, 'targetAudience', 1000);
+  const scopeItems = readStringList(section3.items, scopeOptions.size, 120);
+  const thirdPartyServices = readSectionText(section3, 'thirdPartyServices', 1500);
+  const contentReadiness = readSectionText(section4, 'contentReadiness', 100);
+  const brandAssetsStatus = readSectionText(section4, 'brandAssetsStatus', 100);
   const preferredStack = readSectionText(section5, 'preferredStack', 300);
-  const integrations = readSectionText(section5, 'integrations', 1500);
-  const hostingPreference = readSectionText(section5, 'hostingPreference', 300);
-  const targetDate = readSectionText(section6, 'targetDate', 20);
-  const milestones = readSectionText(section6, 'milestones', 1500);
-  const urgency = readSectionText(section6, 'urgency', 100);
+  const existingWebsiteUrl = readSectionText(section5, 'existingWebsiteUrl', 2048);
+  const hostingPreference = readSectionText(section5, 'hostingPreference', 100);
+  const hardLaunchDeadline = readSectionText(section6, 'hardLaunchDeadline', 200);
+  const milestones = readSectionText(section6, 'milestones', 2000);
   const preferredChannel = readSectionText(section7, 'preferredChannel', 100);
-  const timezone = readSectionText(section7, 'timezone', 100);
-  const updateCadence = readSectionText(section7, 'updateCadence', 100);
-  const bestTime = readSectionText(section7, 'bestTime', 200);
+  const timezoneWorkingHours = readSectionText(section7, 'timezoneWorkingHours', 200);
   const additionalNotes = readSectionText(section8, 'notes', 3000);
-  const confirmation = section1.confirmed;
+  const uniqueScopeItems = scopeItems !== null && new Set(scopeItems).size === scopeItems.length;
 
   if (
     confirmedName !== name
+    || !confirmedCompany
     || confirmedCompany !== company
     || confirmedEmail !== email
     || confirmedPhone !== phone
     || confirmedProject !== projectTitle
     || !projectGoals
-    || !targetUsers
-    || !successCriteria
+    || !targetAudience
     || !scopeItems
-    || !scopeNotes
-    || !contentStatus
-    || !assetTypes
-    || !contentNotes
-    || !preferredStack
-    || !integrations
-    || !hostingPreference
-    || !targetDate
-    || !milestones
-    || !urgency
-    || !preferredChannel
-    || !timezone
-    || !updateCadence
-    || !bestTime
+    || !uniqueScopeItems
+    || scopeItems.some((item) => !scopeOptions.has(item))
+    || thirdPartyServices === null
+    || !contentReadinessOptions.has(contentReadiness ?? '')
+    || !brandAssetsOptions.has(brandAssetsStatus ?? '')
+    || preferredStack === null
+    || existingWebsiteUrl === null
+    || !isValidWebsiteUrl(existingWebsiteUrl)
+    || !hostingPreferenceOptions.has(hostingPreference ?? '')
+    || hardLaunchDeadline === null
+    || milestones === null
+    || !communicationOptions.has(preferredChannel ?? '')
+    || timezoneWorkingHours === null
     || additionalNotes === null
-    || confirmation !== true
   ) {
-    return response({ error: 'Please complete all required checklist fields and confirm your contact details.' }, 400);
+    return response({ error: 'Please complete the required fields and provide valid checklist details.' }, 400);
   }
 
   const smtpHost = process.env.SMTP_HOST;
@@ -230,33 +255,51 @@ export const POST: APIRoute = async ({ request }) => {
   const mailSections = [
     ['Contact Confirmation', [
       `Name: ${confirmedName}`,
-      `Company: ${confirmedCompany || 'Not provided'}`,
+      `Company: ${confirmedCompany}`,
       `Email: ${confirmedEmail}`,
       `Phone: ${confirmedPhone}`,
-      `Confirmed: ${confirmation ? 'Yes' : 'No'}`,
     ]],
     ['Project Info', [
       `Project: ${confirmedProject}`,
       `Package: ${packageName}`,
       `Total estimate: USD ${total.toFixed(2)}`,
-      ...(currentPackage && typeof milestonePayment === 'number' && typeof finalDelivery === 'number'
+      ...(pricing.depositPercent === 30 && typeof milestonePayment === 'number' && typeof finalDelivery === 'number'
         ? [
           `30% advance payment: USD ${deposit.toFixed(2)}`,
           `40% mid-milestone: USD ${milestonePayment.toFixed(2)}`,
           `30% final delivery: USD ${finalDelivery.toFixed(2)}`,
         ]
-        : [`40% kickoff deposit: USD ${deposit.toFixed(2)}`]),
+        : [
+          `40% kickoff deposit: USD ${deposit.toFixed(2)}`,
+          `Remaining balance: USD ${(total - deposit).toFixed(2)} across agreed delivery milestones`,
+        ]),
       `Agreement ID: ${agreementId}`,
-      `Goals: ${projectGoals}`,
-      `Target users: ${targetUsers}`,
-      `Success criteria: ${successCriteria}`,
+      `Top 3 goals: ${projectGoals}`,
+      `Target audience: ${targetAudience}`,
     ]],
-    ['Scope Confirmation', [`Selected scope: ${scopeItems.join(', ') || 'None selected'}`, `Notes: ${scopeNotes}`]],
-    ['Content & Assets', [`Content status: ${contentStatus}`, `Assets: ${assetTypes.join(', ') || 'None selected'}`, `Notes: ${contentNotes}`]],
-    ['Technical Preferences', [`Preferred stack: ${preferredStack}`, `Integrations: ${integrations}`, `Hosting: ${hostingPreference}`]],
-    ['Timeline', [`Target date: ${targetDate}`, `Milestones: ${milestones}`, `Urgency: ${urgency}`]],
-    ['Communication', [`Preferred channel: ${preferredChannel}`, `Timezone: ${timezone}`, `Update cadence: ${updateCadence}`, `Best time: ${bestTime}`]],
-    ['Anything Else', [additionalNotes]],
+    ['Scope Confirmation', [
+      `Selected scope: ${scopeItems.join(', ') || 'None selected'}`,
+      `Third-party services: ${thirdPartyServices || 'Not specified'}`,
+    ]],
+    ['Content & Assets', [
+      `Content readiness: ${contentReadiness}`,
+      `Brand assets status: ${brandAssetsStatus}`,
+      'Media files must be emailed to hello@rdelab.in.',
+    ]],
+    ['Technical Preferences', [
+      `Preferred tech stack: ${preferredStack || 'Not specified'}`,
+      `Existing website URL: ${existingWebsiteUrl || 'Not provided'}`,
+      `Hosting preference: ${hostingPreference}`,
+    ]],
+    ['Timeline & Milestones', [
+      `Hard launch deadline: ${hardLaunchDeadline || 'Not specified'}`,
+      `Milestone preferences: ${milestones || 'Not specified'}`,
+    ]],
+    ['Communication Preferences', [
+      `Preferred channel: ${preferredChannel}`,
+      `Timezone / working hours: ${timezoneWorkingHours || 'Not specified'}`,
+    ]],
+    ['Anything Else', [additionalNotes || 'No additional notes provided.']],
   ] as const;
 
   const text = mailSections

@@ -35,6 +35,8 @@ These rules apply to every future page, component, and API route. A contribution
 
 ## Public utilities
 
+- `/agreement` — Edge-rendered estimate generator with a selectively hydrated Preact calculator; writes agreement details to Supabase through a server API and passes only a short-lived, HTTP-only access token to `/agreement-success?id=...`. The success page reads through a token-checked RPC so public RLS access cannot expose other clients' data. Agreement details must not be stored in `localStorage`.
+- `/agreement-success` — SSR agreement summary and selectively hydrated eight-section checklist; the checklist posts to `/api/agreement/checklist`.
 - `/website-scanner` — Browser-based website markup diagnostics and HTML, CSS, and JavaScript minification.
 - `/genz` — Overview of Rdelab's Gen-Z community, wellness, and AI companion experience.
 

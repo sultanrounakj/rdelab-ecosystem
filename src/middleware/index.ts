@@ -3,6 +3,7 @@ import { getServerClient } from '../lib/supabase';
 
 const PRIVATE_CACHE_CONTROL = 'private, no-store, max-age=0';
 const PUBLIC_CACHE_CONTROL = 'public, max-age=0, s-maxage=60, stale-while-revalidate=300';
+const CONFIRMATION_CACHE_CONTROL = 'public, max-age=3600';
 const securityHeaders = {
   'X-Content-Type-Options': 'nosniff',
   'X-Frame-Options': 'SAMEORIGIN',
@@ -20,14 +21,22 @@ const authUnavailableResponse = () => new Response(
 export const onRequest = defineMiddleware(async (context, next) => {
   const { pathname } = context.url;
   const isDashboard = pathname === '/dashboard' || pathname.startsWith('/dashboard/');
+  const isPublicConfirmation = pathname === '/agreement-thankyou';
   const isDirectory = context.url.pathname === '/directory' || context.url.pathname === '/directory/';
   const isBlog = context.url.pathname === '/blog' || context.url.pathname.startsWith('/blog/');
   const isPublicContent = isDirectory || isBlog;
-  const isPrivateRoute = /^\/(?:account|api|dashboard|login|signup)(?:\/|$)/.test(pathname)
+  const agreementId = context.url.pathname === '/agreement-success'
+    ? context.url.searchParams.get('id') ?? ''
+    : '';
+  const hasAgreementAccess = /^RDL-[A-F0-9]{32}$/.test(agreementId)
+    && Boolean(context.cookies.get(`agreement_access_${agreementId}`)?.value);
+  const isPrivateRoute = !isPublicConfirmation && (
+    /^\/(?:account|api|dashboard|login|signup)(?:\/|$)/.test(pathname)
     || pathname === '/agreement'
     || pathname.startsWith('/agreement-')
     || pathname.startsWith('/agreement/')
-    || pathname === '/thank-you';
+    || pathname === '/thank-you'
+  );
   const hasRequestCredentials = context.request.headers.has('authorization')
     || context.request.headers.has('cookie');
 
@@ -37,7 +46,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
     });
 
     const isPublicHtmlResponse = !isPrivateRoute
-      && !hasRequestCredentials
+      && (!hasRequestCredentials || isPublicConfirmation)
       && !response.headers.has('set-cookie')
       && ['GET', 'HEAD'].includes(context.request.method)
       && response.status >= 200
@@ -45,12 +54,14 @@ export const onRequest = defineMiddleware(async (context, next) => {
       && response.headers.get('content-type')?.includes('text/html');
     response.headers.set(
       'Cache-Control',
-      isPublicHtmlResponse ? PUBLIC_CACHE_CONTROL : PRIVATE_CACHE_CONTROL,
+      isPublicHtmlResponse
+        ? isPublicConfirmation ? CONFIRMATION_CACHE_CONTROL : PUBLIC_CACHE_CONTROL
+        : PRIVATE_CACHE_CONTROL,
     );
     return response;
   };
 
-  if (!isDashboard && !isPublicContent) {
+  if (!isDashboard && !isPublicContent && !hasAgreementAccess) {
     return withResponsePolicy(await next());
   }
 
@@ -61,6 +72,15 @@ export const onRequest = defineMiddleware(async (context, next) => {
   } catch (error) {
     console.error('Unable to initialize Supabase:', error);
     if (isPublicContent) return withResponsePolicy(await next());
+    if (hasAgreementAccess) {
+      return withResponsePolicy(new Response(
+        'Agreement data is temporarily unavailable. Please try again shortly.',
+        {
+          status: 503,
+          headers: { 'Content-Type': 'text/plain; charset=utf-8' },
+        },
+      ));
+    }
     return withResponsePolicy(authUnavailableResponse());
   }
   const withAuthHeaders = (response: Response) => {
@@ -72,7 +92,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
 
   context.locals.supabase = supabase;
 
-  if (isPublicContent) {
+  if (isPublicContent || hasAgreementAccess) {
     return withAuthHeaders(await next());
   }
 
