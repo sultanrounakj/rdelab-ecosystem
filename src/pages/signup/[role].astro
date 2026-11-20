@@ -1,0 +1,253 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import PublicNav from '../../components/PublicNav.astro';
+
+const { role } = Astro.params;
+
+// Role-wise Premium Copywriting & Benefits
+const roleData = {
+  student: { 
+    title: "Student Account", 
+    headline: "Master your exams. Secure your future.",
+    subheadline: "Join a global network of ambitious students. Access exclusive scholarships, AI-powered learning, and career roadmaps.",
+    icon: "🎓",
+    features: ["Top global scholarships", "AI mock tests & grading", "Direct career pathways"]
+  },
+  client: { 
+    title: "Business Account", 
+    headline: "Scale your business with elite talent.",
+    subheadline: "Stop wasting time on bad hires. Connect with top 1% developers, automate your lead generation, and ship faster.",
+    icon: "💼",
+    features: ["Vetted IT professionals", "Automated B2B lead gen", "Enterprise-grade security"]
+  },
+  vendor: { 
+    title: "Vendor Account", 
+    headline: "Showcase your skills to global enterprises.",
+    subheadline: "Join our curated network of vendors. Get matched with high-budget projects and manage everything in one dashboard.",
+    icon: "🤝",
+    features: ["High-ticket client leads", "Seamless project management", "Instant global payouts"]
+  },
+  genz: { 
+    title: "Gen-Z Account", 
+    headline: "Connect, vibe, and grow with AI.",
+    subheadline: "More than just social. Talk to emotional AI mates, track your fitness, and build your career in one unified hub.",
+    icon: "🕺",
+    features: ["Emotional AI companions", "Fitness & diet tracking", "Private & encrypted chats"]
+  }
+};
+
+const currentRole = roleData[role] || roleData.genz;
+---
+
+<Layout title={currentRole.title}>
+  <PublicNav />
+  <main class="min-h-screen flex bg-brand-bg pt-20">
+    
+    <!-- LEFT SIDE: Premium Branding & Value Proposition -->
+    <div class="hidden lg:flex flex-col justify-between w-1/2 p-16 bg-[#0A0A0A] text-white relative overflow-hidden">
+      <!-- Subtle Background Gradient -->
+      <div class="absolute top-0 right-0 w-[500px] h-[500px] bg-brand-primary/20 rounded-full blur-[120px] pointer-events-none"></div>
+      <div class="absolute bottom-0 left-0 w-[500px] h-[500px] bg-brand-secondary/20 rounded-full blur-[120px] pointer-events-none"></div>
+      
+      <div class="relative z-10">
+               <!-- Left Side Logo -->
+        <a href="/signup" class="flex items-center gap-3 mb-16 group w-max">
+          <div class="relative flex items-center justify-center w-10 h-10">
+            <div class="absolute inset-0 bg-gradient-to-tr from-brand-primary to-brand-secondary rounded-xl blur-md opacity-50 group-hover:opacity-80 transition-opacity"></div>
+            <div class="relative w-full h-full bg-[#0A0A0A] border border-white/20 rounded-xl flex items-center justify-center">
+              <span class="text-white font-black text-xl tracking-tighter">R</span>
+            </div>
+          </div>
+          <span class="text-2xl font-extrabold tracking-tight text-white">Rdelab</span>
+        </a>
+        
+        <div class="mb-8">
+          <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/20 text-xs font-semibold tracking-wide uppercase mb-6">
+            <span class="w-2 h-2 rounded-full bg-brand-secondary"></span> {currentRole.title}
+          </span>
+          <h1 class="text-4xl lg:text-5xl font-extrabold leading-[1.1] tracking-tight mb-6 text-transparent bg-clip-text bg-gradient-to-br from-white to-white/60">
+            {currentRole.headline}
+          </h1>
+          <p class="text-lg text-gray-400 leading-relaxed max-w-lg">
+            {currentRole.subheadline}
+          </p>
+        </div>
+
+        <!-- Features List -->
+        <ul class="space-y-4 mt-10">
+          {currentRole.features.map((feature) => (
+            <li class="flex items-center gap-3 text-sm font-medium text-gray-300">
+              <svg class="w-5 h-5 text-brand-accent shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg>
+              {feature}
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div class="relative z-10">
+        <div class="flex items-center gap-4 text-sm text-gray-500">
+          <div class="flex -space-x-2">
+            <img class="w-8 h-8 rounded-full border-2 border-[#0A0A0A]" src="https://i.pravatar.cc/100?img=1" alt="" />
+            <img class="w-8 h-8 rounded-full border-2 border-[#0A0A0A]" src="https://i.pravatar.cc/100?img=2" alt="" />
+            <img class="w-8 h-8 rounded-full border-2 border-[#0A0A0A]" src="https://i.pravatar.cc/100?img=3" alt="" />
+          </div>
+          <p>Trusted by 10,000+ users worldwide.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT SIDE: Premium Form -->
+    <div class="flex-1 flex items-center justify-center p-6 lg:p-12 relative z-10">
+      <div class="w-full max-w-[420px]">
+        
+        <!-- Mobile Logo -->
+                <!-- Mobile Logo -->
+        <a href="/signup" class="lg:hidden flex items-center gap-2.5 mb-8 w-max">
+          <div class="relative flex items-center justify-center w-8 h-8">
+            <div class="absolute inset-0 bg-gradient-to-tr from-brand-primary to-brand-secondary rounded-lg blur-sm opacity-40"></div>
+            <div class="relative w-full h-full bg-white border border-gray-200 rounded-lg flex items-center justify-center shadow-sm">
+              <span class="text-brand-primary font-black text-lg tracking-tighter">R</span>
+            </div>
+          </div>
+          <span class="text-xl font-extrabold tracking-tight text-brand-text">Rdelab</span>
+        </a>
+
+        <div class="mb-8 text-center lg:text-left">
+          <h2 class="text-3xl font-extrabold text-brand-text tracking-tight mb-2">Get started</h2>
+          <p class="text-brand-muted text-sm">Start your journey with Rdelab today.</p>
+        </div>
+
+        <!-- Social Login -->
+        <div class="grid grid-cols-2 gap-3 mb-8">
+          <button class="flex items-center justify-center gap-2 py-3 border border-gray-200 bg-white rounded-xl hover:bg-gray-50 hover:border-gray-300 transition-all font-semibold text-sm shadow-sm text-gray-700">
+            <svg class="w-5 h-5" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+            Google
+          </button>
+          <button class="flex items-center justify-center gap-2 py-3 border border-gray-200 bg-white rounded-xl hover:bg-gray-50 hover:border-gray-300 transition-all font-semibold text-sm shadow-sm text-gray-700">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="#0077b5"><path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/></svg>
+            LinkedIn
+          </button>
+        </div>
+
+        <div class="relative flex items-center mb-6">
+          <div class="flex-grow border-t border-gray-200"></div>
+          <span class="flex-shrink-0 mx-4 text-gray-400 text-xs font-semibold uppercase tracking-wider">Or</span>
+          <div class="flex-grow border-t border-gray-200"></div>
+        </div>
+
+        <!-- The Form -->
+        <form id="signupForm" data-role={role} action={`/signup/${role}`} method="POST" class="space-y-5">
+          <div>
+            <label class="block text-sm font-semibold text-gray-700 mb-1.5">Full Name</label>
+            <input name="fullName" type="text" required placeholder="John Doe" class="w-full bg-white border border-gray-300 rounded-xl px-4 py-3.5 text-sm focus:outline-none focus:border-brand-primary focus:ring-4 focus:ring-brand-primary/10 transition-all shadow-sm" />
+          </div>
+          <div>
+            <label class="block text-sm font-semibold text-gray-700 mb-1.5">Work Email</label>
+            <input name="email" type="email" autocomplete="email" required placeholder="john@company.com" class="w-full bg-white border border-gray-300 rounded-xl px-4 py-3.5 text-sm focus:outline-none focus:border-brand-primary focus:ring-4 focus:ring-brand-primary/10 transition-all shadow-sm" />
+          </div>
+          <div>
+            <label class="block text-sm font-semibold text-gray-700 mb-1.5">Password</label>
+            <input name="password" type="password" autocomplete="new-password" minlength="8" required placeholder="••••••••" class="w-full bg-white border border-gray-300 rounded-xl px-4 py-3.5 text-sm focus:outline-none focus:border-brand-primary focus:ring-4 focus:ring-brand-primary/10 transition-all shadow-sm" />
+            <p class="text-[11px] text-gray-500 mt-1.5">Must be at least 8 characters long.</p>
+          </div>
+          
+          <div class="flex items-start gap-2.5 py-1">
+            <input type="checkbox" id="terms" class="mt-1 rounded border-gray-300 text-brand-primary focus:ring-brand-primary" required />
+            <label for="terms" class="text-xs text-gray-500 leading-relaxed">
+              By signing up, I agree to Rdelab's <a href="#" class="text-brand-primary hover:underline font-medium">Terms of Service</a> and <a href="#" class="text-brand-primary hover:underline font-medium">Privacy Policy</a>.
+            </label>
+          </div>
+
+          <button type="submit" class="w-full py-4 bg-brand-primary text-white font-bold rounded-xl shadow-lg shadow-brand-primary/30 hover:bg-indigo-600 hover:scale-[1.02] transition-all text-[15px] flex items-center justify-center gap-2">
+            <span id="signupSubmitText">Create Account</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+          </button>
+        </form>
+        <p id="signupError" class="hidden mt-4 rounded-xl border border-red-100 bg-red-50 px-4 py-3 text-sm font-medium text-red-700" role="alert"></p>
+        <p id="signupSuccess" class="hidden mt-4 rounded-xl border border-emerald-100 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-700" role="status"></p>
+
+        <p class="text-center text-sm text-gray-500 mt-8 font-medium">
+          Already have an account? <a href="#" class="text-brand-primary font-bold hover:underline ml-1">Log in</a>
+        </p>
+      </div>
+    </div>
+  </main>
+  <script>
+    import { getBrowserClient } from '../../lib/supabase';
+
+    const supabase = getBrowserClient();
+    const signupForm = document.querySelector<HTMLFormElement>('#signupForm');
+    const signupError = document.querySelector<HTMLParagraphElement>('#signupError');
+    const signupSuccess = document.querySelector<HTMLParagraphElement>('#signupSuccess');
+    const submitButton = signupForm?.querySelector<HTMLButtonElement>('button[type="submit"]');
+    const submitText = document.querySelector<HTMLSpanElement>('#signupSubmitText');
+    const supportedRoles = new Set(['student', 'client', 'vendor', 'genz']);
+
+    signupForm?.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      if (!signupForm || !signupError || !signupSuccess || !submitButton || !submitText) return;
+
+      signupError.textContent = '';
+      signupError.classList.add('hidden');
+      signupSuccess.textContent = '';
+      signupSuccess.classList.add('hidden');
+
+      const formData = new FormData(signupForm);
+      const fullName = String(formData.get('fullName') ?? '').trim();
+      const email = String(formData.get('email') ?? '').trim();
+      const password = String(formData.get('password') ?? '');
+      const role = signupForm.dataset.role;
+
+      if (!role || !supportedRoles.has(role)) {
+        signupError.textContent = 'This account type is not supported. Please choose a valid signup role.';
+        signupError.classList.remove('hidden');
+        return;
+      }
+
+      submitButton.disabled = true;
+      submitText.textContent = 'Creating account...';
+
+      try {
+        const { data, error } = await supabase.auth.signUp({
+          email,
+          password,
+          options: { data: { role, full_name: fullName } },
+        });
+
+        if (error) {
+          signupError.textContent = /already (registered|exists)|already been registered/i.test(error.message)
+            ? 'An account with this email already exists. Try logging in instead.'
+            : error.message;
+          signupError.classList.remove('hidden');
+          return;
+        }
+
+        if (!data.user) {
+          signupError.textContent = 'We could not create your account. Please try again.';
+          signupError.classList.remove('hidden');
+          return;
+        }
+
+        if (data.user.identities?.length === 0) {
+          signupError.textContent = 'An account with this email already exists. Try logging in instead.';
+          signupError.classList.remove('hidden');
+          return;
+        }
+
+        if (!data.session) {
+          signupSuccess.textContent = 'Your account was created. Check your email to confirm your address before logging in.';
+          signupSuccess.classList.remove('hidden');
+          return;
+        }
+
+        window.location.href = `/dashboard/${role}`;
+      } catch (error) {
+        signupError.textContent = error instanceof Error ? error.message : 'Unable to create your account. Please try again.';
+        signupError.classList.remove('hidden');
+      } finally {
+        submitButton.disabled = false;
+        submitText.textContent = 'Create Account';
+      }
+    });
+  </script>
+</Layout>

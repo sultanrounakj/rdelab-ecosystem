@@ -1,0 +1,188 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import PublicFooter from '../../components/PublicFooter.astro';
+import PublicNav from '../../components/PublicNav.astro';
+import { fetchBlogRows, normalizeBlogPost } from '../../lib/blogs';
+
+export const prerender = false;
+
+const supabase = Astro.locals.supabase;
+let articles: ReturnType<typeof normalizeBlogPost>[] = [];
+
+if (!supabase) {
+  console.error('Supabase is unavailable for the blog directory request.');
+} else {
+  try {
+    const rows = await fetchBlogRows(supabase, 6);
+    articles = rows.map(normalizeBlogPost);
+  } catch (error) {
+    console.error('Failed to load blog posts:', error);
+  }
+}
+
+const categories = ['All', ...new Set(articles.map((article) => article.category))];
+---
+
+<Layout
+  title="Rdelab Insights"
+  description="Engineering, Finance, and Global Markets—perspectives from the people building and scaling digital products."
+>
+  <PublicNav />
+
+  <main class="pt-20">
+    <section class="relative overflow-hidden border-b border-gray-100 bg-[#F8F7FA]">
+      <div class="absolute inset-0 -z-10 bg-[radial-gradient(circle_at_78%_18%,rgba(99,102,241,0.12),transparent_30%),radial-gradient(circle_at_12%_82%,rgba(251,146,60,0.10),transparent_26%)]"></div>
+      <div class="mx-auto max-w-7xl px-6 py-20 md:py-28">
+        <p class="text-xs font-bold uppercase tracking-[0.2em] text-brand-primary">Ideas for what’s next</p>
+        <h1 class="mt-4 text-5xl font-extrabold tracking-tight text-brand-text md:text-7xl">Rdelab Insights.</h1>
+        <p class="mt-6 max-w-2xl text-lg leading-8 text-gray-600 md:text-xl">Engineering, Finance, and Global Markets.</p>
+        <p class="mt-4 max-w-xl leading-7 text-gray-500">Practical perspectives on technology, product decisions, and the markets shaping how businesses grow.</p>
+      </div>
+    </section>
+
+    <section class="py-16 md:py-20">
+      <div class="mx-auto max-w-7xl px-6">
+        <div class="mb-9 flex flex-col justify-between gap-5 md:flex-row md:items-end">
+          <div>
+            <p class="text-xs font-bold uppercase tracking-[0.18em] text-brand-secondary">The journal</p>
+            <h2 class="mt-2 text-3xl font-extrabold tracking-tight text-brand-text md:text-4xl">Ideas with a point of view.</h2>
+          </div>
+          <p class="text-sm text-gray-400">Editorial previews · 4 min read and up</p>
+        </div>
+
+        <div class="mb-8 flex flex-wrap gap-2" role="group" aria-label="Filter articles by category">
+          {categories.map((category, index) => (
+            <button
+              type="button"
+              data-category-filter={category}
+              aria-pressed={index === 0 ? 'true' : 'false'}
+              class:list={[
+                'rounded-full border px-4 py-2 text-sm font-bold transition',
+                index === 0
+                  ? 'border-brand-primary bg-brand-primary text-white shadow-lg shadow-brand-primary/20'
+                  : 'border-gray-200 bg-white text-gray-500 hover:border-indigo-200 hover:text-brand-primary',
+              ]}
+            >
+              {category}
+            </button>
+          ))}
+        </div>
+
+        <div id="article-grid" class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+          {articles.map((article, index) => (
+            <article data-article-card data-category={article.category} class="group overflow-hidden rounded-3xl border border-gray-100 bg-white shadow-sm transition duration-500 hover:-translate-y-1 hover:shadow-xl">
+              <a href={`/blog/${article.slug}`} class="relative block h-56 overflow-hidden" aria-label={`Read ${article.title}`}>
+                <img
+                  src={article.image}
+                  alt={article.imageAlt}
+                  loading="lazy"
+                  class="h-full w-full object-cover transition duration-700 group-hover:scale-105"
+                />
+                <div class="absolute inset-0 bg-gradient-to-t from-brand-text/30 to-transparent"></div>
+                <span class="absolute left-5 top-5 rounded-full border border-white/60 bg-white/90 px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-wider text-brand-primary shadow-sm backdrop-blur-xl">{article.category}</span>
+              </a>
+              <div class="flex min-h-[300px] flex-col p-6 md:p-7">
+                <div class="flex items-center justify-between gap-3 text-xs text-gray-400">
+                  <time datetime={article.datePublished}>{article.date}</time>
+                  <span>{article.readTime}</span>
+                </div>
+                <h3 class="mt-4 text-xl font-extrabold leading-snug tracking-tight text-brand-text">
+                  <a href={`/blog/${article.slug}`} class="transition hover:text-brand-primary">{article.title}</a>
+                </h3>
+                <p class="mt-3 flex-1 text-sm leading-6 text-gray-500">{article.excerpt}</p>
+                <a href={`/blog/${article.slug}`} class="mt-6 inline-flex w-fit items-center gap-2 text-sm font-bold text-brand-primary transition-all group-hover:gap-3">
+                  Read More
+                  <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                  </svg>
+                </a>
+              </div>
+            </article>
+          ))}
+        </div>
+        <p id="no-articles" class:list={['mt-8 rounded-2xl border border-dashed border-gray-300 bg-white p-8 text-center text-sm text-gray-500', articles.length > 0 ? 'hidden' : '']}>
+          {articles.length === 0 ? 'No posts available at the moment.' : 'No articles in this category yet.'}
+        </p>
+      </div>
+    </section>
+
+    <section id="newsletter" class="border-t border-gray-100 bg-white/70 py-16 md:py-20">
+      <div class="mx-auto max-w-7xl px-6">
+        <div class="relative overflow-hidden rounded-3xl bg-[#11142B] px-8 py-10 text-white shadow-xl md:flex md:items-center md:justify-between md:gap-10 md:px-12 md:py-12">
+          <div class="absolute -right-20 -top-20 h-56 w-56 rounded-full bg-brand-primary/25 blur-3xl"></div>
+          <div class="relative max-w-xl">
+            <p class="text-xs font-bold uppercase tracking-[0.18em] text-indigo-300">Stay curious</p>
+            <h2 class="mt-3 text-2xl font-extrabold md:text-3xl">Good ideas, delivered occasionally.</h2>
+            <p class="mt-3 text-sm leading-6 text-slate-300">Get a note when new Rdelab perspectives are ready to read.</p>
+          </div>
+          <form id="newsletter-form" class="relative mt-6 flex w-full max-w-md gap-2 md:mt-0">
+            <label class="sr-only" for="newsletter-email">Email address</label>
+            <input id="newsletter-email" name="email" type="email" required autocomplete="email" placeholder="you@example.com" class="min-w-0 flex-1 rounded-xl border border-white/15 bg-white/10 px-4 py-3 text-sm text-white outline-none placeholder:text-slate-400 focus:border-indigo-300 focus:ring-4 focus:ring-indigo-400/20" />
+            <button type="submit" class="shrink-0 rounded-xl bg-white px-5 py-3 text-sm font-bold text-brand-text transition hover:bg-indigo-50">Subscribe</button>
+          </form>
+          <p id="newsletter-status" class="relative mt-3 hidden text-sm text-indigo-200 md:absolute md:bottom-4 md:right-12" role="status" aria-live="polite"></p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const filterButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-category-filter]'));
+    const articleCards = Array.from(document.querySelectorAll<HTMLElement>('[data-article-card]'));
+    const emptyState = document.querySelector<HTMLElement>('#no-articles');
+
+    filterButtons.forEach((button) => {
+      button.addEventListener('click', () => {
+        const category = button.dataset.categoryFilter ?? 'All';
+        let visibleCount = 0;
+
+        articleCards.forEach((card) => {
+          const isVisible = category === 'All' || card.dataset.category === category;
+          card.classList.toggle('hidden', !isVisible);
+          if (isVisible) visibleCount += 1;
+        });
+
+        filterButtons.forEach((filterButton) => {
+          const isActive = filterButton === button;
+          filterButton.setAttribute('aria-pressed', String(isActive));
+          filterButton.classList.toggle('border-brand-primary', isActive);
+          filterButton.classList.toggle('bg-brand-primary', isActive);
+          filterButton.classList.toggle('text-white', isActive);
+          filterButton.classList.toggle('shadow-lg', isActive);
+          filterButton.classList.toggle('shadow-brand-primary/20', isActive);
+          filterButton.classList.toggle('border-gray-200', !isActive);
+          filterButton.classList.toggle('bg-white', !isActive);
+          filterButton.classList.toggle('text-gray-500', !isActive);
+        });
+
+        emptyState?.classList.toggle('hidden', visibleCount > 0);
+      });
+    });
+
+    const newsletterForm = document.querySelector<HTMLFormElement>('#newsletter-form');
+    const newsletterStatus = document.querySelector<HTMLElement>('#newsletter-status');
+
+    newsletterForm?.addEventListener('submit', (event) => {
+      event.preventDefault();
+      if (newsletterStatus) {
+        newsletterStatus.textContent = 'Newsletter sign-up is not connected yet. Please check back soon.';
+        newsletterStatus.classList.remove('hidden');
+      }
+    });
+  </script>
+
+  <script type="application/ld+json" set:html={JSON.stringify({
+    '@context': 'https://schema.org',
+    '@type': 'Blog',
+    name: 'Rdelab Insights',
+    description: 'Engineering, Finance, and Global Markets.',
+    blogPost: articles.map((article) => ({
+      '@type': 'BlogPosting',
+      headline: article.title,
+      description: article.excerpt,
+      datePublished: article.datePublished,
+      url: `https://rdelab.in/blog/${article.slug}`,
+    })),
+  })} />
+  <PublicFooter />
+</Layout>

@@ -1,0 +1,128 @@
+---
+import Logo from './Logo.astro';
+---
+
+<nav class="fixed top-0 w-full z-50 bg-white/90 backdrop-blur-xl border-b border-gray-100 shadow-sm group/nav">
+  <div class="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
+    
+    <!-- LOGO -->
+    <Logo isDark={false} />
+
+    <!-- DESKTOP MEGA MENU -->
+    <div class="hidden lg:flex items-center gap-0 text-[13px] font-semibold text-gray-600">
+      
+      <!-- 1. Services -->
+      <div class="relative group shrink-0">
+        <button class="whitespace-nowrap px-1.5 py-2 rounded-lg hover:bg-gray-50 hover:text-brand-primary transition flex items-center gap-1">
+          Services <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+        </button>
+        <div class="absolute top-full left-0 w-[500px] bg-white border border-gray-100 rounded-2xl shadow-xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300 mt-2 p-4 grid grid-cols-2 gap-2">
+          <a href="/services/web-application-development" class="p-3 rounded-xl hover:bg-gray-50 transition flex items-start gap-3">
+            <div class="w-10 h-10 rounded-lg bg-indigo-50 text-brand-primary flex items-center justify-center text-lg shrink-0">💻</div>
+            <div>
+              <h4 class="text-sm font-bold text-brand-text">Web Application Development</h4>
+              <p class="text-[11px] text-gray-500 mt-0.5">Enterprise web apps</p>
+            </div>
+          </a>
+          <a href="/services/custom-software-development" class="p-3 rounded-xl hover:bg-gray-50 transition flex items-start gap-3">
+            <div class="w-10 h-10 rounded-lg bg-orange-50 text-brand-secondary flex items-center justify-center text-lg shrink-0">🛠️</div>
+            <div>
+              <h4 class="text-sm font-bold text-brand-text">Custom Software</h4>
+              <p class="text-[11px] text-gray-500 mt-0.5">Systems built for your business</p>
+            </div>
+          </a>
+          <a href="/services/cloud-devops" class="p-3 rounded-xl hover:bg-gray-50 transition flex items-start gap-3">
+            <div class="w-10 h-10 rounded-lg bg-green-50 text-green-600 flex items-center justify-center text-lg shrink-0">☁️</div>
+            <div>
+              <h4 class="text-sm font-bold text-brand-text">Cloud & DevOps</h4>
+              <p class="text-[11px] text-gray-500 mt-0.5">Reliable cloud foundations</p>
+            </div>
+          </a>
+          <a href="/services/ui-ux-design" class="p-3 rounded-xl hover:bg-gray-50 transition flex items-start gap-3">
+            <div class="w-10 h-10 rounded-lg bg-purple-50 text-purple-600 flex items-center justify-center text-lg shrink-0">🎨</div>
+            <div>
+              <h4 class="text-sm font-bold text-brand-text">UI/UX Design</h4>
+              <p class="text-[11px] text-gray-500 mt-0.5">Product design</p>
+            </div>
+          </a>
+        </div>
+      </div>
+
+      <!-- 2. Global Directory -->
+      <a href="/directory" class="inline-flex shrink-0 items-center gap-1 whitespace-nowrap px-1.5 py-2 rounded-lg font-bold text-gray-600 hover:bg-gray-50 hover:text-brand-primary transition">
+        <span aria-hidden="true">🌍</span>
+        Global Directory
+      </a>
+
+      <!-- 3. Lead Generation -->
+      <div class="relative group shrink-0">
+        <button class="whitespace-nowrap px-1.5 py-2 rounded-lg hover:bg-gray-50 hover:text-brand-primary transition flex items-center gap-1">
+          Lead Gen <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+        </button>
+        <div class="absolute top-full left-0 w-64 bg-white border border-gray-100 rounded-2xl shadow-xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300 mt-2 p-2">
+          <a href="/services/lead-generation" class="block px-4 py-2.5 text-sm rounded-lg hover:bg-gray-50 hover:text-brand-primary">B2B Lead Generation</a>
+          <a href="/services/account-based-marketing" class="block px-4 py-2.5 text-sm rounded-lg hover:bg-gray-50 hover:text-brand-primary">Account-Based Marketing</a>
+          <a href="/services/email-marketing" class="block px-4 py-2.5 text-sm rounded-lg hover:bg-gray-50 hover:text-brand-primary">Email Marketing</a>
+          <a href="/services/content-syndication" class="block px-4 py-2.5 text-sm rounded-lg hover:bg-gray-50 hover:text-brand-primary">Content Syndication</a>
+          <a href="/services/technology-martech" class="block px-4 py-2.5 text-sm rounded-lg hover:bg-gray-50 hover:text-brand-primary">Technology & MarTech</a>
+        </div>
+      </div>
+
+      <!-- 4. Career Hub -->
+      <div class="relative group shrink-0">
+        <button class="whitespace-nowrap px-1.5 py-2 rounded-lg hover:bg-gray-50 hover:text-brand-primary transition flex items-center gap-1">
+          Career Hub <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+        </button>
+        <div class="absolute top-full left-0 w-64 bg-white border border-gray-100 rounded-2xl shadow-xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300 mt-2 p-2">
+          <a href="#" class="block px-4 py-2.5 text-sm rounded-lg hover:bg-gray-50 hover:text-brand-primary">Global Jobs</a>
+          <a href="#" class="block px-4 py-2.5 text-sm rounded-lg hover:bg-gray-50 hover:text-brand-primary">Scholarships</a>
+          <a href="#" class="block px-4 py-2.5 text-sm rounded-lg hover:bg-gray-50 hover:text-brand-primary">Admissions</a>
+          <a href="#" class="block px-4 py-2.5 text-sm rounded-lg hover:bg-gray-50 hover:text-brand-primary">Exams & Prep</a>
+        </div>
+      </div>
+
+      <!-- 5. AI Tools -->
+      <div class="relative group shrink-0">
+        <button class="whitespace-nowrap px-1.5 py-2 rounded-lg hover:bg-gray-50 hover:text-brand-primary transition flex items-center gap-1">
+          AI Tools <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+        </button>
+        <div class="absolute top-full left-0 w-64 bg-white border border-gray-100 rounded-2xl shadow-xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300 mt-2 p-2">
+          <a href="#" class="block px-4 py-2.5 text-sm rounded-lg hover:bg-gray-50 hover:text-brand-primary">AI Directory</a>
+          <a href="#" class="block px-4 py-2.5 text-sm rounded-lg hover:bg-gray-50 hover:text-brand-primary">Resume Builder</a>
+          <a href="#" class="block px-4 py-2.5 text-sm rounded-lg hover:bg-gray-50 hover:text-brand-primary">Fitness & Diet AI</a>
+          <a href="#" class="block px-4 py-2.5 text-sm rounded-lg hover:bg-gray-50 hover:text-brand-primary">Invoice OCR</a>
+        </div>
+      </div>
+
+      <!-- 6. Blog -->
+      <div class="relative group shrink-0">
+        <button class="whitespace-nowrap px-1.5 py-2 rounded-lg hover:bg-gray-50 hover:text-brand-primary transition flex items-center gap-1">
+          Blog <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+        </button>
+        <div class="absolute top-full left-0 w-56 bg-white border border-gray-100 rounded-2xl shadow-xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300 mt-2 p-2">
+          <a href="/blog" class="block px-4 py-2.5 text-sm rounded-lg hover:bg-gray-50 hover:text-brand-primary">Engineering</a>
+          <a href="/blog" class="block px-4 py-2.5 text-sm rounded-lg hover:bg-gray-50 hover:text-brand-primary">Finance</a>
+          <a href="/blog" class="block px-4 py-2.5 text-sm rounded-lg hover:bg-gray-50 hover:text-brand-primary">Share Market</a>
+          <a href="/blog" class="block px-4 py-2.5 text-sm rounded-lg hover:bg-gray-50 hover:text-brand-primary">Case Studies</a>
+        </div>
+      </div>
+
+      <!-- 7. Market -->
+      <a href="/market" class="shrink-0 whitespace-nowrap px-1.5 py-2 rounded-lg hover:bg-gray-50 hover:text-brand-primary transition">Market</a>
+    </div>
+
+    <!-- RIGHT SIDE: LOGIN / APP -->
+    <div class="flex items-center gap-2">
+      <!-- Kivo App Login (Role Based) -->
+      <a href="/kivo" class="hidden sm:flex shrink-0 items-center gap-2 whitespace-nowrap px-2 py-2.5 bg-gray-50 border border-gray-200 rounded-xl hover:bg-gray-100 transition group">
+        <div class="w-6 h-6 rounded-md bg-gradient-to-tr from-brand-primary to-brand-secondary flex items-center justify-center text-white text-[10px] font-black group-hover:scale-110 transition-transform">K</div>
+        <span class="whitespace-nowrap text-sm font-bold text-brand-text">Kivo App</span>
+      </a>
+      
+      <!-- Start a Project -->
+      <a href="/contact" class="shrink-0 whitespace-nowrap px-3 py-2.5 bg-brand-primary text-white text-sm font-bold rounded-xl shadow-lg shadow-brand-primary/30 hover:scale-105 transition-transform">
+        Start a Project
+      </a>
+    </div>
+  </div>
+</nav>

@@ -1,0 +1,91 @@
+---
+import '../styles/global.css';
+
+export interface Props {
+  title: string;
+  description?: string;
+  image?: string;
+}
+
+const {
+  title,
+  description = 'Rdelab Ecosystem: Unified platform for Business, Careers, AI Tools, and Gen-Z Social.',
+  image = '/og-image.png',
+} = Astro.props;
+
+const origin = Astro.site?.origin ?? 'https://rdelab.in';
+const canonicalURL = new URL(Astro.url.pathname, origin);
+const imageURL = new URL(image, origin);
+const organizationURL = new URL('/', origin);
+const logoURL = new URL('/favicon.svg', origin);
+const structuredData = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Organization',
+      '@id': `${organizationURL}#organization`,
+      name: 'Rdelab Technologies',
+      url: organizationURL,
+      logo: {
+        '@type': 'ImageObject',
+        url: logoURL,
+      },
+    },
+    {
+      '@type': 'WebSite',
+      '@id': `${organizationURL}#website`,
+      name: 'Rdelab Ecosystem',
+      url: organizationURL,
+      description,
+      publisher: { '@id': `${organizationURL}#organization` },
+    },
+  ],
+}).replace(/</g, '\\u003c');
+---
+
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%236366F1'/%3E%3Ctext x='50' y='72' font-family='Arial' font-size='65' font-weight='bold' fill='white' text-anchor='middle'%3ER%3C/text%3E%3C/svg%3E" />
+
+    <!-- SEO -->
+    <title>{title} | Rdelab Ecosystem</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalURL} />
+    <meta name="robots" content="index, follow" />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonicalURL} />
+    <meta property="og:title" content={`${title} | Rdelab`} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={imageURL} />
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={`${title} | Rdelab`} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={imageURL} />
+
+    <!-- Structured Data -->
+    <script type="application/ld+json" set:html={structuredData} />
+
+    <!-- Google Analytics 4 -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-EHMHCF6J65"></script>
+    <script is:inline>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){window.dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-EHMHCF6J65');
+    </script>
+
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  </head>
+  <body class="min-h-screen relative overflow-x-hidden">
+    <div class="fixed top-[-10%] left-[-10%] w-[40%] h-[40%] bg-brand-primary/10 rounded-full blur-[100px] pointer-events-none -z-10"></div>
+    <div class="fixed bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-brand-secondary/10 rounded-full blur-[100px] pointer-events-none -z-10"></div>
+    
+    <slot />
+  </body>
+</html>

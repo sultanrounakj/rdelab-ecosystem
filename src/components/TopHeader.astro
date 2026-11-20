@@ -1,0 +1,56 @@
+---
+export interface Props {
+  role: string;
+  userName: string;
+  userEmail: string;
+  userInitial: string;
+}
+const { role, userName, userEmail, userInitial } = Astro.props;
+---
+
+<header class="h-16 bg-brand-card border-b border-gray-100 flex items-center justify-between px-6 z-10 shrink-0">
+  <div class="flex-1 max-w-md">
+    <div class="relative group">
+      <span class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">🔍</span>
+      <input type="text" placeholder="Search anything..." class="w-full bg-brand-bg border border-gray-200 rounded-xl pl-10 pr-4 py-2 text-sm focus:outline-none focus:border-brand-primary focus:ring-2 focus:ring-brand-primary/20 transition-all" />
+    </div>
+  </div>
+
+  <div class="flex items-center gap-4">
+    <button class="w-10 h-10 rounded-full bg-brand-bg flex items-center justify-center hover:bg-gray-200 transition">🔔</button>
+    <div class="flex items-center gap-2" title={userEmail}>
+      <div class="w-9 h-9 rounded-full bg-gradient-to-tr from-brand-primary to-brand-secondary flex items-center justify-center text-white font-bold">{userInitial}</div>
+      <span class="text-sm font-bold hidden sm:block max-w-40 truncate">{userName}</span>
+    </div>
+    <button id="logoutButton" type="button" class="rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs font-bold text-gray-600 transition hover:border-red-200 hover:bg-red-50 hover:text-red-600 disabled:cursor-wait disabled:opacity-60">Log out</button>
+    <span id="logoutError" class="hidden max-w-48 text-xs text-red-600" role="alert"></span>
+  </div>
+</header>
+
+<script>
+  import { getBrowserClient } from '../lib/supabase';
+
+  const supabase = getBrowserClient();
+  const logoutButton = document.querySelector<HTMLButtonElement>('#logoutButton');
+  const logoutError = document.querySelector<HTMLSpanElement>('#logoutError');
+
+  logoutButton?.addEventListener('click', async () => {
+    if (!logoutButton || !logoutError) return;
+
+    logoutButton.disabled = true;
+    logoutButton.textContent = 'Logging out...';
+    logoutError.textContent = '';
+    logoutError.classList.add('hidden');
+
+    try {
+      const { error } = await supabase.auth.signOut();
+      if (error) throw error;
+      window.location.href = '/login';
+    } catch (error) {
+      logoutButton.disabled = false;
+      logoutButton.textContent = 'Log out';
+      logoutError.textContent = error instanceof Error ? error.message : 'Unable to log out. Please try again.';
+      logoutError.classList.remove('hidden');
+    }
+  });
+</script>

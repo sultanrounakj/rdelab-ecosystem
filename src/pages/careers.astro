@@ -1,0 +1,232 @@
+---
+import Layout from '../layouts/Layout.astro';
+import PublicFooter from '../components/PublicFooter.astro';
+import PublicNav from '../components/PublicNav.astro';
+
+const categories = [
+  {
+    title: 'Jobs',
+    slug: 'jobs',
+    description: 'Find your next role in top global companies.',
+    icon: '↗',
+    image: 'https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=900&q=85',
+    alt: 'Indian professionals collaborating in a modern workplace',
+    accent: 'from-indigo-500 to-blue-500',
+  },
+  {
+    title: 'Scholarships',
+    slug: 'scholarships',
+    description: 'Fund your education with top grants.',
+    icon: '✦',
+    image: 'https://images.unsplash.com/photo-1523050854058-8df90110c9f1?auto=format&fit=crop&w=900&q=85',
+    alt: 'University students celebrating their graduation',
+    accent: 'from-orange-400 to-rose-500',
+  },
+  {
+    title: 'Admissions',
+    slug: 'admissions',
+    description: 'Find the right university and course.',
+    icon: '⌂',
+    image: 'https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=900&q=85',
+    alt: 'Modern university campus and academic buildings',
+    accent: 'from-violet-500 to-indigo-500',
+  },
+  {
+    title: 'Exams',
+    slug: 'exams',
+    description: 'Prepare and take mock tests.',
+    icon: '✓',
+    image: 'https://images.unsplash.com/photo-1434030216411-0b793f4b4173?auto=format&fit=crop&w=900&q=85',
+    alt: 'Student studying and preparing for exams',
+    accent: 'from-emerald-500 to-teal-500',
+  },
+];
+
+const jobs = [
+  { title: 'Senior React Developer', location: 'Remote · Global', type: 'Full-time', initials: 'TC', company: 'Tech Collective' },
+  { title: 'Data Analyst', location: 'Bengaluru, India', type: 'Hybrid', initials: 'NS', company: 'Northstar Systems' },
+  { title: 'Product Designer', location: 'Remote · India', type: 'Full-time', initials: 'FM', company: 'FutureMade' },
+];
+
+const scholarships = [
+  { title: 'Global Merit Grant', detail: 'Undergraduate and postgraduate study', amount: 'Up to $10,000', icon: '🌍' },
+  { title: 'Women in Tech Scholarship', detail: 'Technology and computer science', amount: 'Applications open', icon: '✦' },
+  { title: 'NextGen Research Fellowship', detail: 'Research-led graduate programs', amount: 'Partial tuition', icon: '🔬' },
+];
+---
+
+<Layout
+  title="Career Hub | Jobs, Scholarships & Admissions"
+  description="Explore global jobs, scholarships, university admissions, and exam preparation through the Rdelab Career Hub."
+>
+  <PublicNav />
+
+  <main class="pt-20">
+    <section class="relative overflow-hidden">
+      <div class="absolute inset-0 -z-10 bg-[radial-gradient(circle_at_78%_18%,rgba(99,102,241,0.16),transparent_30%),radial-gradient(circle_at_12%_82%,rgba(251,146,60,0.12),transparent_26%)]"></div>
+      <div class="mx-auto max-w-7xl px-6 py-20 md:py-28">
+        <div class="max-w-4xl">
+          <div class="inline-flex items-center gap-2 rounded-full border border-indigo-100 bg-white/80 px-4 py-2 text-xs font-bold uppercase tracking-[0.16em] text-brand-primary shadow-sm backdrop-blur-xl">
+            <span class="h-2 w-2 rounded-full bg-brand-secondary"></span>
+            Opportunities without borders
+          </div>
+          <h1 class="mt-7 text-5xl font-extrabold leading-[1.05] tracking-tight text-brand-text md:text-7xl">
+            Launch Your<br />
+            <span class="bg-gradient-to-r from-brand-primary to-brand-secondary bg-clip-text text-transparent">Global Career.</span>
+          </h1>
+          <p class="mt-7 max-w-2xl text-lg leading-8 text-gray-600 md:text-xl">
+            Discover jobs, scholarships, and higher education pathways worldwide.
+          </p>
+          <a href="#opportunity-categories" class="mt-9 inline-flex items-center gap-3 rounded-xl bg-brand-primary px-7 py-4 font-bold text-white shadow-xl shadow-brand-primary/25 transition hover:-translate-y-1 hover:bg-indigo-600">
+            Explore Opportunities
+            <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+            </svg>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section id="opportunity-categories" class="border-y border-gray-100 bg-white/70 py-20 md:py-24">
+      <div class="mx-auto max-w-7xl px-6">
+        <div class="mb-12 max-w-2xl">
+          <p class="mb-3 text-sm font-bold uppercase tracking-[0.18em] text-brand-primary">Choose your next step</p>
+          <h2 class="text-3xl font-extrabold tracking-tight text-brand-text md:text-5xl">Explore pathways built around your ambitions.</h2>
+          <p class="mt-4 leading-7 text-gray-500">From your first exam plan to your next global role, find a starting point that fits where you are today.</p>
+        </div>
+
+        <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          {categories.map((category, index) => (
+            <article class:list={[
+              'group relative min-h-[330px] overflow-hidden rounded-3xl border border-white bg-white shadow-sm transition duration-500 hover:-translate-y-2 hover:shadow-xl',
+              index % 2 === 1 ? 'lg:translate-y-6' : '',
+            ]}>
+              <img
+                src={category.image}
+                alt={category.alt}
+                loading="lazy"
+                class="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-105"
+              />
+              <div class="absolute inset-0 bg-gradient-to-t from-[#10132B]/95 via-[#10132B]/45 to-[#10132B]/5"></div>
+              <div class="absolute left-5 top-5 flex h-12 w-12 items-center justify-center rounded-2xl border border-white/50 bg-white/90 text-xl font-extrabold text-brand-primary shadow-lg backdrop-blur-xl">
+                {category.icon}
+              </div>
+              <div class="absolute inset-x-0 bottom-0 p-6 text-white">
+                <h3 class="text-2xl font-extrabold">{category.title}</h3>
+                <p class="mt-2 min-h-12 text-sm leading-6 text-white/80">{category.description}</p>
+                <a href={`/careers/${category.slug}`} class="mt-5 inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-bold text-brand-text transition group-hover:bg-indigo-50">
+                  Explore {category.title}
+                  <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                  </svg>
+                </a>
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="py-20 md:py-24">
+      <div class="mx-auto max-w-7xl px-6">
+        <div class="mb-12 flex flex-col justify-between gap-5 md:flex-row md:items-end">
+          <div class="max-w-2xl">
+            <p class="mb-3 text-sm font-bold uppercase tracking-[0.18em] text-brand-secondary">A place to begin</p>
+            <h2 class="text-3xl font-extrabold tracking-tight text-brand-text md:text-5xl">Featured opportunities.</h2>
+          </div>
+          <p class="max-w-md text-sm leading-6 text-gray-500">A sample of the roles and funding pathways you can explore through the Career Hub.</p>
+        </div>
+
+        <div class="grid gap-8 lg:grid-cols-2">
+          <section class="rounded-3xl border border-gray-100 bg-white p-6 shadow-sm md:p-7" aria-labelledby="featured-jobs">
+            <div class="mb-5 flex items-center justify-between">
+              <div>
+                <p class="text-xs font-bold uppercase tracking-[0.15em] text-brand-primary">Make your move</p>
+                <h3 id="featured-jobs" class="mt-2 text-xl font-extrabold text-brand-text">Featured Jobs</h3>
+              </div>
+              <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-indigo-50 text-brand-primary">
+                <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M20 7h-4V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v2H4a2 2 0 00-2 2v9a2 2 0 002 2h16a2 2 0 002-2V9a2 2 0 00-2-2zM8 7V5h8v2m-6 5h4"></path>
+                </svg>
+              </span>
+            </div>
+            <ul class="divide-y divide-gray-100">
+              {jobs.map((job) => (
+                <li class="flex items-center gap-4 py-4">
+                  <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-50 to-orange-50 text-xs font-extrabold text-brand-primary">{job.initials}</span>
+                  <div class="min-w-0 flex-1">
+                    <h4 class="truncate text-sm font-bold text-brand-text">{job.title}</h4>
+                    <p class="mt-1 truncate text-xs text-gray-500">{job.company} · {job.location}</p>
+                  </div>
+                  <span class="hidden shrink-0 rounded-full bg-gray-50 px-2.5 py-1 text-[10px] font-bold text-gray-500 sm:inline-flex">{job.type}</span>
+                </li>
+              ))}
+            </ul>
+            <p class="mt-4 rounded-xl bg-indigo-50/70 px-4 py-3 text-xs leading-5 text-indigo-800">Job listings are illustrative sample content.</p>
+          </section>
+
+          <section class="rounded-3xl border border-gray-100 bg-white p-6 shadow-sm md:p-7" aria-labelledby="featured-scholarships">
+            <div class="mb-5 flex items-center justify-between">
+              <div>
+                <p class="text-xs font-bold uppercase tracking-[0.15em] text-brand-secondary">Invest in your future</p>
+                <h3 id="featured-scholarships" class="mt-2 text-xl font-extrabold text-brand-text">Featured Scholarships</h3>
+              </div>
+              <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-orange-50 text-xl text-brand-secondary">✦</span>
+            </div>
+            <ul class="divide-y divide-gray-100">
+              {scholarships.map((scholarship) => (
+                <li class="flex items-center gap-4 py-4">
+                  <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-orange-50 text-lg">{scholarship.icon}</span>
+                  <div class="min-w-0 flex-1">
+                    <h4 class="truncate text-sm font-bold text-brand-text">{scholarship.title}</h4>
+                    <p class="mt-1 truncate text-xs text-gray-500">{scholarship.detail}</p>
+                  </div>
+                  <span class="hidden shrink-0 text-right text-[11px] font-bold text-brand-primary sm:block">{scholarship.amount}</span>
+                </li>
+              ))}
+            </ul>
+            <p class="mt-4 rounded-xl bg-orange-50/70 px-4 py-3 text-xs leading-5 text-orange-900">Scholarship listings are illustrative sample content.</p>
+          </section>
+        </div>
+      </div>
+    </section>
+
+    <section class="pb-20 md:pb-24">
+      <div class="mx-auto max-w-7xl px-6">
+        <div class="relative overflow-hidden rounded-3xl bg-gradient-to-r from-brand-primary to-indigo-700 px-8 py-12 text-center shadow-2xl shadow-brand-primary/20 md:px-16 md:py-16">
+          <div class="absolute -left-20 -top-20 h-56 w-56 rounded-full bg-white/10 blur-3xl"></div>
+          <div class="absolute -bottom-24 -right-10 h-64 w-64 rounded-full bg-brand-secondary/25 blur-3xl"></div>
+          <p class="relative text-sm font-bold uppercase tracking-[0.18em] text-indigo-200">Your progress, in one place</p>
+          <h2 class="relative mt-4 text-3xl font-extrabold text-white md:text-5xl">Are you a student?</h2>
+          <p class="relative mx-auto mt-5 max-w-3xl text-lg leading-8 text-indigo-100">
+            Log in to your personalized dashboard to track applications and take AI-powered mock exams.
+          </p>
+          <a href="/login" class="relative mt-8 inline-flex items-center gap-2 rounded-xl bg-white px-8 py-4 font-bold text-brand-primary shadow-lg transition hover:-translate-y-1">
+            Go to Your Dashboard
+            <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path>
+            </svg>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script type="application/ld+json" set:html={JSON.stringify({
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    name: 'Rdelab Career Hub',
+    description: 'Explore global jobs, scholarships, university admissions, and exam preparation.',
+    mainEntity: {
+      '@type': 'ItemList',
+      name: 'Career and education pathways',
+      itemListElement: categories.map((category, index) => ({
+        '@type': 'ListItem',
+        position: index + 1,
+        name: category.title,
+        description: category.description,
+      })),
+    },
+  })} />
+  <PublicFooter />
+</Layout>

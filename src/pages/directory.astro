@@ -1,0 +1,347 @@
+---
+import Layout from '../layouts/Layout.astro';
+import PublicFooter from '../components/PublicFooter.astro';
+import PublicNav from '../components/PublicNav.astro';
+
+export const prerender = false;
+
+const verticalPresentation = [
+  {
+    title: 'Education & Careers',
+    slug: 'education-careers',
+    href: '/careers',
+    icon: 'M2 9l10-5 10 5-10 5-10-5Zm4 2.5V17c3.7 2.5 8.3 2.5 12 0v-5.5M22 9v6',
+    accent: 'bg-blue-50 text-blue-600 group-hover:bg-blue-600',
+    borderAccent: 'group-hover:border-blue-200',
+  },
+  {
+    title: 'Healthcare & Wellness',
+    slug: 'healthcare-wellness',
+    href: '/tools/fitness-ai',
+    icon: 'M20.8 8.7c0 5.4-8.8 11-8.8 11s-8.8-5.6-8.8-11A4.7 4.7 0 0 1 12 6.4a4.7 4.7 0 0 1 8.8 2.3ZM12 8.5v6M9 11.5h6',
+    accent: 'bg-emerald-50 text-emerald-600 group-hover:bg-emerald-600',
+    borderAccent: 'group-hover:border-emerald-200',
+  },
+  {
+    title: 'Legal & Compliance',
+    slug: 'legal-compliance',
+    href: '/contact',
+    icon: 'M12 3v17m-7 0h14M5 6l-3 6h6L5 6Zm14 0-3 6h6l-3-6ZM9 20h6',
+    accent: 'bg-violet-50 text-violet-600 group-hover:bg-violet-600',
+    borderAccent: 'group-hover:border-violet-200',
+  },
+  {
+    title: 'Finance & Banking',
+    slug: 'finance-banking',
+    href: '/market',
+    icon: 'M3 10h18M5 10V20m5-10V20m4-10V20m5-10V20M2 20h20M12 3 2 8h20L12 3Z',
+    accent: 'bg-amber-50 text-amber-600 group-hover:bg-amber-500',
+    borderAccent: 'group-hover:border-amber-200',
+  },
+  {
+    title: 'Local Services',
+    slug: 'local-services',
+    href: '/contact',
+    icon: 'M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0ZM12 10a2.5 2.5 0 1 0 0-.01',
+    accent: 'bg-orange-50 text-orange-600 group-hover:bg-orange-500',
+    borderAccent: 'group-hover:border-orange-200',
+  },
+  {
+    title: 'IT & Software',
+    slug: 'it-software',
+    href: '/services',
+    icon: 'M3 4h18v13H3zM8 21h8m-4-4v4M7 8h4m-4 4h10m-4-4h4',
+    accent: 'bg-indigo-50 text-indigo-600 group-hover:bg-indigo-600',
+    borderAccent: 'group-hover:border-indigo-200',
+  },
+  {
+    title: 'Real Estate & Property',
+    slug: 'real-estate-property',
+    href: '/contact',
+    icon: 'm3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1V10Z',
+    accent: 'bg-teal-50 text-teal-600 group-hover:bg-teal-600',
+    borderAccent: 'group-hover:border-teal-200',
+  },
+  {
+    title: 'Automotive & Mobility',
+    slug: 'automotive-mobility',
+    href: '/contact',
+    icon: 'M5 17h14l1.5-6-2-4H5.5l-2 4L5 17Zm-1 0v3h3v-3m10 0v3h3v-3M4 13h16M7 15h.01M17 15h.01',
+    accent: 'bg-sky-50 text-sky-600 group-hover:bg-sky-600',
+    borderAccent: 'group-hover:border-sky-200',
+  },
+  {
+    title: 'E-Commerce & Retail',
+    slug: 'ecommerce-retail',
+    href: '/services/ecommerce-development',
+    icon: 'M5 8h14l1 13H4L5 8Zm3 0V6a4 4 0 0 1 8 0v2m-8 4v.01M16 12v.01',
+    accent: 'bg-rose-50 text-rose-600 group-hover:bg-rose-600',
+    borderAccent: 'group-hover:border-rose-200',
+  },
+  {
+    title: 'Travel & Hospitality',
+    slug: 'travel-hospitality',
+    href: '/contact',
+    icon: 'm22 2-7 20-4-9-9-4 20-7ZM22 2 11 13',
+    accent: 'bg-cyan-50 text-cyan-600 group-hover:bg-cyan-600',
+    borderAccent: 'group-hover:border-cyan-200',
+  },
+  {
+    title: 'Public & Civic Services',
+    slug: 'public-civic-services',
+    href: '/contact',
+    icon: 'M3 21h18M5 21V8l7-5 7 5v13M9 21v-6h6v6M9 10h.01M15 10h.01',
+    accent: 'bg-lime-50 text-lime-700 group-hover:bg-lime-600',
+    borderAccent: 'group-hover:border-lime-200',
+  },
+  {
+    title: 'Media & Community',
+    slug: 'media-community',
+    href: '/kivo',
+    icon: 'M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8v.5Z',
+    accent: 'bg-purple-50 text-purple-600 group-hover:bg-purple-600',
+    borderAccent: 'group-hover:border-purple-200',
+  },
+];
+
+const countries = [
+  { code: 'IN', label: '🇮🇳 India' },
+  { code: 'US', label: '🇺🇸 USA' },
+  { code: 'GB', label: '🇬🇧 UK' },
+  { code: 'AE', label: '🇦🇪 UAE' },
+];
+
+type DirectoryEntry = {
+  name: string;
+  icon: string;
+  description: string;
+  country_code: string;
+};
+
+const defaultIconPath = 'M12 3v18m-9-9h18m-15.5-6.5 13 13m0-13-13 13';
+let databaseVerticals: DirectoryEntry[] = [];
+let directoryError = false;
+const supabase = Astro.locals.supabase;
+
+if (!supabase) {
+  directoryError = true;
+  console.error('Supabase is unavailable for the Global Directory request.');
+} else {
+  try {
+    const query = supabase
+      .from('verticals')
+      .select('name, icon, description, country_code')
+      .order('name', { ascending: true });
+
+    const { data, error } = await query;
+    if (error) throw error;
+    databaseVerticals = data ?? [];
+  } catch (error) {
+    console.error('Failed to load Global Directory verticals:', error);
+    directoryError = true;
+  }
+}
+
+const databaseIconNames = new Set([
+  'graduation-cap',
+  'heart-pulse',
+  'scale',
+  'landmark',
+  'map-pin',
+  'laptop',
+  'building',
+  'car',
+  'shopping-bag',
+  'plane',
+  'messages-square',
+]);
+const presentationOrder = new Map(verticalPresentation.map((vertical, index) => [vertical.title, index]));
+const directoryVerticals = databaseVerticals
+  .map((vertical) => {
+    const presentation = verticalPresentation.find((item) => item.title === vertical.name);
+    const databaseIcon = vertical.icon?.trim() ?? '';
+    const slug = vertical.name
+      .toLowerCase()
+      .replace(/&/g, 'and')
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-|-$/g, '');
+
+    return {
+      ...vertical,
+      title: vertical.name,
+      slug: presentation?.slug ?? slug,
+      href: presentation?.href ?? '/contact',
+      accent: presentation?.accent ?? 'bg-indigo-50 text-indigo-600 group-hover:bg-indigo-600',
+      borderAccent: presentation?.borderAccent ?? 'group-hover:border-indigo-200',
+      iconPath: !databaseIcon || databaseIconNames.has(databaseIcon)
+        ? presentation?.icon ?? defaultIconPath
+        : undefined,
+      iconLabel: databaseIconNames.has(databaseIcon) ? '' : databaseIcon,
+    };
+  })
+  .sort((a, b) => (presentationOrder.get(a.title) ?? Number.MAX_SAFE_INTEGER)
+    - (presentationOrder.get(b.title) ?? Number.MAX_SAFE_INTEGER)
+    || a.title.localeCompare(b.title));
+---
+
+<Layout
+  title="Global Directory"
+  description="Explore 12 universal service categories, from education and healthcare to IT, local services, and civic resources, with Rdelab's global directory."
+>
+  <PublicNav />
+
+  <main class="pt-20">
+    <section class="relative overflow-hidden border-b border-gray-100 bg-white">
+      <div class="pointer-events-none absolute -right-36 -top-32 h-[440px] w-[440px] rounded-full bg-indigo-100/70 blur-[100px]"></div>
+      <div class="pointer-events-none absolute -bottom-48 left-1/4 h-[360px] w-[360px] rounded-full bg-orange-100/60 blur-[100px]"></div>
+      <div class="relative mx-auto grid max-w-7xl gap-10 px-6 py-16 md:py-24 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-end lg:gap-16">
+        <div>
+          <div class="mb-6 inline-flex items-center gap-2 rounded-full border border-gray-200 bg-white/80 px-4 py-2 shadow-sm backdrop-blur">
+            <span class="h-2 w-2 rounded-full bg-emerald-500"></span>
+            <span class="text-[10px] font-extrabold uppercase tracking-[0.16em] text-gray-500">A world of services, connected</span>
+          </div>
+          <h1 class="max-w-3xl text-5xl font-extrabold leading-[1.08] tracking-tight text-brand-text md:text-7xl">
+            The World's Needs.
+            <span class="mt-1 block bg-gradient-to-r from-brand-primary to-brand-secondary bg-clip-text text-transparent">One Platform.</span>
+          </h1>
+          <p class="mt-6 max-w-2xl text-lg leading-8 text-gray-500 md:text-xl">
+            Explore verified services across Education, Health, Legal, IT, and Local Needs in your country.
+          </p>
+        </div>
+
+        <div class="rounded-3xl border border-white bg-white/80 p-6 shadow-xl shadow-indigo-950/5 backdrop-blur-xl md:p-7">
+          <label for="directory-country" class="block text-xs font-extrabold uppercase tracking-[0.16em] text-gray-500">Choose your country</label>
+          <p class="mt-2 text-sm leading-6 text-gray-500">Set your region to find services relevant to you.</p>
+          <div class="relative mt-5">
+            <select id="directory-country" class="w-full appearance-none rounded-2xl border border-gray-200 bg-white px-4 py-4 pr-12 text-base font-bold text-brand-text shadow-sm outline-none transition focus:border-brand-primary focus:ring-4 focus:ring-brand-primary/10">
+              <option value="">All countries</option>
+              {countries.map((country) => (
+                <option value={country.code}>{country.label}</option>
+              ))}
+            </select>
+            <svg class="pointer-events-none absolute right-4 top-1/2 h-5 w-5 -translate-y-1/2 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m6 9 6 6 6-6"></path>
+            </svg>
+          </div>
+          <p class="mt-4 flex items-center gap-2 text-[11px] font-medium text-gray-400">
+            <svg class="h-4 w-4 text-brand-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 21s-8-4.5-8-11a8 8 0 1 1 16 0c0 6.5-8 11-8 11Zm0-8a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"></path>
+            </svg>
+            Choose a country to filter local and global categories.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="py-16 md:py-24">
+      <div class="mx-auto max-w-7xl px-6">
+        <div class="mb-10 flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
+          <div>
+            <p class="text-xs font-extrabold uppercase tracking-[0.18em] text-brand-secondary">The universal directory</p>
+            <h2 class="mt-3 text-3xl font-extrabold tracking-tight text-brand-text md:text-4xl">Explore services by need.</h2>
+            <p class="mt-3 max-w-2xl text-base leading-7 text-gray-500">Browse essential categories to find useful services, wherever life or work takes you.</p>
+          </div>
+          <div class="inline-flex w-fit items-center gap-2 rounded-xl border border-gray-100 bg-white px-4 py-3 text-xs font-bold text-gray-500 shadow-sm">
+            <span id="directory-count" class="text-brand-primary" aria-live="polite">{directoryVerticals.length}</span> global verticals
+          </div>
+        </div>
+
+        {directoryError || directoryVerticals.length === 0 ? (
+          <div class="rounded-3xl border border-gray-100 bg-white px-6 py-12 text-center shadow-sm">
+            <span class="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-50 text-xl text-brand-primary">✦</span>
+            <h3 class="mt-4 text-lg font-extrabold text-brand-text">Directory is being updated. Check back soon!</h3>
+            <p class="mx-auto mt-2 max-w-lg text-sm leading-6 text-gray-500">We’re refreshing our global categories and will be back shortly.</p>
+          </div>
+        ) : (
+          <div>
+            <div id="directory-grid" class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+              {directoryVerticals.map((vertical, index) => (
+                <article
+                  id={vertical.slug}
+                  data-directory-card
+                  data-country-code={vertical.country_code || 'ALL'}
+                  class:list={['group relative flex min-h-[260px] flex-col overflow-hidden rounded-3xl border border-gray-100 bg-white p-6 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl md:p-7', vertical.borderAccent]}
+                >
+                  <span class="pointer-events-none absolute -right-8 -top-8 h-28 w-28 rounded-full bg-gray-50 transition duration-300 group-hover:scale-125"></span>
+                  <div class="relative flex items-start justify-between gap-4">
+                    <span class:list={['flex h-12 w-12 items-center justify-center rounded-2xl transition duration-300 group-hover:text-white', vertical.accent]}>
+                      {vertical.iconPath ? (
+                        <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                          <path d={vertical.iconPath} stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7"></path>
+                        </svg>
+                      ) : (
+                        <span class="max-w-10 truncate text-[10px] font-extrabold" aria-label={vertical.iconLabel}>{vertical.iconLabel}</span>
+                      )}
+                    </span>
+                    <span class="text-[10px] font-bold tabular-nums text-gray-300">{String(index + 1).padStart(2, '0')}</span>
+                  </div>
+                  <h3 class="relative mt-5 text-lg font-extrabold leading-snug tracking-tight text-brand-text">{vertical.title}</h3>
+                  <p class="relative mt-2 flex-1 text-sm leading-6 text-gray-500">{vertical.description}</p>
+                  <a href={vertical.href} class="relative mt-5 inline-flex w-fit items-center gap-2 text-sm font-bold text-brand-primary transition-all group-hover:gap-3" aria-label={`Explore ${vertical.title}`}>
+                    Explore
+                    <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14m-7-7 7 7-7 7"></path>
+                    </svg>
+                  </a>
+                </article>
+              ))}
+            </div>
+            <div id="directory-empty-state" class="hidden rounded-3xl border border-gray-100 bg-white px-6 py-12 text-center shadow-sm">
+              <span class="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-50 text-xl text-brand-primary">✦</span>
+              <h3 class="mt-4 text-lg font-extrabold text-brand-text">Directory is being updated. Check back soon!</h3>
+              <p class="mx-auto mt-2 max-w-lg text-sm leading-6 text-gray-500">We’re refreshing our global categories and will be back shortly.</p>
+            </div>
+          </div>
+        )}
+      </div>
+    </section>
+  </main>
+
+  <script type="application/ld+json" set:html={JSON.stringify({
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: "The World's Needs. One Platform.",
+    description: 'A global directory for education, healthcare, legal, finance, local services, technology, property, mobility, retail, travel, civic services, and media.',
+    mainEntity: {
+      '@type': 'ItemList',
+      numberOfItems: directoryVerticals.length,
+      itemListElement: directoryVerticals.map((vertical, index) => ({
+        '@type': 'ListItem',
+        position: index + 1,
+        item: {
+          '@type': 'Thing',
+          name: vertical.title,
+          description: vertical.description,
+        },
+      })),
+    },
+  })} />
+
+  <script>
+    const countrySelect = document.querySelector<HTMLSelectElement>('#directory-country');
+    const directoryGrid = document.querySelector<HTMLElement>('#directory-grid');
+    const directoryCards = Array.from(document.querySelectorAll<HTMLElement>('[data-directory-card]'));
+    const emptyState = document.querySelector<HTMLElement>('#directory-empty-state');
+    const directoryCount = document.querySelector<HTMLElement>('#directory-count');
+
+    const filterDirectory = () => {
+      const selectedCountry = countrySelect?.value ?? '';
+      let visibleCount = 0;
+
+      directoryCards.forEach((card) => {
+        const countryCode = (card.dataset.countryCode || 'ALL').toUpperCase();
+        const isVisible = !selectedCountry || countryCode === 'ALL' || countryCode === selectedCountry;
+        card.classList.toggle('hidden', !isVisible);
+        if (isVisible) visibleCount += 1;
+      });
+
+      if (directoryCount) directoryCount.textContent = String(visibleCount);
+      directoryGrid?.classList.toggle('hidden', visibleCount === 0);
+      emptyState?.classList.toggle('hidden', visibleCount > 0);
+    };
+
+    countrySelect?.addEventListener('change', filterDirectory);
+    filterDirectory();
+  </script>
+  <PublicFooter />
+</Layout>

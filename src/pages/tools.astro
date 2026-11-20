@@ -1,0 +1,233 @@
+---
+import Layout from '../layouts/Layout.astro';
+import PublicFooter from '../components/PublicFooter.astro';
+import PublicNav from '../components/PublicNav.astro';
+
+const tools = [
+  {
+    name: 'AI Voice Agent',
+    description: 'Handle inbound conversations, qualify prospects, and book the next step with a natural-sounding voice agent available around the clock.',
+    image: 'https://images.unsplash.com/photo-1677442136019-21780ecad995?auto=format&fit=crop&w=1200&q=85',
+    alt: 'Abstract AI technology visual for an intelligent voice agent',
+    category: 'Voice automation',
+    slug: 'ai-voice-agent',
+    icon: 'VA',
+  },
+  {
+    name: 'AI Receptionist',
+    description: 'Welcome every caller, answer common questions, and route requests to the right person—without leaving customers waiting.',
+    image: 'https://images.unsplash.com/photo-1556761175-b413da4baf72?auto=format&fit=crop&w=1000&q=85',
+    alt: 'Smart office team using an AI-powered receptionist workflow',
+    category: 'Customer experience',
+    slug: 'ai-receptionist',
+    icon: 'AR',
+  },
+  {
+    name: 'B2B Lead Extractor',
+    description: 'Turn carefully defined market criteria into organized prospect research, so sales teams can spend more time on relevant conversations.',
+    image: 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=1000&q=85',
+    alt: 'Futuristic business intelligence dashboard for B2B prospecting',
+    category: 'Sales intelligence',
+    slug: 'b2b-lead-extractor',
+    icon: 'LE',
+  },
+  {
+    name: 'AI Resume Builder',
+    description: 'Shape your experience into a clear, role-focused resume with guided writing, structured templates, and practical improvement prompts.',
+    image: 'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=1000&q=85',
+    alt: 'Modern digital workspace for building a professional resume',
+    category: 'Career tools',
+    slug: 'resume-builder',
+    icon: 'RB',
+    hasDetail: true,
+  },
+  {
+    name: 'Fitness & Diet AI',
+    description: 'Build sustainable routines with guided workouts, wellness check-ins, and culturally aware nutrition support.',
+    image: 'https://images.unsplash.com/photo-1517836357463-d25dfeac3438?auto=format&fit=crop&w=1000&q=85',
+    alt: 'Modern fitness training space for an AI wellness companion',
+    category: 'Health & wellness',
+    slug: 'fitness-ai',
+    icon: 'FA',
+    hasDetail: true,
+  },
+  {
+    name: 'Content Repurposer',
+    description: 'Adapt a long-form idea into channel-ready drafts for social, email, and short-form video while keeping your brand voice consistent.',
+    image: 'https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=1000&q=85',
+    alt: 'Creative smart-office workspace for AI content production',
+    category: 'Content operations',
+    slug: 'content-repurposer',
+    icon: 'CR',
+    hasDetail: true,
+  },
+  {
+    name: 'Invoice OCR',
+    description: 'Extract key fields from invoices and receipts, reduce manual data entry, and move finance documents into your existing workflow.',
+    image: 'https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?auto=format&fit=crop&w=1000&q=85',
+    alt: 'Digital finance documents ready for AI-powered invoice OCR',
+    category: 'Document intelligence',
+    slug: 'invoice-ocr',
+    icon: 'IO',
+    hasDetail: true,
+  },
+];
+---
+
+<Layout
+  title="AI Tools & SaaS Products"
+  description="Explore Rdelab's production-ready AI tools for voice automation, receptionist workflows, B2B prospecting, resumes, content, and invoice OCR."
+>
+  <PublicNav />
+
+  <main class="pt-20">
+    <section class="relative overflow-hidden">
+      <div class="absolute inset-0 -z-10 bg-[radial-gradient(circle_at_78%_18%,rgba(99,102,241,0.16),transparent_30%),radial-gradient(circle_at_14%_74%,rgba(251,146,60,0.12),transparent_26%)]"></div>
+      <div class="mx-auto max-w-7xl px-6 py-20 md:py-28">
+        <div class="max-w-4xl">
+          <div class="inline-flex items-center gap-2 rounded-full border border-indigo-100 bg-white/80 px-4 py-2 text-xs font-bold uppercase tracking-[0.16em] text-brand-primary shadow-sm backdrop-blur-xl">
+            <span class="h-2 w-2 animate-pulse rounded-full bg-emerald-500"></span>
+            Rdelab AI product studio
+          </div>
+          <h1 class="mt-7 text-5xl font-extrabold leading-[1.05] tracking-tight text-brand-text md:text-7xl">
+            AI Tools Built<br />
+            <span class="bg-gradient-to-r from-brand-primary to-brand-secondary bg-clip-text text-transparent">for Scale.</span>
+          </h1>
+          <p class="mt-7 max-w-2xl text-lg leading-8 text-gray-600 md:text-xl">
+            Production-ready SaaS products engineered by Rdelab to automate your business.
+          </p>
+          <a href="#tools-directory" class="mt-9 inline-flex items-center gap-3 rounded-xl bg-brand-primary px-7 py-4 font-bold text-white shadow-xl shadow-brand-primary/25 transition hover:-translate-y-1 hover:bg-indigo-600">
+            Explore AI Tools
+            <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+            </svg>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section id="tools-directory" class="border-y border-gray-100 bg-white/70 py-20 md:py-24">
+      <div class="mx-auto max-w-7xl px-6">
+        <div class="mb-12 flex flex-col justify-between gap-5 md:flex-row md:items-end">
+          <div class="max-w-2xl">
+            <p class="mb-3 text-sm font-bold uppercase tracking-[0.18em] text-brand-primary">The Rdelab toolkit</p>
+            <h2 class="text-3xl font-extrabold tracking-tight text-brand-text md:text-5xl">Less busywork. More meaningful work.</h2>
+          </div>
+          <p class="max-w-md text-base leading-7 text-gray-500">
+            Practical AI products for the customer conversations, growth, and operations that move your business forward.
+          </p>
+        </div>
+
+        <div class="grid auto-rows-fr gap-6 md:grid-cols-2 lg:grid-cols-3">
+          {tools.map((tool, index) => (
+            <article class:list={[
+              'group flex flex-col overflow-hidden rounded-3xl border border-gray-100 bg-white shadow-sm transition duration-500 hover:-translate-y-2 hover:shadow-xl',
+              index === 0 || index === 5 ? 'lg:col-span-2 lg:flex-row' : '',
+            ]}>
+              <div class:list={[
+                'relative overflow-hidden',
+                index === 0 || index === 5 ? 'h-56 lg:h-auto lg:min-h-[330px] lg:w-1/2' : 'h-52',
+              ]}>
+                <img
+                  src={tool.image}
+                  alt={tool.alt}
+                  loading="lazy"
+                  class="h-full w-full object-cover transition duration-700 group-hover:scale-105"
+                />
+                <div class="absolute inset-0 bg-gradient-to-t from-brand-text/30 via-transparent to-transparent"></div>
+                <div class="absolute left-5 top-5 flex h-12 w-12 items-center justify-center rounded-2xl border border-white/60 bg-white/80 text-sm font-extrabold text-brand-primary shadow-lg backdrop-blur-xl">
+                  {tool.icon}
+                </div>
+                <div class="absolute right-5 top-5 inline-flex items-center gap-2 rounded-full border border-emerald-100 bg-white/90 px-3 py-1.5 text-[11px] font-extrabold uppercase tracking-wider text-emerald-700 shadow-sm backdrop-blur-xl">
+                  <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
+                  Live
+                </div>
+              </div>
+              <div class:list={[
+                'flex flex-1 flex-col p-7',
+                index === 0 || index === 5 ? 'lg:justify-center lg:p-9' : '',
+              ]}>
+                <p class="text-xs font-bold uppercase tracking-[0.15em] text-brand-secondary">{tool.category}</p>
+                <h3 class="mt-3 text-2xl font-extrabold tracking-tight text-brand-text">{tool.name}</h3>
+                <p class="mt-3 flex-1 text-sm leading-6 text-gray-500">{tool.description}</p>
+                <a
+                  href={tool.hasDetail ? `/tools/${tool.slug}` : `/login?tool=${tool.slug}`}
+                  class="mt-7 inline-flex w-fit items-center gap-2 rounded-xl bg-brand-primary px-5 py-3 text-sm font-bold text-white shadow-lg shadow-brand-primary/20 transition hover:-translate-y-0.5 hover:bg-indigo-600"
+                  aria-label={`Launch ${tool.name}`}
+                >
+                  {tool.hasDetail ? 'Explore Tool' : 'Launch App'}
+                  <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 17L17 7M7 7h10v10"></path>
+                  </svg>
+                </a>
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="py-12 md:py-16">
+      <div class="mx-auto max-w-7xl px-6">
+        <div class="flex flex-col gap-6 rounded-3xl border border-indigo-100 bg-gradient-to-r from-indigo-50 via-white to-orange-50 p-7 shadow-sm md:flex-row md:items-center md:justify-between md:px-10 md:py-8">
+          <div class="flex items-start gap-4">
+            <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-brand-primary text-white shadow-lg shadow-brand-primary/20">
+              <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.053-.382-3.016z"></path>
+              </svg>
+            </div>
+            <div>
+              <h2 class="text-lg font-extrabold text-brand-text">Built for business. Designed for trust.</h2>
+              <p class="mt-1 max-w-3xl text-sm leading-6 text-gray-600">
+                All tools are built with enterprise-grade security (DPDP compliant) and 99.9% uptime.
+              </p>
+            </div>
+          </div>
+          <span class="shrink-0 rounded-full border border-white bg-white/80 px-4 py-2 text-xs font-bold text-brand-primary shadow-sm">Security-first by design</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="pb-20 md:pb-24">
+      <div class="mx-auto max-w-7xl px-6">
+        <div class="relative overflow-hidden rounded-3xl bg-brand-text px-8 py-12 text-center shadow-2xl md:px-16 md:py-16">
+          <div class="absolute -left-20 -top-20 h-56 w-56 rounded-full bg-brand-primary/30 blur-3xl"></div>
+          <div class="absolute -bottom-24 -right-10 h-64 w-64 rounded-full bg-brand-secondary/20 blur-3xl"></div>
+          <p class="relative text-sm font-bold uppercase tracking-[0.18em] text-orange-200">Built around your workflow</p>
+          <h2 class="relative mt-4 text-3xl font-extrabold text-white md:text-5xl">Need an AI tool made for your business?</h2>
+          <p class="relative mx-auto mt-5 max-w-2xl text-lg leading-8 text-indigo-100">
+            Bring us the process you want to improve. We’ll help shape a secure, useful AI product around your team and customers.
+          </p>
+          <a href="/contact?service=custom-ai-tool" class="relative mt-8 inline-flex items-center gap-2 rounded-xl bg-white px-8 py-4 font-bold text-brand-primary shadow-lg transition hover:-translate-y-1">
+            Request a Custom AI Tool
+            <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path>
+            </svg>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script type="application/ld+json" set:html={JSON.stringify({
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    name: 'Rdelab AI Tools',
+    numberOfItems: tools.length,
+    itemListElement: tools.map((tool, index) => ({
+      '@type': 'ListItem',
+      position: index + 1,
+      item: {
+        '@type': 'SoftwareApplication',
+        name: tool.name,
+        description: tool.description,
+        applicationCategory: 'BusinessApplication',
+        offers: {
+          '@type': 'Offer',
+          availability: 'https://schema.org/InStock',
+        },
+      },
+    })),
+  })} />
+  <PublicFooter />
+</Layout>

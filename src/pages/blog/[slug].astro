@@ -1,0 +1,184 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import PublicFooter from '../../components/PublicFooter.astro';
+import PublicNav from '../../components/PublicNav.astro';
+import { fetchBlogRow, fetchBlogRows, normalizeBlogPost, type BlogPost } from '../../lib/blogs';
+
+export const prerender = false;
+
+const slug = Astro.params.slug ?? '';
+const supabase = Astro.locals.supabase;
+let article: BlogPost | null = null;
+let relatedArticles: BlogPost[] = [];
+let loadError = false;
+
+if (!supabase) {
+  loadError = true;
+  console.error('Supabase is unavailable for the blog article request.');
+} else {
+  try {
+    const row = await fetchBlogRow(supabase, slug);
+    article = row ? normalizeBlogPost(row) : null;
+  } catch (error) {
+    loadError = true;
+    console.error(`Failed to load blog post "${slug}":`, error);
+  }
+
+  if (article) {
+    try {
+      const rows = await fetchBlogRows(supabase, 6);
+      relatedArticles = rows
+        .filter((row) => row.slug !== article?.slug)
+        .slice(0, 2)
+        .map(normalizeBlogPost);
+    } catch (error) {
+      console.error('Failed to load related blog posts:', error);
+    }
+  }
+}
+
+if (!article) {
+  Astro.response.status = loadError ? 503 : 404;
+}
+---
+
+<Layout
+  title={article?.title ?? 'Rdelab Insights'}
+  description={article?.excerpt ?? 'Engineering, Finance, and Global Markets—perspectives from the people building and scaling digital products.'}
+>
+  <PublicNav />
+
+  {article ? (
+    <main class="pt-20">
+      <article>
+        <header class="mx-auto max-w-7xl px-6 pb-12 pt-12 md:pb-16 md:pt-16">
+          <a href="/blog" class="inline-flex items-center gap-2 text-sm font-bold text-brand-primary transition hover:gap-3">
+            <svg class="h-4 w-4 rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+            </svg>
+            Rdelab Insights
+          </a>
+          <div class="mx-auto mt-10 max-w-4xl text-center">
+            <span class="inline-flex rounded-full border border-indigo-100 bg-indigo-50 px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-[0.16em] text-brand-primary">{article.category}</span>
+            <h1 class="mt-5 text-4xl font-extrabold leading-tight tracking-tight text-brand-text md:text-6xl">{article.title}</h1>
+            <p class="mx-auto mt-5 max-w-3xl text-lg leading-8 text-gray-500">{article.excerpt}</p>
+            <div class="mt-7 flex flex-wrap items-center justify-center gap-x-5 gap-y-3 text-xs text-gray-400">
+              <div class="flex items-center gap-3 text-left">
+                <span class="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-indigo-100 to-orange-100 text-xs font-extrabold text-brand-primary">{article.authorInitials}</span>
+                <span>
+                  <span class="block font-bold text-brand-text">{article.author}</span>
+                  <span class="mt-0.5 block">{article.authorRole}</span>
+                </span>
+              </div>
+              <span class="hidden h-8 w-px bg-gray-200 sm:block"></span>
+              <time datetime={article.datePublished}>{article.date}</time>
+              <span>{article.readTime}</span>
+            </div>
+          </div>
+        </header>
+
+        <div class="mx-auto max-w-7xl px-6">
+          <img
+            src={article.image}
+            alt={article.imageAlt}
+            fetchpriority="high"
+            class="h-[320px] w-full rounded-3xl object-cover shadow-xl md:h-[520px]"
+          />
+        </div>
+
+        <div class="mx-auto max-w-7xl px-6 py-14 md:py-20">
+          <div class="prose prose-lg mx-auto max-w-3xl">
+            {article.content ? (
+              <div set:html={article.content} />
+            ) : (
+              <p class="text-base leading-8 text-gray-500">This article is being prepared. Please check back soon.</p>
+            )}
+          </div>
+          <div class="mx-auto mt-12 flex max-w-3xl flex-wrap items-center justify-between gap-4 border-t border-gray-100 pt-6">
+            <a href="/blog" class="inline-flex items-center gap-2 text-sm font-bold text-brand-primary hover:underline">← Back to all insights</a>
+            <span class="text-xs font-medium text-gray-400">Published {article.date}</span>
+          </div>
+        </div>
+      </article>
+
+      {relatedArticles.length > 0 && (
+        <section class="border-t border-gray-100 bg-white/70 py-16 md:py-20">
+          <div class="mx-auto max-w-7xl px-6">
+            <div class="mb-8 flex items-end justify-between gap-4">
+              <div>
+                <p class="text-xs font-bold uppercase tracking-[0.18em] text-brand-secondary">Keep exploring</p>
+                <h2 class="mt-2 text-3xl font-extrabold tracking-tight text-brand-text">Related Articles</h2>
+              </div>
+              <a href="/blog" class="hidden text-sm font-bold text-brand-primary hover:underline sm:inline">All insights →</a>
+            </div>
+            <div class="grid gap-5 md:grid-cols-2">
+              {relatedArticles.map((related) => (
+                <article class="group overflow-hidden rounded-3xl border border-gray-100 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-xl">
+                  <a href={`/blog/${related.slug}`} class="grid h-full sm:grid-cols-[180px_1fr]">
+                    <img src={related.image} alt={related.imageAlt} loading="lazy" class="h-48 w-full object-cover sm:h-full" />
+                    <div class="flex flex-col p-5">
+                      <span class="text-[10px] font-extrabold uppercase tracking-wider text-brand-primary">{related.category}</span>
+                      <h3 class="mt-2 text-lg font-extrabold leading-snug text-brand-text group-hover:text-brand-primary">{related.title}</h3>
+                      <p class="mt-2 flex-1 text-sm leading-6 text-gray-500">{related.excerpt}</p>
+                      <span class="mt-4 inline-flex items-center gap-2 text-xs font-bold text-brand-primary">Read article <span aria-hidden="true">→</span></span>
+                    </div>
+                  </a>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      <section id="newsletter" class="py-16 md:py-20">
+        <div class="mx-auto max-w-7xl px-6">
+          <div class="relative overflow-hidden rounded-3xl bg-gradient-to-r from-brand-primary to-indigo-700 px-8 py-10 text-white shadow-xl shadow-brand-primary/20 md:flex md:items-center md:justify-between md:gap-10 md:px-12 md:py-12">
+            <div class="absolute -left-20 -top-20 h-56 w-56 rounded-full bg-white/10 blur-3xl"></div>
+            <div class="relative max-w-xl">
+              <p class="text-xs font-bold uppercase tracking-[0.18em] text-indigo-200">Rdelab Insights</p>
+              <h2 class="mt-3 text-2xl font-extrabold md:text-3xl">The next good idea, in your inbox.</h2>
+              <p class="mt-3 text-sm leading-6 text-indigo-100">Get occasional notes on engineering, finance, and global markets.</p>
+            </div>
+            <a href="/blog#newsletter" class="relative mt-6 inline-flex shrink-0 items-center gap-2 rounded-xl bg-white px-6 py-3.5 text-sm font-bold text-brand-primary shadow-lg transition hover:-translate-y-0.5 md:mt-0">
+              Subscribe to Insights
+              <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path>
+              </svg>
+            </a>
+          </div>
+        </div>
+      </section>
+    </main>
+  ) : (
+    <main class="flex min-h-[65vh] items-center justify-center px-6 pt-20">
+      <section class="w-full max-w-2xl rounded-3xl border border-gray-100 bg-white px-8 py-14 text-center shadow-sm">
+        <span class="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-50 text-xl text-brand-primary">✦</span>
+        <h1 class="mt-5 text-3xl font-extrabold tracking-tight text-brand-text">No posts available at the moment.</h1>
+        <p class="mt-3 text-sm leading-6 text-gray-500">The article may have moved, or our editorial feed is being updated. Please return to Rdelab Insights shortly.</p>
+        <a href="/blog" class="mt-6 inline-flex items-center gap-2 rounded-xl bg-brand-primary px-5 py-3 text-sm font-bold text-white transition hover:bg-indigo-700">Back to Insights <span aria-hidden="true">→</span></a>
+      </section>
+    </main>
+  )}
+
+  <PublicFooter />
+
+  <script type="application/ld+json" set:html={JSON.stringify(article ? {
+    '@context': 'https://schema.org',
+    '@type': 'BlogPosting',
+    headline: article.title,
+    description: article.excerpt,
+    image: article.image,
+    datePublished: article.datePublished,
+    author: {
+      '@type': 'Person',
+      name: article.author,
+      jobTitle: article.authorRole,
+    },
+    publisher: {
+      '@type': 'Organization',
+      name: 'Rdelab',
+      url: 'https://rdelab.in',
+    },
+    mainEntityOfPage: `https://rdelab.in/blog/${article.slug}`,
+  } : null)} />
+</Layout>

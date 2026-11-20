@@ -1,0 +1,286 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import PublicFooter from '../../components/PublicFooter.astro';
+import PublicNav from '../../components/PublicNav.astro';
+
+export const prerender = true;
+
+export function getStaticPaths() {
+  const services = [
+  {
+    slug: 'web-application-development',
+    title: 'Web Application Development',
+    description: 'We engineer fast, secure web applications that turn complex workflows into clear, dependable experiences for your customers and teams.',
+    image: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=1400&q=85',
+    imageAlt: 'Modern web application analytics displayed on a screen',
+    features: [
+      'Product discovery, technical architecture, and delivery roadmaps',
+      'Responsive web apps, portals, and data-rich dashboards',
+      'Secure authentication, integrations, and role-based workflows',
+      'Performance, accessibility, analytics, and ongoing iteration',
+    ],
+  },
+  {
+    slug: 'custom-software-development',
+    title: 'Custom Software Development',
+    description: 'Replace brittle workarounds with software built around the way your business actually operates—flexible enough to evolve and robust enough to scale.',
+    image: 'https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&w=1400&q=85',
+    imageAlt: 'Software team planning a custom product together',
+    features: [
+      'Business process mapping and software requirements',
+      'Custom internal tools, platforms, and workflow automation',
+      'API integrations and structured data migrations',
+      'Maintainable architecture, testing, and technical handover',
+    ],
+  },
+  {
+    slug: 'ui-ux-design',
+    title: 'UI/UX Design',
+    description: 'Make complex products feel intuitive. Our research-led design process brings customer needs, business goals, and engineering realities into one coherent experience.',
+    image: 'https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=1400&q=85',
+    imageAlt: 'Product and design team collaborating on a user experience',
+    features: [
+      'User research, journey mapping, and experience audits',
+      'Information architecture and interactive prototypes',
+      'Accessible visual systems and reusable design components',
+      'Usability testing and developer-ready specifications',
+    ],
+  },
+  {
+    slug: 'cloud-devops',
+    title: 'Cloud & DevOps',
+    description: 'Give your product a reliable foundation with cloud architecture, automated delivery, and operational visibility designed for the scale you need.',
+    image: 'https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=1400&q=85',
+    imageAlt: 'Global cloud infrastructure and connected networks',
+    features: [
+      'Cloud architecture, environment setup, and migration planning',
+      'CI/CD pipelines and repeatable infrastructure automation',
+      'Monitoring, logging, backups, and incident readiness',
+      'Performance, reliability, and cloud cost optimization',
+    ],
+  },
+  {
+    slug: 'lead-generation',
+    title: 'B2B Lead Generation',
+    description: 'Create a consistent path from your ideal customer profile to qualified conversations with focused targeting, thoughtful outreach, and measurable campaign operations.',
+    image: 'https://images.unsplash.com/photo-1553877522-43269d4ea984?auto=format&fit=crop&w=1400&q=85',
+    imageAlt: 'B2B growth team discussing a lead generation campaign',
+    features: [
+      'Ideal customer profile and audience definition',
+      'Target account research and campaign planning',
+      'Lead qualification criteria and handoff workflows',
+      'Campaign reporting tied to pipeline quality',
+    ],
+  },
+  {
+    slug: 'account-based-marketing',
+    title: 'Account-Based Marketing',
+    description: 'Focus marketing and sales effort on the accounts with the strongest fit, using coordinated messaging tailored to their needs and buying journeys.',
+    image: 'https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&w=1400&q=85',
+    imageAlt: 'Marketing and sales partners planning account-based outreach',
+    features: [
+      'Target account selection and buying-group research',
+      'Account-specific messaging and campaign journeys',
+      'Sales and marketing coordination for timely follow-up',
+      'Engagement measurement and account-level insights',
+    ],
+  },
+  {
+    slug: 'email-marketing',
+    title: 'Email Marketing',
+    description: 'Turn email into a useful customer channel with relevant messaging, thoughtful automation, and the deliverability practices that protect your sender reputation.',
+    image: 'https://images.unsplash.com/photo-1432888622747-4eb9a8efeb07?auto=format&fit=crop&w=1400&q=85',
+    imageAlt: 'Digital marketing team working on email campaigns',
+    features: [
+      'Lifecycle strategy, audience segments, and campaign calendars',
+      'On-brand copy and responsive email templates',
+      'Automation journeys, list hygiene, and deliverability setup',
+      'A/B testing and performance reporting',
+    ],
+  },
+  {
+    slug: 'content-syndication',
+    title: 'Content Syndication',
+    description: 'Help your strongest ideas reach the right professional audiences through a deliberate distribution strategy built around relevance and measurable engagement.',
+    image: 'https://images.unsplash.com/photo-1455390582262-044cdead277a?auto=format&fit=crop&w=1400&q=85',
+    imageAlt: 'Content creator planning articles for distribution',
+    features: [
+      'Content audit and audience-fit assessment',
+      'Channel and publisher selection for target markets',
+      'Distribution planning and lead capture workflows',
+      'Engagement, lead quality, and campaign reporting',
+    ],
+  },
+  {
+    slug: 'technology-martech',
+    title: 'Technology & MarTech',
+    description: 'Make your marketing technology work as one system. We connect platforms, improve data flow, and simplify the workflows behind a consistent buyer experience.',
+    image: 'https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&w=1400&q=85',
+    imageAlt: 'Technology team reviewing an integrated marketing stack',
+    features: [
+      'Marketing stack audits and integration architecture',
+      'CRM, automation, analytics, and data platform connections',
+      'Lead routing, lifecycle definitions, and workflow automation',
+      'Data quality, consent-aware processes, and measurement',
+    ],
+  },
+  {
+    slug: 'ai-integration',
+    title: 'AI Integration',
+    description: 'Put AI to work inside real business workflows with thoughtful model selection, secure integrations, and clear human oversight.',
+    image: 'https://images.unsplash.com/photo-1677442136019-21780ecad995?auto=format&fit=crop&w=1400&q=85',
+    imageAlt: 'Abstract AI technology visual for intelligent integrations',
+    features: [
+      'AI opportunity assessment and use-case prioritization',
+      'LLM, retrieval, voice, and workflow integrations',
+      'Evaluation, guardrails, and human review paths',
+      'Usage monitoring, privacy controls, and iteration',
+    ],
+  },
+  {
+    slug: 'mobile-app-development',
+    title: 'Mobile App Development',
+    description: 'Deliver native-quality iOS and Android experiences with a consistent product feel, reliable performance, and workflows designed for life on the move.',
+    image: 'https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?auto=format&fit=crop&w=1400&q=85',
+    imageAlt: 'Smartphone showing a modern mobile app experience',
+    features: [
+      'Mobile product strategy and platform planning',
+      'iOS and Android app design and development',
+      'API integration, notifications, and offline-ready flows',
+      'Device testing, release support, and product analytics',
+    ],
+  },
+  {
+    slug: 'ecommerce-development',
+    title: 'E-Commerce Development',
+    description: 'Create a flexible commerce experience that makes it easier to discover products, complete checkout, and keep operations moving behind the scenes.',
+    image: 'https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=1400&q=85',
+    imageAlt: 'Contemporary retail space for a modern ecommerce experience',
+    features: [
+      'Storefront strategy, catalog structure, and UX design',
+      'Secure checkout, payment, and shipping integrations',
+      'Inventory, order, and customer management workflows',
+      'Conversion analytics and ongoing optimization',
+    ],
+  },
+  {
+    slug: 'seo-growth',
+    title: 'SEO & Growth',
+    description: 'Build lasting organic visibility with a strong technical foundation, helpful content strategy, and measurement that connects search performance to business outcomes.',
+    image: 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=1400&q=85',
+    imageAlt: 'Growth analytics dashboard with search and performance data',
+    features: [
+      'Technical SEO audits and crawlability improvements',
+      'Search intent research and content planning',
+      'Structured data, internal linking, and on-page optimization',
+      'Search visibility and conversion measurement',
+    ],
+  },
+  ];
+
+  return services.map((service) => ({
+    params: { slug: service.slug },
+    props: { service },
+  }));
+}
+
+const { service } = Astro.props;
+---
+
+<Layout
+  title={service.title}
+  description={service.description}
+>
+  <PublicNav />
+
+  <main class="pt-20">
+    <section class="relative overflow-hidden">
+      <div class="absolute inset-0 -z-10 bg-[radial-gradient(circle_at_78%_18%,rgba(99,102,241,0.16),transparent_30%),radial-gradient(circle_at_12%_82%,rgba(251,146,60,0.12),transparent_26%)]"></div>
+      <div class="mx-auto grid max-w-7xl items-center gap-12 px-6 py-16 md:py-24 lg:grid-cols-[1.05fr_0.95fr]">
+        <div>
+          <a href="/services" class="inline-flex items-center gap-2 text-sm font-bold text-brand-primary transition hover:gap-3">
+            <svg class="h-4 w-4 rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+            </svg>
+            All services
+          </a>
+          <p class="mt-8 text-xs font-bold uppercase tracking-[0.18em] text-brand-secondary">Rdelab capabilities</p>
+          <h1 class="mt-4 text-4xl font-extrabold leading-tight tracking-tight text-brand-text md:text-6xl">{service.title}</h1>
+          <p class="mt-6 max-w-2xl text-lg leading-8 text-gray-600">{service.description}</p>
+          <a href={`/contact?service=${service.slug}`} class="mt-8 inline-flex items-center gap-3 rounded-xl bg-brand-primary px-7 py-4 font-bold text-white shadow-xl shadow-brand-primary/25 transition hover:-translate-y-1 hover:bg-indigo-600">
+            Discuss this service
+            <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path>
+            </svg>
+          </a>
+        </div>
+        <div class="relative">
+          <div class="absolute -inset-3 -z-10 rounded-[2rem] bg-gradient-to-br from-brand-primary/25 to-brand-secondary/25 blur-xl"></div>
+          <img
+            src={service.image}
+            alt={service.imageAlt}
+            fetchpriority="high"
+            class="h-[360px] w-full rounded-3xl border border-white object-cover shadow-2xl md:h-[480px]"
+          />
+          <div class="absolute bottom-5 left-5 rounded-2xl border border-white/70 bg-white/85 px-4 py-3 shadow-lg backdrop-blur-xl">
+            <p class="text-xs font-bold uppercase tracking-wider text-brand-primary">Built for what’s next</p>
+            <p class="mt-1 text-sm font-semibold text-brand-text">Strategy · Design · Engineering</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="border-y border-gray-100 bg-white/70 py-20 md:py-24">
+      <div class="mx-auto max-w-7xl px-6">
+        <div class="mb-12 max-w-2xl">
+          <p class="mb-3 text-sm font-bold uppercase tracking-[0.18em] text-brand-primary">Clear scope. Senior delivery.</p>
+          <h2 class="text-3xl font-extrabold tracking-tight text-brand-text md:text-5xl">What’s included in {service.title}</h2>
+          <p class="mt-4 text-base leading-7 text-gray-500">A considered mix of planning, implementation, and support—shaped around the outcome your team needs.</p>
+        </div>
+
+        <div class="grid gap-5 md:grid-cols-2">
+          {service.features.map((feature, index) => (
+            <article class="flex gap-4 rounded-2xl border border-gray-100 bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:shadow-xl">
+              <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-sm font-extrabold text-brand-primary">{String(index + 1).padStart(2, '0')}</span>
+              <div>
+                <h3 class="font-bold leading-6 text-brand-text">{feature}</h3>
+                <p class="mt-2 text-sm leading-6 text-gray-500">Planned with your team and delivered with clear ownership from first decisions through launch.</p>
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="py-20 md:py-24">
+      <div class="mx-auto max-w-7xl px-6">
+        <div class="relative overflow-hidden rounded-3xl bg-brand-text px-8 py-12 text-center shadow-2xl md:px-16 md:py-16">
+          <div class="absolute -left-20 -top-20 h-56 w-56 rounded-full bg-brand-primary/30 blur-3xl"></div>
+          <div class="absolute -bottom-24 -right-10 h-64 w-64 rounded-full bg-brand-secondary/20 blur-3xl"></div>
+          <h2 class="relative text-3xl font-extrabold text-white md:text-5xl">Ready to start?</h2>
+          <p class="relative mx-auto mt-5 max-w-2xl text-lg leading-8 text-indigo-100">
+            Tell us what you’re aiming to achieve. We’ll help shape the right scope, team, and path forward.
+          </p>
+          <a href={`/contact?service=${service.slug}`} class="relative mt-8 inline-flex rounded-xl bg-white px-8 py-4 font-bold text-brand-primary shadow-lg transition hover:-translate-y-1">
+            Start a Conversation
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <PublicFooter />
+
+  <script type="application/ld+json" set:html={JSON.stringify({
+    '@context': 'https://schema.org',
+    '@type': 'Service',
+    name: service.title,
+    description: service.description,
+    provider: {
+      '@type': 'Organization',
+      name: 'Rdelab',
+      url: 'https://rdelab.in',
+    },
+    image: service.image,
+  })} />
+</Layout>

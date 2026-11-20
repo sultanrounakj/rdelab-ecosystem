@@ -1,0 +1,278 @@
+---
+import DashboardLayout from '../../layouts/DashboardLayout.astro';
+import type { Database } from '../../types/supabase';
+
+export const prerender = false;
+
+const supabase = Astro.locals.supabase;
+if (!supabase) return Astro.redirect('/login');
+
+const { data: { user }, error: userError } = await supabase.auth.getUser();
+if (userError && userError.name !== 'AuthSessionMissingError' && userError.status !== 401) {
+  throw userError;
+}
+if (!user) return Astro.redirect('/login');
+
+const metadataName = user.user_metadata?.full_name ?? user.user_metadata?.name;
+const clientName = typeof metadataName === 'string' && metadataName.trim()
+  ? metadataName.trim()
+  : user?.email ?? 'Client';
+
+type ProjectRow = Database['public']['Tables']['projects']['Row'];
+type LeadRow = Database['public']['Tables']['leads']['Row'];
+type ProjectView = Pick<ProjectRow, 'id' | 'title' | 'status' | 'progress' | 'budget'> & { statusClass: string };
+type LeadView = Pick<LeadRow, 'id' | 'name' | 'email' | 'source' | 'status'> & { initials: string };
+
+const projectStatusClass = (status: string) => {
+  const normalizedStatus = status.toLowerCase();
+  if (['complete', 'completed', 'done'].includes(normalizedStatus)) return 'bg-emerald-50 text-emerald-700';
+  if (normalizedStatus.includes('review')) return 'bg-orange-50 text-orange-700';
+  if (normalizedStatus.includes('progress') || normalizedStatus === 'active') return 'bg-indigo-50 text-brand-primary';
+  return 'bg-gray-100 text-gray-600';
+};
+
+let projects: ProjectView[] = [];
+let recentLeads: LeadView[] = [];
+let projectCount = 0;
+let leadCount = 0;
+let dataError: string | null = null;
+
+try {
+  const [projectsResult, leadsResult] = await Promise.all([
+    supabase
+      .from('projects')
+      .select('id, title, status, progress, budget', { count: 'exact' })
+      .eq('client_id', user.id)
+      .order('created_at', { ascending: false }),
+    supabase
+      .from('leads')
+      .select('id, name, email, source, status, created_at', { count: 'exact' })
+      .eq('client_id', user.id)
+      .order('created_at', { ascending: false })
+      .limit(5),
+  ]);
+
+  if (projectsResult.error) throw projectsResult.error;
+  if (leadsResult.error) throw leadsResult.error;
+
+  projectCount = projectsResult.count ?? projectsResult.data.length;
+  leadCount = leadsResult.count ?? leadsResult.data.length;
+  projects = projectsResult.data.map((project) => ({
+    ...project,
+    progress: Math.max(0, Math.min(100, project.progress)),
+    statusClass: projectStatusClass(project.status),
+  }));
+  recentLeads = leadsResult.data.map((lead) => ({
+    ...lead,
+    initials: lead.name
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((part) => part[0])
+      .join('')
+      .toUpperCase(),
+  }));
+} catch (error) {
+  console.error('Failed to load client dashboard projects and leads:', error);
+  dataError = 'We could not load your workspace data right now. Please refresh the page or contact our team.';
+}
+
+const stats = [
+  { label: 'Active Projects', value: dataError ? '—' : projectCount.toLocaleString(), note: dataError ? 'Data temporarily unavailable' : 'In your workspace', icon: 'P', color: 'bg-indigo-50 text-brand-primary' },
+  { label: 'Total Leads', value: dataError ? '—' : leadCount.toLocaleString(), note: dataError ? 'Data temporarily unavailable' : 'Across your campaigns', icon: 'L', color: 'bg-orange-50 text-brand-secondary' },
+  { label: 'Next Invoice Due', value: '$2,500', note: 'Due Dec 1st', icon: '$', color: 'bg-violet-50 text-violet-600' },
+  { label: 'Server Health', value: '99.9%', note: 'Uptime · last 30 days', icon: '↗', color: 'bg-emerald-50 text-emerald-600' },
+];
+
+const invoiceHref = `data:text/plain;charset=utf-8,${encodeURIComponent([
+  'Rdelab Ecosystem — Invoice',
+  'Invoice: RDL-2026-10-014',
+  `Bill to: ${clientName}`,
+  'Status: Paid',
+  'Total: $2,500.00',
+  'Description: Software engineering services',
+].join('\n'))}`;
+---
+
+<DashboardLayout role="client" title="Client Workspace">
+  <div class="mx-auto max-w-[1500px] space-y-6 pb-10">
+    <header class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+      <div>
+        <p class="text-xs font-bold uppercase tracking-[0.18em] text-brand-primary">Client workspace · Account overview</p>
+        <h1 class="mt-2 text-3xl font-extrabold tracking-tight text-brand-text md:text-4xl">Welcome back, {clientName}.</h1>
+        <p class="mt-2 text-sm text-brand-muted md:text-base">Here is the status of your digital assets.</p>
+      </div>
+      <a href="/contact" class="inline-flex w-fit items-center gap-2 rounded-xl bg-brand-primary px-5 py-3 text-sm font-bold text-white shadow-lg shadow-brand-primary/20 transition hover:-translate-y-0.5 hover:bg-indigo-600">
+        Talk to your team
+        <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path>
+        </svg>
+      </a>
+    </header>
+
+    {dataError && (
+      <div class="rounded-2xl border border-red-100 bg-red-50 px-5 py-4 text-sm text-red-800" role="alert">
+        <p class="font-bold">Workspace data is temporarily unavailable.</p>
+        <p class="mt-1">{dataError}</p>
+      </div>
+    )}
+
+    <section class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-label="Client account metrics">
+      {stats.map((stat) => (
+        <article class="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:shadow-xl">
+          <div class="flex items-start justify-between gap-4">
+            <div>
+              <p class="text-sm font-semibold text-gray-500">{stat.label}</p>
+              <p class="mt-3 text-3xl font-extrabold tracking-tight text-brand-text">{stat.value}</p>
+            </div>
+            <span class:list={['flex h-11 min-w-11 items-center justify-center rounded-xl px-2 text-sm font-extrabold', stat.color]}>{stat.icon}</span>
+          </div>
+          <p class="mt-4 border-t border-gray-100 pt-3 text-xs font-medium text-gray-400">{stat.note}</p>
+        </article>
+      ))}
+    </section>
+
+    <section class="grid gap-6 xl:grid-cols-[1.65fr_1fr]" aria-label="Projects and leads">
+      <article class="overflow-hidden rounded-3xl border border-gray-100 bg-white shadow-sm">
+        <div class="flex flex-col gap-3 border-b border-gray-100 px-6 py-5 sm:flex-row sm:items-center sm:justify-between md:px-7">
+          <div>
+            <h2 class="text-xl font-extrabold text-brand-text">Project Tracker</h2>
+            <p class="mt-1 text-sm text-gray-500">A live view of your active digital work</p>
+          </div>
+          <span class="inline-flex w-fit items-center gap-2 rounded-full bg-indigo-50 px-3 py-1.5 text-xs font-bold text-brand-primary">
+            <span class="h-1.5 w-1.5 rounded-full bg-brand-primary"></span>
+            {dataError ? 'Data unavailable' : `${projectCount} ${projectCount === 1 ? 'project' : 'projects'}`}
+          </span>
+        </div>
+
+        <div class="space-y-4 p-4 md:p-6">
+          {dataError ? (
+            <div class="rounded-2xl border border-red-100 bg-red-50/70 p-6 text-sm text-red-700">Project details could not be loaded.</div>
+          ) : projects.length === 0 ? (
+            <div class="rounded-2xl border border-dashed border-indigo-200 bg-indigo-50/50 px-6 py-10 text-center">
+              <span class="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-white text-xl font-extrabold text-brand-primary shadow-sm">P</span>
+              <h3 class="mt-4 text-base font-extrabold text-brand-text">No active projects yet.</h3>
+              <p class="mx-auto mt-2 max-w-sm text-sm leading-6 text-gray-500">Contact our team to get started, and your project updates will appear here.</p>
+              <a href="/contact" class="mt-5 inline-flex rounded-xl bg-brand-primary px-5 py-3 text-sm font-bold text-white transition hover:bg-indigo-600">Talk to our team</a>
+            </div>
+          ) : projects.map((project) => (
+            <article class="rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50/80 via-white to-white p-5 md:p-6">
+              <div class="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
+                <div class="min-w-0 flex-1">
+                  <div class="flex flex-wrap items-center gap-3">
+                    <h3 class="text-base font-extrabold text-brand-text">{project.title}</h3>
+                    <span class:list={['rounded-full px-2.5 py-1 text-[11px] font-bold', project.statusClass]}>{project.status}</span>
+                  </div>
+
+                  <div class="mt-5">
+                    <div class="mb-2 flex items-center justify-between text-xs">
+                      <span class="font-semibold text-gray-500">Project progress</span>
+                      <span class="font-extrabold text-brand-text">{project.progress}%</span>
+                    </div>
+                    <div
+                      class="h-2.5 overflow-hidden rounded-full bg-indigo-100"
+                      role="progressbar"
+                      aria-label={`${project.name} progress`}
+                      aria-valuemin="0"
+                      aria-valuemax="100"
+                      aria-valuenow={project.progress}
+                    >
+                      <div class="h-full rounded-full bg-gradient-to-r from-brand-primary to-indigo-400 transition-all" style={`width: ${project.progress}%`}></div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="flex items-center gap-3 border-t border-indigo-100 pt-4 lg:min-w-44 lg:border-l lg:border-t-0 lg:pl-5 lg:pt-0">
+                  <div>
+                    <p class="text-[10px] font-bold uppercase tracking-wider text-gray-400">Project budget</p>
+                    <p class="mt-1 text-sm font-bold text-brand-text">{new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 2 }).format(project.budget)}</p>
+                  </div>
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
+      </article>
+
+      <aside class="overflow-hidden rounded-3xl border border-gray-100 bg-white shadow-sm">
+        <div class="flex items-center justify-between border-b border-gray-100 px-6 py-5">
+          <div>
+            <h2 class="text-xl font-extrabold text-brand-text">Recent Leads</h2>
+            <p class="mt-1 text-sm text-gray-500">Latest campaign activity</p>
+          </div>
+          <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-orange-50 text-brand-secondary">
+            <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2m16-13a4 4 0 010 8m4 5v-2a4 4 0 00-3-3.87M9 11a4 4 0 100-8 4 4 0 000 8z"></path>
+            </svg>
+          </span>
+        </div>
+
+        {dataError ? (
+          <div class="m-5 rounded-2xl border border-red-100 bg-red-50/70 p-6 text-sm text-red-700">Lead details could not be loaded.</div>
+        ) : recentLeads.length === 0 ? (
+          <div class="m-5 rounded-2xl border border-dashed border-orange-200 bg-orange-50/50 px-5 py-8 text-center">
+            <span class="mx-auto flex h-11 w-11 items-center justify-center rounded-xl bg-white text-brand-secondary shadow-sm">L</span>
+            <h3 class="mt-3 text-sm font-extrabold text-brand-text">No leads yet.</h3>
+            <p class="mt-2 text-xs leading-5 text-gray-500">New leads from your campaigns will show up here.</p>
+          </div>
+        ) : (
+          <>
+            <ul class="divide-y divide-gray-100 px-5">
+              {recentLeads.map((lead) => (
+                <li class="flex items-start gap-3 py-5">
+                  <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-orange-100 to-indigo-100 text-xs font-extrabold text-brand-text">{lead.initials || 'L'}</span>
+                  <div class="min-w-0 flex-1">
+                    <div class="flex items-center justify-between gap-2">
+                      <h3 class="truncate text-sm font-bold text-brand-text">{lead.name}</h3>
+                      <span class="shrink-0 rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-emerald-700">{lead.status}</span>
+                    </div>
+                    <a href={`mailto:${lead.email}`} class="mt-1 block truncate text-xs text-gray-500 hover:text-brand-primary">{lead.email}</a>
+                    {lead.source && <p class="mt-2 text-[11px] text-gray-400">{lead.source}</p>}
+                  </div>
+                </li>
+              ))}
+            </ul>
+            <div class="border-t border-gray-100 bg-gray-50/70 px-6 py-4">
+              <p class="text-center text-xs font-medium text-gray-500">Showing {recentLeads.length} of {leadCount.toLocaleString()} leads</p>
+            </div>
+          </>
+        )}
+      </aside>
+    </section>
+
+    <section aria-labelledby="invoice-heading">
+      <article class="relative overflow-hidden rounded-3xl border border-indigo-100 bg-gradient-to-r from-indigo-50 via-white to-orange-50 p-6 shadow-sm md:flex md:items-center md:justify-between md:p-8">
+        <div class="absolute -right-12 -top-20 h-48 w-48 rounded-full bg-brand-primary/10 blur-3xl"></div>
+        <div class="relative flex items-start gap-4">
+          <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white text-brand-primary shadow-sm">
+            <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M7 3h7l5 5v13H7a2 2 0 01-2-2V5a2 2 0 012-2z"></path>
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M14 3v5h5M9 13h6m-6 4h6"></path>
+            </svg>
+          </span>
+          <div>
+            <p class="text-xs font-bold uppercase tracking-[0.15em] text-brand-primary">Billing</p>
+            <h2 id="invoice-heading" class="mt-1 text-lg font-extrabold text-brand-text">Latest invoice · RDL-2026-10-014</h2>
+            <p class="mt-1 text-sm text-gray-500">Paid · $2,500.00 · October 2026</p>
+          </div>
+        </div>
+        <div class="relative mt-5 flex items-center gap-4 md:mt-0">
+          <span class="inline-flex items-center gap-2 rounded-full bg-emerald-100 px-3 py-1.5 text-xs font-bold text-emerald-700">
+            <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
+            Paid
+          </span>
+          <a
+            href={invoiceHref}
+            download="rdelab-invoice-RDL-2026-10-014.txt"
+            class="inline-flex items-center gap-2 rounded-xl bg-brand-text px-5 py-3 text-sm font-bold text-white shadow-lg transition hover:-translate-y-0.5 hover:bg-indigo-900"
+          >
+            <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+            </svg>
+            Download invoice
+          </a>
+        </div>
+      </article>
+    </section>
+  </div>
+</DashboardLayout>

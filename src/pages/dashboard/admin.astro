@@ -1,0 +1,356 @@
+---
+import DashboardLayout from '../../layouts/DashboardLayout.astro';
+import type { ProfileRole } from '../../types/supabase';
+
+export const prerender = false;
+
+const supabase = Astro.locals.supabase;
+if (!supabase) return Astro.redirect('/login');
+
+const { data: { user }, error: userError } = await supabase.auth.getUser();
+if (userError && userError.name !== 'AuthSessionMissingError' && userError.status !== 401) {
+  throw userError;
+}
+if (!user) return Astro.redirect('/login');
+
+const { data: adminProfile, error: roleError } = await supabase
+  .from('profiles')
+  .select('role')
+  .eq('id', user.id)
+  .maybeSingle();
+
+if (roleError) {
+  console.error('Unable to verify Super Admin access:', roleError);
+  return Astro.redirect('/login');
+}
+
+if (adminProfile?.role !== 'admin') {
+  const dashboardRoles = new Set(['student', 'genz', 'client']);
+  const role = adminProfile?.role;
+  return Astro.redirect(role && dashboardRoles.has(role) ? `/dashboard/${role}` : '/login');
+}
+
+type Signup = {
+  id: string;
+  name: string;
+  email: string;
+  role: ProfileRole;
+  date: string;
+  status: 'Active';
+};
+
+const roleLabels: Record<ProfileRole, string> = {
+  student: 'Student',
+  genz: 'GenZ',
+  client: 'Client',
+  admin: 'Admin',
+};
+
+const roleStyles: Record<ProfileRole, string> = {
+  student: 'bg-blue-50 text-blue-700 ring-blue-600/10',
+  genz: 'bg-pink-50 text-pink-700 ring-pink-600/10',
+  client: 'bg-emerald-50 text-emerald-700 ring-emerald-600/10',
+  admin: 'bg-red-50 text-red-700 ring-red-600/10',
+};
+
+let totalUsers: number | null = null;
+let totalClients: number | null = null;
+let totalRevenue: number | null = null;
+let pendingLeads: number | null = null;
+let signups: Signup[] = [];
+let dashboardError: string | null = null;
+
+try {
+  const [
+    usersResult,
+    clientsResult,
+    projectsResult,
+    pendingLeadsResult,
+    signupsResult,
+  ] = await Promise.all([
+    supabase.from('profiles').select('id', { count: 'exact', head: true }),
+    supabase.from('profiles').select('id', { count: 'exact', head: true }).eq('role', 'client'),
+    supabase.from('projects').select('budget'),
+    supabase.from('leads').select('id', { count: 'exact', head: true }).eq('status', 'new'),
+    supabase
+      .from('profiles')
+      .select('id, full_name, email, role, created_at')
+      .order('created_at', { ascending: false })
+      .limit(5),
+  ]);
+
+  if (usersResult.error) throw usersResult.error;
+  if (clientsResult.error) throw clientsResult.error;
+  if (projectsResult.error) throw projectsResult.error;
+  if (pendingLeadsResult.error) throw pendingLeadsResult.error;
+  if (signupsResult.error) throw signupsResult.error;
+
+  totalUsers = usersResult.count ?? 0;
+  totalClients = clientsResult.count ?? 0;
+  totalRevenue = projectsResult.data.reduce((sum, project) => sum + Number(project.budget || 0), 0);
+  pendingLeads = pendingLeadsResult.count ?? 0;
+  signups = signupsResult.data.map((profile) => ({
+    id: profile.id,
+    name: profile.full_name?.trim() || profile.email || 'Unnamed account',
+    email: profile.email || 'Email unavailable',
+    role: profile.role,
+    date: new Intl.DateTimeFormat('en-US', {
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric',
+      timeZone: 'UTC',
+    }).format(new Date(profile.created_at)),
+    status: 'Active',
+  }));
+} catch (error) {
+  console.error('Failed to load Super Admin dashboard data:', error);
+  dashboardError = 'Platform data could not be loaded. Please refresh the page or contact your database administrator.';
+}
+
+const formatCurrency = (value: number) => new Intl.NumberFormat('en-US', {
+  style: 'currency',
+  currency: 'USD',
+  maximumFractionDigits: 2,
+}).format(value);
+
+const stats = [
+  {
+    label: 'Total Revenue',
+    value: totalRevenue === null ? '—' : formatCurrency(totalRevenue),
+    note: dashboardError ? 'Data temporarily unavailable' : 'Sum of project budgets',
+    icon: '$',
+    iconClass: 'bg-indigo-50 text-brand-primary',
+  },
+  {
+    label: 'Total Active Users',
+    value: totalUsers === null ? '—' : totalUsers.toLocaleString(),
+    note: dashboardError ? 'Data temporarily unavailable' : 'Across the ecosystem',
+    icon: 'U',
+    iconClass: 'bg-sky-50 text-sky-600',
+  },
+  {
+    label: 'B2B Clients',
+    value: totalClients === null ? '—' : totalClients.toLocaleString(),
+    note: dashboardError ? 'Data temporarily unavailable' : 'Business accounts',
+    icon: 'B2B',
+    iconClass: 'bg-orange-50 text-brand-secondary',
+  },
+  {
+    label: 'Pending Leads',
+    value: pendingLeads === null ? '—' : pendingLeads.toLocaleString(),
+    note: dashboardError ? 'Data temporarily unavailable' : 'Awaiting follow-up',
+    icon: 'L',
+    iconClass: 'bg-violet-50 text-violet-600',
+  },
+];
+
+const revenueMonths = [
+  { label: 'Apr', height: 36 },
+  { label: 'May', height: 52 },
+  { label: 'Jun', height: 45 },
+  { label: 'Jul', height: 68 },
+  { label: 'Aug', height: 58 },
+  { label: 'Sep', height: 77 },
+  { label: 'Oct', height: 70 },
+  { label: 'Nov', height: 92 },
+];
+---
+
+<DashboardLayout role="admin" title="Super Admin Command Center">
+  <div class="mx-auto max-w-[1500px] space-y-6 pb-10">
+    <header class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+      <div>
+        <p class="text-xs font-bold uppercase tracking-[0.18em] text-brand-primary">Platform administration</p>
+        <h1 class="mt-2 text-3xl font-extrabold tracking-tight text-brand-text md:text-4xl">Super Admin Command Center.</h1>
+        <p class="mt-2 text-sm text-brand-muted md:text-base">Real-time overview of the Rdelab Ecosystem.</p>
+      </div>
+      <div class="inline-flex w-fit items-center gap-2 rounded-full border border-emerald-100 bg-white px-4 py-2 text-xs font-bold text-emerald-700 shadow-sm">
+        <span class="h-2 w-2 animate-pulse rounded-full bg-emerald-500"></span>
+        All systems operational
+      </div>
+    </header>
+
+    {dashboardError && (
+      <div class="rounded-2xl border border-red-100 bg-red-50 px-5 py-4 text-sm text-red-800" role="alert">
+        <p class="font-bold">Dashboard data is temporarily unavailable.</p>
+        <p class="mt-1">{dashboardError}</p>
+      </div>
+    )}
+
+    <section class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-label="Platform metrics">
+      {stats.map((stat) => (
+        <article class="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:shadow-xl">
+          <div class="flex items-start justify-between gap-4">
+            <div>
+              <p class="text-sm font-semibold text-gray-500">{stat.label}</p>
+              <p class="mt-3 text-3xl font-extrabold tracking-tight text-brand-text">{stat.value}</p>
+            </div>
+            <span class:list={['flex h-11 min-w-11 items-center justify-center rounded-xl px-2 text-sm font-extrabold', stat.iconClass]}>{stat.icon}</span>
+          </div>
+          <p class="mt-4 border-t border-gray-100 pt-3 text-xs font-medium text-gray-400">{stat.note}</p>
+        </article>
+      ))}
+    </section>
+
+    <section aria-label="Revenue chart">
+      <article class="relative overflow-hidden rounded-3xl bg-[#11142B] p-6 text-white shadow-xl md:p-8">
+        <div class="absolute -right-20 -top-24 h-64 w-64 rounded-full bg-brand-primary/30 blur-3xl"></div>
+        <div class="relative flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
+          <div>
+            <p class="text-sm font-semibold text-indigo-200">Revenue Chart</p>
+            <h2 class="mt-2 text-3xl font-extrabold tracking-tight">{totalRevenue === null ? '—' : formatCurrency(totalRevenue)}</h2>
+            <p class="mt-1 text-xs text-indigo-200/70">Revenue overview · Last 8 months</p>
+          </div>
+          <span class="inline-flex w-fit items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-bold text-indigo-100">
+            <span class="h-1.5 w-1.5 rounded-full bg-brand-secondary"></span>
+            Ecosystem revenue
+          </span>
+        </div>
+
+        <div class="relative mt-8">
+          <div class="pointer-events-none absolute inset-0 flex flex-col justify-between" aria-hidden="true">
+            <span class="border-t border-white/[0.08]"></span>
+            <span class="border-t border-white/[0.08]"></span>
+            <span class="border-t border-white/[0.08]"></span>
+            <span class="border-t border-white/[0.08]"></span>
+          </div>
+          <div class="relative flex h-48 items-end justify-between gap-2 px-1 sm:gap-4">
+            {revenueMonths.map((month, index) => (
+              <div class="flex h-full flex-1 flex-col items-center justify-end gap-3">
+                <div class="flex h-full w-full items-end justify-center">
+                  <div
+                    class:list={[
+                      'w-full max-w-10 rounded-t-lg transition duration-300 hover:brightness-125',
+                      index === revenueMonths.length - 1 ? 'bg-gradient-to-t from-brand-primary to-brand-secondary shadow-lg shadow-brand-primary/25' : 'bg-indigo-400/55',
+                    ]}
+                    style={`height: ${month.height}%`}
+                    role="img"
+                    aria-label={`${month.label} revenue bar`}
+                  ></div>
+                </div>
+                <span class="text-[11px] font-semibold text-indigo-200/60">{month.label}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <section class="grid gap-6 xl:grid-cols-[1.65fr_1fr]" aria-label="Recent signups and system health">
+      <article class="overflow-hidden rounded-3xl border border-gray-100 bg-white shadow-sm">
+      <div class="flex flex-col gap-3 border-b border-gray-100 px-6 py-5 sm:flex-row sm:items-center sm:justify-between md:px-7">
+        <div>
+          <h2 class="text-xl font-extrabold text-brand-text">Recent Signups</h2>
+          <p class="mt-1 text-sm text-gray-500">Latest accounts across the ecosystem</p>
+        </div>
+        <span class="inline-flex w-fit items-center rounded-full bg-indigo-50 px-3 py-1.5 text-xs font-bold text-brand-primary">
+          {dashboardError ? 'Data unavailable' : `${signups.length} latest accounts`}
+        </span>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full min-w-[700px] text-left">
+          <thead>
+            <tr class="bg-gray-50/80 text-[11px] font-bold uppercase tracking-wider text-gray-400">
+              <th scope="col" class="px-6 py-3.5 md:px-7">User Name</th>
+              <th scope="col" class="px-4 py-3.5">Role</th>
+              <th scope="col" class="px-4 py-3.5">Date Joined</th>
+              <th scope="col" class="px-6 py-3.5 md:px-7">Status</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-gray-100">
+            {dashboardError ? (
+              <tr>
+                <td colspan="4" class="px-6 py-10 text-center text-sm text-red-700 md:px-7">Recent signups could not be loaded.</td>
+              </tr>
+            ) : signups.length === 0 ? (
+              <tr>
+                <td colspan="4" class="px-6 py-10 text-center md:px-7">
+                  <p class="text-sm font-bold text-brand-text">No users found in the ecosystem yet.</p>
+                  <p class="mt-1 text-xs text-gray-500">New account signups will appear here.</p>
+                </td>
+              </tr>
+            ) : signups.map((signup) => (
+              <tr class="transition hover:bg-gray-50/70">
+                <th scope="row" class="px-6 py-4 font-normal md:px-7">
+                  <span class="block text-sm font-bold text-brand-text">{signup.name}</span>
+                  <span class="mt-0.5 block text-xs text-gray-400">{signup.email}</span>
+                </th>
+                <td class="px-4 py-4">
+                  <span class:list={['inline-flex rounded-full px-2.5 py-1 text-xs font-bold ring-1 ring-inset', roleStyles[signup.role]]}>{roleLabels[signup.role]}</span>
+                </td>
+                <td class="whitespace-nowrap px-4 py-4 text-sm text-gray-500">{signup.date}</td>
+                <td class="px-6 py-4 md:px-7">
+                  <span class:list={[
+                    'inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-bold',
+                    signup.status === 'Active' ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700',
+                  ]}>
+                    <span class:list={[
+                      'h-1.5 w-1.5 rounded-full',
+                      signup.status === 'Active' ? 'bg-emerald-500' : 'bg-amber-500',
+                    ]}></span>
+                    {signup.status}
+                  </span>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      </article>
+
+      <article class="rounded-3xl border border-gray-100 bg-white p-6 shadow-sm md:p-7">
+        <div class="flex items-start justify-between">
+          <div>
+            <p class="text-sm font-semibold text-gray-500">Infrastructure</p>
+            <h2 class="mt-1 text-xl font-extrabold text-brand-text">System Health</h2>
+          </div>
+          <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
+            <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.053-.382-3.016z"></path>
+            </svg>
+          </span>
+        </div>
+
+        <div class="mt-6 space-y-3">
+          <div class="flex items-center justify-between rounded-xl bg-gray-50 px-4 py-3.5">
+            <div>
+              <p class="text-sm font-bold text-brand-text">Server Status</p>
+              <p class="mt-0.5 text-xs text-gray-400">Application infrastructure</p>
+            </div>
+            <span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-bold text-emerald-700">
+              <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
+              Online
+            </span>
+          </div>
+
+          <div class="rounded-xl bg-gray-50 px-4 py-3.5">
+            <div class="flex items-center justify-between">
+              <div>
+                <p class="text-sm font-bold text-brand-text">AI API Usage</p>
+                <p class="mt-0.5 text-xs text-gray-400">Current capacity</p>
+              </div>
+              <span class="text-sm font-extrabold text-brand-text">78%</span>
+            </div>
+            <div class="mt-3 h-2 overflow-hidden rounded-full bg-gray-200">
+              <div class="h-full w-[78%] rounded-full bg-gradient-to-r from-brand-primary to-brand-secondary"></div>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between rounded-xl bg-gray-50 px-4 py-3.5">
+            <div>
+              <p class="text-sm font-bold text-brand-text">Database Sync</p>
+              <p class="mt-0.5 text-xs text-gray-400">Latest replication check</p>
+            </div>
+            <span class="inline-flex items-center gap-1.5 rounded-full bg-blue-50 px-2.5 py-1 text-xs font-bold text-blue-700">
+              <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m14.836 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-14.837-2m14.837 2H15"></path>
+              </svg>
+              Synced
+            </span>
+          </div>
+        </div>
+      </article>
+    </section>
+  </div>
+</DashboardLayout>

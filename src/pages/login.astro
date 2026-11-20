@@ -1,0 +1,195 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Logo from '../components/Logo.astro';
+import PublicNav from '../components/PublicNav.astro';
+---
+
+<Layout title="Log In">
+  <PublicNav />
+  <main class="min-h-screen flex bg-brand-bg pt-20">
+    
+    <!-- LEFT SIDE: Premium Branding & Features -->
+    <div class="hidden lg:flex flex-col justify-between w-1/2 p-16 bg-[#0A0A0A] text-white relative overflow-hidden">
+      <!-- Ambient Glow -->
+      <div class="absolute top-0 right-0 w-[500px] h-[500px] bg-brand-primary/20 rounded-full blur-[120px] pointer-events-none"></div>
+      <div class="absolute bottom-0 left-0 w-[500px] h-[500px] bg-brand-secondary/20 rounded-full blur-[120px] pointer-events-none"></div>
+      
+      <div class="relative z-10">
+        <!-- Reusable Logo Component -->
+        <div class="mb-16">
+          <Logo isDark={true} />
+        </div>
+        
+        <div class="mb-10">
+          <h1 class="text-4xl lg:text-5xl font-extrabold leading-[1.1] tracking-tight mb-6 text-transparent bg-clip-text bg-gradient-to-br from-white to-white/60">
+            Log in to your command center.
+          </h1>
+          <p class="text-lg text-gray-400 leading-relaxed max-w-lg mb-8">
+            Seamlessly manage your projects, connect with elite talent, track your learning, or vibe with AI companions. Your entire world, unified in one place.
+          </p>
+          
+          <!-- Features Grid (Accounting / Enterprise Feel) -->
+          <div class="grid grid-cols-2 gap-4 max-w-lg border-t border-white/10 pt-8">
+            <div class="flex items-center gap-2.5 text-sm font-medium text-gray-300">
+              <svg class="w-5 h-5 text-brand-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
+              Bank-grade encryption
+            </div>
+            <div class="flex items-center gap-2.5 text-sm font-medium text-gray-300">
+              <svg class="w-5 h-5 text-brand-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+              Real-time sync
+            </div>
+            <div class="flex items-center gap-2.5 text-sm font-medium text-gray-300">
+              <svg class="w-5 h-5 text-brand-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+              Global infrastructure
+            </div>
+            <div class="flex items-center gap-2.5 text-sm font-medium text-gray-300">
+              <svg class="w-5 h-5 text-brand-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+              99.9% Uptime SLA
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Trust Badge -->
+      <div class="relative z-10">
+        <div class="flex items-center gap-4 text-sm text-gray-500">
+          <div class="flex -space-x-2">
+            <img class="w-8 h-8 rounded-full border-2 border-[#0A0A0A]" src="https://i.pravatar.cc/100?img=4" alt="" />
+            <img class="w-8 h-8 rounded-full border-2 border-[#0A0A0A]" src="https://i.pravatar.cc/100?img=5" alt="" />
+            <img class="w-8 h-8 rounded-full border-2 border-[#0A0A0A]" src="https://i.pravatar.cc/100?img=6" alt="" />
+          </div>
+          <p>Trusted by 10,000+ active members worldwide.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT SIDE: Login Form -->
+    <div class="flex-1 flex items-center justify-center p-6 lg:p-12 relative z-10">
+      <div class="w-full max-w-[420px]">
+        
+        <!-- Mobile Logo -->
+        <div class="lg:hidden mb-8">
+          <Logo isDark={false} />
+        </div>
+
+        <div class="mb-8 text-center lg:text-left">
+          <h2 class="text-3xl font-extrabold text-brand-text tracking-tight mb-2">Welcome Back</h2>
+          <p class="text-brand-muted text-sm">Enter your credentials to access your account.</p>
+        </div>
+
+        <!-- Social Login -->
+        <div class="grid grid-cols-2 gap-3 mb-8">
+          <button class="flex items-center justify-center gap-2 py-3 border border-gray-200 bg-white rounded-xl hover:bg-gray-50 transition-all font-semibold text-sm shadow-sm text-gray-700">
+            <svg class="w-5 h-5" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+            Google
+          </button>
+          <button class="flex items-center justify-center gap-2 py-3 border border-gray-200 bg-white rounded-xl hover:bg-gray-50 transition-all font-semibold text-sm shadow-sm text-gray-700">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="#0077b5"><path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/></svg>
+            LinkedIn
+          </button>
+        </div>
+
+        <div class="relative flex items-center mb-6">
+          <div class="flex-grow border-t border-gray-200"></div>
+          <span class="flex-shrink-0 mx-4 text-gray-400 text-xs font-semibold uppercase tracking-wider">Or</span>
+          <div class="flex-grow border-t border-gray-200"></div>
+        </div>
+
+        <!-- The Form (Demo Login) -->
+        <form action="/login" method="POST" class="space-y-5" id="loginForm">
+          
+          <!-- DEMO ROLE SELECTOR -->
+          <div class="bg-brand-primary/5 border border-brand-primary/20 p-4 rounded-xl mb-4">
+            <label class="block text-xs font-bold text-brand-primary mb-2 uppercase tracking-wide">Demo: Select Role to Log In</label>
+            <select id="roleSelect" class="w-full bg-white border border-gray-300 rounded-lg px-3 py-2 text-sm font-medium focus:outline-none focus:border-brand-primary">
+              <option value="genz">Gen-Z User (Social & Fitness)</option>
+              <option value="student">Student (Exams & Careers)</option>
+              <option value="client">Business Client (Hire & Leads)</option>
+              <option value="vendor">Vendor (Services)</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-sm font-semibold text-gray-700 mb-1.5">Email Address</label>
+            <input name="email" type="email" autocomplete="username" required placeholder="john@example.com" class="w-full bg-white border border-gray-300 rounded-xl px-4 py-3.5 text-sm focus:outline-none focus:border-brand-primary focus:ring-4 focus:ring-brand-primary/10 transition-all shadow-sm" />
+          </div>
+          <div>
+            <div class="flex justify-between items-center mb-1.5">
+              <label class="block text-sm font-semibold text-gray-700">Password</label>
+              <a href="#" class="text-xs font-bold text-brand-primary hover:underline">Forgot?</a>
+            </div>
+            <input name="password" type="password" autocomplete="current-password" required placeholder="••••••••" class="w-full bg-white border border-gray-300 rounded-xl px-4 py-3.5 text-sm focus:outline-none focus:border-brand-primary focus:ring-4 focus:ring-brand-primary/10 transition-all shadow-sm" />
+          </div>
+
+          <button type="submit" class="w-full py-4 bg-brand-primary text-white font-bold rounded-xl shadow-lg shadow-brand-primary/30 hover:bg-indigo-600 hover:scale-[1.02] transition-all text-[15px] flex items-center justify-center gap-2">
+            <span id="loginSubmitText">Log In</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+          </button>
+        </form>
+        <p id="loginError" class="hidden mt-4 rounded-xl border border-red-100 bg-red-50 px-4 py-3 text-sm font-medium text-red-700" role="alert"></p>
+
+        <p class="text-center text-sm text-gray-500 mt-8 font-medium">
+          Don't have an account? <a href="/signup" class="text-brand-primary font-bold hover:underline ml-1">Sign up</a>
+        </p>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    import { getBrowserClient } from '../lib/supabase';
+
+    const supabase = getBrowserClient();
+    const loginForm = document.querySelector<HTMLFormElement>('#loginForm');
+    const roleSelect = document.querySelector<HTMLSelectElement>('#roleSelect');
+    const loginError = document.querySelector<HTMLParagraphElement>('#loginError');
+    const submitButton = loginForm?.querySelector<HTMLButtonElement>('button[type="submit"]');
+    const submitText = document.querySelector<HTMLSpanElement>('#loginSubmitText');
+    const supportedRoles = new Set(['genz', 'student', 'client', 'vendor']);
+
+    loginForm?.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      if (!loginForm || !roleSelect || !loginError || !submitButton || !submitText) return;
+
+      loginError.textContent = '';
+      loginError.classList.add('hidden');
+
+      const formData = new FormData(loginForm);
+      const email = String(formData.get('email') ?? '').trim();
+      const password = String(formData.get('password') ?? '');
+      const role = roleSelect.value;
+
+      if (!supportedRoles.has(role)) {
+        loginError.textContent = 'Select a valid account role and try again.';
+        loginError.classList.remove('hidden');
+        return;
+      }
+
+      submitButton.disabled = true;
+      submitText.textContent = 'Logging in...';
+
+      try {
+        const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+
+        if (error) {
+          loginError.textContent = error.message;
+          loginError.classList.remove('hidden');
+          return;
+        }
+
+        if (!data.user) {
+          loginError.textContent = 'We could not verify your account. Please try again.';
+          loginError.classList.remove('hidden');
+          return;
+        }
+
+        window.location.href = `/dashboard/${role}`;
+      } catch (error) {
+        loginError.textContent = error instanceof Error ? error.message : 'Unable to log in. Please try again.';
+        loginError.classList.remove('hidden');
+      } finally {
+        submitButton.disabled = false;
+        submitText.textContent = 'Log In';
+      }
+    });
+  </script>
+</Layout>

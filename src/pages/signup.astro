@@ -1,0 +1,67 @@
+---
+import Layout from '../layouts/Layout.astro';
+import PublicNav from '../components/PublicNav.astro';
+---
+
+<Layout title="Choose Your Journey">
+  <PublicNav />
+  <main class="min-h-screen flex items-center justify-center p-6 pt-24 relative">
+    
+    <!-- 🔥 NAYA PREMIUM LOGO (Top Left) -->
+    <div class="absolute top-8 left-8 md:top-10 md:left-12">
+      <a href="/" class="flex items-center gap-2.5 group">
+        <div class="relative flex items-center justify-center w-10 h-10">
+          <!-- Glow Effect -->
+          <div class="absolute inset-0 bg-gradient-to-tr from-brand-primary to-brand-secondary rounded-xl blur-[6px] opacity-40 group-hover:opacity-70 transition-opacity"></div>
+          <!-- Logo Shape -->
+          <div class="relative w-full h-full bg-white border border-gray-200 rounded-xl flex items-center justify-center shadow-sm">
+            <span class="text-brand-primary font-black text-xl tracking-tighter">R</span>
+          </div>
+        </div>
+        <span class="text-2xl font-extrabold tracking-tight text-brand-text">Rdelab</span>
+      </a>
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <div class="max-w-5xl w-full pt-16 md:pt-0">
+      <div class="text-center mb-12">
+        <h1 class="text-4xl md:text-5xl font-extrabold tracking-tight mb-4 text-brand-text">Choose Your Journey</h1>
+        <p class="text-brand-muted text-lg max-w-2xl mx-auto">Select your role to get started with the Rdelab Ecosystem. One login, endless possibilities.</p>
+      </div>
+
+      <!-- 4 CARDS -->
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        
+        <!-- Student -->
+        <a href="/signup/student" class="bg-brand-card rounded-2xl p-8 shadow-sm border border-gray-100 hover:shadow-xl hover:border-brand-primary/30 hover:-translate-y-1 transition-all duration-300 group text-center flex flex-col items-center">
+          <div class="w-20 h-20 rounded-full bg-blue-50 text-blue-500 flex items-center justify-center text-4xl mb-5 group-hover:scale-110 transition-transform">🎓</div>
+          <h2 class="text-xl font-bold mb-2">Student</h2>
+          <p class="text-sm text-brand-muted leading-relaxed">Exams, Scholarships & Careers</p>
+        </a>
+
+        <!-- Business -->
+        <a href="/signup/client" class="bg-brand-card rounded-2xl p-8 shadow-sm border border-gray-100 hover:shadow-xl hover:border-brand-primary/30 hover:-translate-y-1 transition-all duration-300 group text-center flex flex-col items-center">
+          <div class="w-20 h-20 rounded-full bg-purple-50 text-purple-500 flex items-center justify-center text-4xl mb-5 group-hover:scale-110 transition-transform">💼</div>
+          <h2 class="text-xl font-bold mb-2">Business</h2>
+          <p class="text-sm text-brand-muted leading-relaxed">Hire Developers & Lead Gen</p>
+        </a>
+
+        <!-- Vendor -->
+        <a href="/signup/vendor" class="bg-brand-card rounded-2xl p-8 shadow-sm border border-gray-100 hover:shadow-xl hover:border-brand-primary/30 hover:-translate-y-1 transition-all duration-300 group text-center flex flex-col items-center">
+          <div class="w-20 h-20 rounded-full bg-orange-50 text-orange-500 flex items-center justify-center text-4xl mb-5 group-hover:scale-110 transition-transform">🤝</div>
+          <h2 class="text-xl font-bold mb-2">Vendor</h2>
+          <p class="text-sm text-brand-muted leading-relaxed">Offer Your Services</p>
+        </a>
+
+        <!-- Gen-Z -->
+        <a href="/signup/genz" class="bg-brand-card rounded-2xl p-8 shadow-sm border border-gray-100 hover:shadow-xl hover:border-brand-primary/30 hover:-translate-y-1 transition-all duration-300 group text-center flex flex-col items-center relative overflow-hidden">
+          <div class="absolute top-0 right-0 bg-brand-secondary text-white text-[10px] font-bold px-4 py-1.5 rounded-bl-xl shadow-sm">NEW</div>
+          <div class="w-20 h-20 rounded-full bg-pink-50 text-pink-500 flex items-center justify-center text-4xl mb-5 group-hover:scale-110 transition-transform">🕺</div>
+          <h2 class="text-xl font-bold mb-2">Gen-Z User</h2>
+          <p class="text-sm text-brand-muted leading-relaxed">Social, AI Mates & <strong class="text-brand-text">Fitness</strong></p>
+        </a>
+
+      </div>
+    </div>
+  </main>
+</Layout>

@@ -1,0 +1,18 @@
+@import "tailwindcss";
+
+@theme {
+  --color-brand-bg: #F8F7FA;
+  --color-brand-card: #FFFFFF;
+  --color-brand-primary: #6366F1;
+  --color-brand-secondary: #FB923C;
+  --color-brand-accent: #34D399;
+  --color-brand-text: #1E1B4B;
+  --color-brand-muted: #6B7280;
+  --font-sans: 'Plus Jakarta Sans', sans-serif;
+}
+
+body {
+  background-color: var(--color-brand-bg);
+  color: var(--color-brand-text);
+  font-family: var(--font-sans);
+}

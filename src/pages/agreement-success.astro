@@ -1,0 +1,473 @@
+---
+import Layout from '../layouts/Layout.astro';
+import PublicFooter from '../components/PublicFooter.astro';
+import PublicNav from '../components/PublicNav.astro';
+---
+
+<Layout
+  title="Project Agreement Summary"
+  description="Review your generated Rdelab project agreement summary and estimate."
+>
+  <PublicNav />
+
+  <main class="min-h-[65vh] bg-brand-bg px-6 pb-20 pt-32">
+    <section class="mx-auto max-w-3xl">
+      <div class="text-center">
+        <span class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-100 text-2xl text-emerald-700" aria-hidden="true">✓</span>
+        <p class="mt-5 text-xs font-extrabold uppercase tracking-[0.18em] text-emerald-700">Summary generated</p>
+        <h1 class="mt-3 text-3xl font-extrabold tracking-tight text-brand-text md:text-5xl">Your project estimate is ready.</h1>
+        <p class="mx-auto mt-4 max-w-xl text-sm leading-7 text-gray-600">Review the details below. This is a non-binding estimate until the final scope and terms are reviewed and signed.</p>
+      </div>
+
+      <p id="agreement-load-status" class="mt-8 rounded-2xl border border-indigo-100 bg-white px-5 py-4 text-center text-sm text-gray-600 shadow-sm" role="status" aria-live="polite">
+        Loading your agreement summary...
+      </p>
+
+      <div id="agreement-missing" class="mt-8 hidden rounded-3xl border border-orange-100 bg-white p-7 text-center shadow-sm md:p-10" role="alert">
+        <span class="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-orange-50 text-xl text-orange-600" aria-hidden="true">!</span>
+        <h2 class="mt-4 text-xl font-extrabold text-brand-text">Agreement details not found</h2>
+        <p class="mx-auto mt-2 max-w-lg text-sm leading-6 text-gray-500">Generate your agreement first. Your saved summary will be used to prefill the requirements checklist.</p>
+        <a href="/agreement" class="mt-5 inline-flex rounded-xl bg-brand-primary px-5 py-3 text-sm font-bold text-white transition hover:bg-indigo-600">Return to agreement generator</a>
+      </div>
+
+      <article id="agreement-summary" class="mt-6 hidden overflow-hidden rounded-3xl border border-gray-100 bg-white shadow-xl shadow-indigo-950/5">
+        <div class="bg-gradient-to-r from-brand-primary to-indigo-700 p-6 text-white md:p-8">
+          <div class="flex flex-wrap items-start justify-between gap-4">
+            <div>
+              <p class="text-[10px] font-extrabold uppercase tracking-[0.18em] text-indigo-100">Rdelab project agreement</p>
+              <h2 id="agreement-package" class="mt-2 text-2xl font-extrabold"></h2>
+            </div>
+            <div class="rounded-xl border border-white/20 bg-white/10 px-4 py-2 text-right">
+              <p class="text-[9px] font-bold uppercase tracking-wider text-indigo-100">Agreement ID</p>
+              <p id="agreement-id" class="mt-1 font-mono text-sm font-bold"></p>
+            </div>
+          </div>
+          <p id="agreement-project" class="mt-5 text-sm text-indigo-100"></p>
+        </div>
+
+        <div class="grid gap-8 p-6 md:grid-cols-2 md:p-8">
+          <section aria-labelledby="agreement-client-heading">
+            <h3 id="agreement-client-heading" class="text-xs font-extrabold uppercase tracking-[0.16em] text-gray-400">Client</h3>
+            <dl class="mt-4 space-y-3 text-sm">
+              <div><dt class="text-xs text-gray-400">Name</dt><dd id="agreement-client-name" class="mt-0.5 font-bold text-brand-text"></dd></div>
+              <div><dt class="text-xs text-gray-400">Company</dt><dd id="agreement-company" class="mt-0.5 font-bold text-brand-text"></dd></div>
+              <div><dt class="text-xs text-gray-400">Email</dt><dd id="agreement-email" class="mt-0.5 break-all font-bold text-brand-text"></dd></div>
+              <div><dt class="text-xs text-gray-400">Phone</dt><dd id="agreement-phone" class="mt-0.5 font-bold text-brand-text"></dd></div>
+            </dl>
+          </section>
+
+          <section aria-labelledby="agreement-pricing-heading">
+            <h3 id="agreement-pricing-heading" class="text-xs font-extrabold uppercase tracking-[0.16em] text-gray-400">Estimate · USD</h3>
+            <dl class="mt-4 space-y-3 text-sm">
+              <div class="flex justify-between gap-4"><dt class="text-gray-500">Base price</dt><dd id="agreement-base" class="font-bold text-brand-text"></dd></div>
+              <div class="flex justify-between gap-4"><dt class="text-gray-500">Taxes</dt><dd id="agreement-taxes" class="font-bold text-brand-text"></dd></div>
+              <div class="flex justify-between gap-4 border-t border-gray-100 pt-3"><dt class="font-extrabold text-brand-text">Total estimate</dt><dd id="agreement-total" class="font-extrabold text-brand-primary"></dd></div>
+              <div class="mt-4 rounded-xl bg-orange-50 p-3"><div class="flex justify-between gap-4"><dt class="text-xs font-bold text-orange-900">40% kickoff deposit</dt><dd id="agreement-deposit" class="font-extrabold text-orange-700"></dd></div></div>
+            </dl>
+          </section>
+        </div>
+
+        <div class="border-t border-gray-100 px-6 py-4 text-xs leading-5 text-gray-500 md:px-8">
+          Generated <time id="agreement-generated-at"></time>. Taxes are not included and will be confirmed for your billing location.
+        </div>
+      </article>
+
+      <form id="requirements-form" class="mt-8 hidden space-y-5" novalidate>
+        <input type="text" name="websiteUrl" tabindex="-1" autocomplete="off" aria-hidden="true" class="absolute -left-[10000px] h-px w-px opacity-0" />
+
+        <div class="mb-7 text-left">
+          <p class="text-xs font-extrabold uppercase tracking-[0.18em] text-brand-secondary">Project discovery</p>
+          <h2 class="mt-2 text-2xl font-extrabold tracking-tight text-brand-text md:text-3xl">Confirm your requirements.</h2>
+          <p class="mt-2 text-sm leading-6 text-gray-500">Eight quick sections help our team prepare a scope that reflects your goals.</p>
+        </div>
+
+        <fieldset class="rounded-3xl border border-gray-100 bg-white p-5 shadow-sm md:p-7">
+          <legend class="px-2 text-lg font-extrabold text-brand-text">1. Contact Confirmation</legend>
+          <p class="mb-5 text-xs leading-5 text-gray-500">Confirm where we should send questions and project updates.</p>
+          <div class="grid gap-4 sm:grid-cols-2">
+            <label class="text-xs font-bold text-gray-600" for="checklist-name">Client name
+              <input id="checklist-name" name="name" required maxlength="120" autocomplete="name" class="mt-2 w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-sm font-medium text-brand-text outline-none focus:border-brand-primary focus:ring-4 focus:ring-brand-primary/10" />
+            </label>
+            <label class="text-xs font-bold text-gray-600" for="checklist-company">Company
+              <input id="checklist-company" name="company" maxlength="160" autocomplete="organization" class="mt-2 w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-sm font-medium text-brand-text outline-none focus:border-brand-primary focus:ring-4 focus:ring-brand-primary/10" />
+            </label>
+            <label class="text-xs font-bold text-gray-600" for="checklist-email">Email
+              <input id="checklist-email" name="email" type="email" required maxlength="254" autocomplete="email" class="mt-2 w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-sm font-medium text-brand-text outline-none focus:border-brand-primary focus:ring-4 focus:ring-brand-primary/10" />
+            </label>
+            <label class="text-xs font-bold text-gray-600" for="checklist-phone">Phone
+              <input id="checklist-phone" name="phone" type="tel" required maxlength="40" autocomplete="tel" class="mt-2 w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-sm font-medium text-brand-text outline-none focus:border-brand-primary focus:ring-4 focus:ring-brand-primary/10" />
+            </label>
+          </div>
+          <label class="mt-5 flex items-start gap-3 rounded-xl bg-indigo-50/70 p-4 text-xs leading-5 text-indigo-900">
+            <input id="contact-confirmed" name="contactConfirmed" type="checkbox" required class="mt-0.5 h-4 w-4 rounded border-indigo-300 text-brand-primary focus:ring-brand-primary" />
+            <span>I confirm these contact details are correct and Rdelab may use them to follow up about this project.</span>
+          </label>
+        </fieldset>
+
+        <fieldset class="rounded-3xl border border-gray-100 bg-white p-5 shadow-sm md:p-7">
+          <legend class="px-2 text-lg font-extrabold text-brand-text">2. Project Info</legend>
+          <p class="mb-5 text-xs leading-5 text-gray-500">Tell us what success looks like and who the product serves.</p>
+          <label class="block text-xs font-bold text-gray-600" for="project-title">Project title
+            <input id="project-title" name="projectTitle" required maxlength="160" class="mt-2 w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-sm font-medium text-brand-text outline-none focus:border-brand-primary focus:ring-4 focus:ring-brand-primary/10" />
+          </label>
+          <label class="mt-4 block text-xs font-bold text-gray-600" for="project-goals">Primary goals and problem to solve
+            <textarea id="project-goals" name="projectGoals" rows="3" required maxlength="3000" placeholder="What should this project help your business or customers accomplish?" class="mt-2 w-full resize-y rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-sm font-medium leading-6 text-brand-text outline-none focus:border-brand-primary focus:ring-4 focus:ring-brand-primary/10"></textarea>
+          </label>
+          <div class="mt-4 grid gap-4 sm:grid-cols-2">
+            <label class="text-xs font-bold text-gray-600" for="target-users">Who will use it?
+              <input id="target-users" name="targetUsers" required maxlength="1000" placeholder="e.g. customers, internal teams, partners" class="mt-2 w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-sm font-medium text-brand-text outline-none focus:border-brand-primary focus:ring-4 focus:ring-brand-primary/10" />
+            </label>
+            <label class="text-xs font-bold text-gray-600" for="success-criteria">How will you measure success?
+              <input id="success-criteria" name="successCriteria" required maxlength="1500" placeholder="e.g. adoption, time saved, conversion" class="mt-2 w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-sm font-medium text-brand-text outline-none focus:border-brand-primary focus:ring-4 focus:ring-brand-primary/10" />
+            </label>
+          </div>
+        </fieldset>
+
+        <fieldset class="rounded-3xl border border-gray-100 bg-white p-5 shadow-sm md:p-7">
+          <legend class="px-2 text-lg font-extrabold text-brand-text">3. Scope Confirmation</legend>
+          <p class="mb-5 text-xs leading-5 text-gray-500">Select the capabilities you expect to include. We’ll confirm the final scope together.</p>
+          <div class="grid gap-3 sm:grid-cols-2">
+            {['Responsive web experience', 'User accounts and roles', 'Admin dashboard', 'Payments or subscriptions', 'Third-party integrations', 'AI-assisted workflows', 'Analytics and reporting', 'Other key functionality'].map((item) => (
+              <label class="flex items-start gap-3 rounded-xl border border-gray-100 bg-gray-50/70 p-3 text-sm text-gray-700">
+                <input type="checkbox" name="scopeItems" value={item} class="mt-0.5 h-4 w-4 rounded border-gray-300 text-brand-primary focus:ring-brand-primary" />
+                <span>{item}</span>
+              </label>
+            ))}
+          </div>
+          <label class="mt-4 block text-xs font-bold text-gray-600" for="scope-notes">Important scope details or exclusions
+            <textarea id="scope-notes" name="scopeNotes" rows="3" required maxlength="1500" placeholder="Add any must-have functionality, constraints, or items that should be out of scope." class="mt-2 w-full resize-y rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-sm font-medium leading-6 text-brand-text outline-none focus:border-brand-primary focus:ring-4 focus:ring-brand-primary/10"></textarea>
+          </label>
+        </fieldset>
+
+        <fieldset class="rounded-3xl border border-gray-100 bg-white p-5 shadow-sm md:p-7">
+          <legend class="px-2 text-lg font-extrabold text-brand-text">4. Content &amp; Assets</legend>
+          <p class="mb-5 text-xs leading-5 text-gray-500">Let us know what content and brand materials are available.</p>
+          <label class="block text-xs font-bold text-gray-600" for="content-status">Content readiness
+            <select id="content-status" name="contentStatus" required class="mt-2 w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-sm font-medium text-brand-text outline-none focus:border-brand-primary focus:ring-4 focus:ring-brand-primary/10">
+              <option value="">Choose one</option>
+              <option>Content is ready</option>
+              <option>Some content is ready</option>
+              <option>Content needs to be created</option>
+              <option>Not sure yet</option>
+            </select>
+          </label>
+          <div class="mt-4 grid gap-3 sm:grid-cols-2">
+            {['Logo and brand guidelines', 'Copy or product text', 'Product images or media', 'Wireframes or design files', 'Existing website or app', 'Other reference materials'].map((item) => (
+              <label class="flex items-start gap-3 rounded-xl border border-gray-100 bg-gray-50/70 p-3 text-sm text-gray-700">
+                <input type="checkbox" name="assetTypes" value={item} class="mt-0.5 h-4 w-4 rounded border-gray-300 text-brand-primary focus:ring-brand-primary" />
+                <span>{item}</span>
+              </label>
+            ))}
+          </div>
+          <label class="mt-4 block text-xs font-bold text-gray-600" for="content-notes">Asset notes
+            <textarea id="content-notes" name="contentNotes" rows="2" required maxlength="1500" placeholder="Share links or notes about the materials you can provide." class="mt-2 w-full resize-y rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-sm font-medium leading-6 text-brand-text outline-none focus:border-brand-primary focus:ring-4 focus:ring-brand-primary/10"></textarea>
+          </label>
+        </fieldset>
+
+        <fieldset class="rounded-3xl border border-gray-100 bg-white p-5 shadow-sm md:p-7">
+          <legend class="px-2 text-lg font-extrabold text-brand-text">5. Technical Preferences</legend>
+          <p class="mb-5 text-xs leading-5 text-gray-500">Share any technical requirements or systems we should account for.</p>
+          <div class="grid gap-4 sm:grid-cols-2">
+            <label class="text-xs font-bold text-gray-600" for="preferred-stack">Preferred technology
+              <input id="preferred-stack" name="preferredStack" required maxlength="300" placeholder="e.g. React, Astro, Supabase—or open to advice" class="mt-2 w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-sm font-medium text-brand-text outline-none focus:border-brand-primary focus:ring-4 focus:ring-brand-primary/10" />
+            </label>
+            <label class="text-xs font-bold text-gray-600" for="hosting-preference">Hosting preference
+              <select id="hosting-preference" name="hostingPreference" required class="mt-2 w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-sm font-medium text-brand-text outline-none focus:border-brand-primary focus:ring-4 focus:ring-brand-primary/10">
+                <option value="">Choose one</option>
+                <option>Cloud provider of our choice</option>
+                <option>Client's existing infrastructure</option>
+                <option>Recommend the best fit</option>
+                <option>Other / not sure</option>
+              </select>
+            </label>
+          </div>
+          <label class="mt-4 block text-xs font-bold text-gray-600" for="integrations">Required integrations or existing systems
+            <textarea id="integrations" name="integrations" rows="3" required maxlength="1500" placeholder="e.g. CRM, payment gateway, identity provider, APIs, data migration" class="mt-2 w-full resize-y rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-sm font-medium leading-6 text-brand-text outline-none focus:border-brand-primary focus:ring-4 focus:ring-brand-primary/10"></textarea>
+          </label>
+        </fieldset>
+
+        <fieldset class="rounded-3xl border border-gray-100 bg-white p-5 shadow-sm md:p-7">
+          <legend class="px-2 text-lg font-extrabold text-brand-text">6. Timeline</legend>
+          <p class="mb-5 text-xs leading-5 text-gray-500">Help us plan a realistic sequence for the work.</p>
+          <div class="grid gap-4 sm:grid-cols-2">
+            <label class="text-xs font-bold text-gray-600" for="target-date">Ideal target date
+              <input id="target-date" name="targetDate" type="date" required class="mt-2 w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-sm font-medium text-brand-text outline-none focus:border-brand-primary focus:ring-4 focus:ring-brand-primary/10" />
+            </label>
+            <label class="text-xs font-bold text-gray-600" for="urgency">Timing flexibility
+              <select id="urgency" name="urgency" required class="mt-2 w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-sm font-medium text-brand-text outline-none focus:border-brand-primary focus:ring-4 focus:ring-brand-primary/10">
+                <option value="">Choose one</option>
+                <option>Target date is fixed</option>
+                <option>Flexible by a few weeks</option>
+                <option>Flexible—quality comes first</option>
+                <option>Need your recommendation</option>
+              </select>
+            </label>
+          </div>
+          <label class="mt-4 block text-xs font-bold text-gray-600" for="milestones">Important milestones or launch dependencies
+            <textarea id="milestones" name="milestones" rows="3" required maxlength="1500" placeholder="Mention reviews, events, launch dates, or approvals we should plan around." class="mt-2 w-full resize-y rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-sm font-medium leading-6 text-brand-text outline-none focus:border-brand-primary focus:ring-4 focus:ring-brand-primary/10"></textarea>
+          </label>
+        </fieldset>
+
+        <fieldset class="rounded-3xl border border-gray-100 bg-white p-5 shadow-sm md:p-7">
+          <legend class="px-2 text-lg font-extrabold text-brand-text">7. Communication</legend>
+          <p class="mb-5 text-xs leading-5 text-gray-500">Choose how and when you prefer to collaborate.</p>
+          <div class="grid gap-4 sm:grid-cols-2">
+            <label class="text-xs font-bold text-gray-600" for="preferred-channel">Preferred channel
+              <select id="preferred-channel" name="preferredChannel" required class="mt-2 w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-sm font-medium text-brand-text outline-none focus:border-brand-primary focus:ring-4 focus:ring-brand-primary/10">
+                <option value="">Choose one</option>
+                <option>Email</option>
+                <option>Video call</option>
+                <option>Phone</option>
+                <option>WhatsApp</option>
+              </select>
+            </label>
+            <label class="text-xs font-bold text-gray-600" for="timezone">Timezone
+              <input id="timezone" name="timezone" required maxlength="100" placeholder="e.g. IST (UTC+5:30)" class="mt-2 w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-sm font-medium text-brand-text outline-none focus:border-brand-primary focus:ring-4 focus:ring-brand-primary/10" />
+            </label>
+            <label class="text-xs font-bold text-gray-600" for="update-cadence">Update cadence
+              <select id="update-cadence" name="updateCadence" required class="mt-2 w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-sm font-medium text-brand-text outline-none focus:border-brand-primary focus:ring-4 focus:ring-brand-primary/10">
+                <option value="">Choose one</option>
+                <option>Weekly</option>
+                <option>Twice a week</option>
+                <option>At key milestones</option>
+                <option>As needed</option>
+              </select>
+            </label>
+            <label class="text-xs font-bold text-gray-600" for="best-time">Best time to reach you
+              <input id="best-time" name="bestTime" required maxlength="200" placeholder="e.g. Weekdays, 10am–2pm local time" class="mt-2 w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-sm font-medium text-brand-text outline-none focus:border-brand-primary focus:ring-4 focus:ring-brand-primary/10" />
+            </label>
+          </div>
+        </fieldset>
+
+        <fieldset class="rounded-3xl border border-gray-100 bg-white p-5 shadow-sm md:p-7">
+          <legend class="px-2 text-lg font-extrabold text-brand-text">8. Anything Else</legend>
+          <p class="mb-5 text-xs leading-5 text-gray-500">Anything else that would help us understand your project or expectations?</p>
+          <label class="block text-xs font-bold text-gray-600" for="additional-notes">Additional context <span class="font-medium text-gray-400">(optional)</span>
+            <textarea id="additional-notes" name="additionalNotes" rows="4" maxlength="3000" placeholder="Share any questions, concerns, or details we haven't covered." class="mt-2 w-full resize-y rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-sm font-medium leading-6 text-brand-text outline-none focus:border-brand-primary focus:ring-4 focus:ring-brand-primary/10"></textarea>
+          </label>
+        </fieldset>
+
+        <p id="requirements-status" class="hidden rounded-2xl border px-5 py-4 text-sm leading-6" role="status" aria-live="polite"></p>
+        <div class="rounded-2xl border border-indigo-100 bg-indigo-50/60 p-5">
+          <p class="text-xs leading-5 text-indigo-900">Your checklist will be emailed to Rdelab so our team can prepare for your project conversation. This submission does not sign a contract or create a payment obligation.</p>
+          <button id="requirements-submit" type="submit" class="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-brand-primary px-6 py-4 text-sm font-extrabold text-white shadow-lg shadow-brand-primary/20 transition hover:-translate-y-0.5 hover:bg-indigo-600 disabled:cursor-wait disabled:opacity-70 sm:w-auto">
+            <span id="requirements-submit-label">Send Requirements Checklist</span>
+            <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14m-7-7 7 7-7 7"></path></svg>
+          </button>
+        </div>
+      </form>
+
+      <div class="mt-7 flex flex-col justify-center gap-3 sm:flex-row">
+        <a href="/agreement" class="rounded-xl bg-brand-primary px-6 py-3.5 text-center text-sm font-bold text-white shadow-lg shadow-brand-primary/20 transition hover:bg-indigo-600">Create another estimate</a>
+        <a href="/contact" class="rounded-xl border border-gray-200 bg-white px-6 py-3.5 text-center text-sm font-bold text-brand-text transition hover:border-indigo-200 hover:text-brand-primary">Talk with our team</a>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    type AgreementData = {
+      agreementId: string;
+      generatedAt: string;
+      client: { name: string; company: string; email: string; phone: string };
+      project: { title: string; packageId: string; packageName: string };
+      pricing: {
+        currency: 'USD';
+        basePrice: number;
+        taxes: number;
+        total: number;
+        kickoffDeposit: number;
+        depositPercent: number;
+      };
+    };
+
+    function isRecord(value: unknown): value is Record<string, unknown> {
+      return typeof value === 'object' && value !== null && !Array.isArray(value);
+    }
+
+    function isAgreementData(value: unknown): value is AgreementData {
+      if (!isRecord(value) || !isRecord(value.client) || !isRecord(value.project) || !isRecord(value.pricing)) return false;
+      const { client, project, pricing } = value;
+      return typeof value.agreementId === 'string'
+        && typeof value.generatedAt === 'string'
+        && typeof client.name === 'string'
+        && typeof client.company === 'string'
+        && typeof client.email === 'string'
+        && typeof client.phone === 'string'
+        && typeof project.title === 'string'
+        && typeof project.packageId === 'string'
+        && typeof project.packageName === 'string'
+        && pricing.currency === 'USD'
+        && typeof pricing.basePrice === 'number'
+        && Number.isFinite(pricing.basePrice)
+        && typeof pricing.taxes === 'number'
+        && Number.isFinite(pricing.taxes)
+        && typeof pricing.total === 'number'
+        && Number.isFinite(pricing.total)
+        && typeof pricing.kickoffDeposit === 'number'
+        && Number.isFinite(pricing.kickoffDeposit)
+        && pricing.depositPercent === 40;
+    }
+
+    const loadStatus = document.querySelector<HTMLElement>('#agreement-load-status');
+    const summary = document.querySelector<HTMLElement>('#agreement-summary');
+    const missingState = document.querySelector<HTMLElement>('#agreement-missing');
+    const requirementsForm = document.querySelector<HTMLFormElement>('#requirements-form');
+    const requirementsStatus = document.querySelector<HTMLElement>('#requirements-status');
+    const requirementsSubmit = document.querySelector<HTMLButtonElement>('#requirements-submit');
+    const requirementsSubmitLabel = document.querySelector<HTMLElement>('#requirements-submit-label');
+    let loadedAgreement: AgreementData | null = null;
+
+    const showMissingAgreement = (message: string) => {
+      if (loadStatus) {
+        loadStatus.textContent = message;
+        loadStatus.classList.add('hidden');
+      }
+      missingState?.classList.remove('hidden');
+    };
+
+    try {
+      const savedAgreement = localStorage.getItem('rdelab_agreement');
+      if (!savedAgreement) {
+        showMissingAgreement('No saved agreement was found in this browser.');
+      } else {
+        const parsedAgreement: unknown = JSON.parse(savedAgreement);
+        if (!isAgreementData(parsedAgreement)) throw new Error('Saved agreement data is incomplete or invalid.');
+
+        const agreement = parsedAgreement;
+        loadedAgreement = agreement;
+        const currencyFormatter = new Intl.NumberFormat('en-US', { style: 'currency', currency: agreement.pricing.currency });
+        const setText = (selector: string, value: string) => {
+          const element = document.querySelector<HTMLElement>(selector);
+          if (element) element.textContent = value;
+        };
+        const setInputValue = (selector: string, value: string) => {
+          const element = document.querySelector<HTMLInputElement>(selector);
+          if (element) element.value = value;
+        };
+
+        setText('#agreement-package', agreement.project.packageName);
+        setText('#agreement-id', agreement.agreementId);
+        setText('#agreement-project', agreement.project.title);
+        setText('#agreement-client-name', agreement.client.name);
+        setText('#agreement-company', agreement.client.company || 'Not provided');
+        setText('#agreement-email', agreement.client.email);
+        setText('#agreement-phone', agreement.client.phone);
+        setText('#agreement-base', currencyFormatter.format(agreement.pricing.basePrice));
+        setText('#agreement-taxes', currencyFormatter.format(agreement.pricing.taxes));
+        setText('#agreement-total', currencyFormatter.format(agreement.pricing.total));
+        setText('#agreement-deposit', currencyFormatter.format(agreement.pricing.kickoffDeposit));
+        setInputValue('#checklist-name', agreement.client.name);
+        setInputValue('#checklist-company', agreement.client.company);
+        setInputValue('#checklist-email', agreement.client.email);
+        setInputValue('#checklist-phone', agreement.client.phone);
+        setInputValue('#project-title', agreement.project.title);
+
+        const generatedTime = document.querySelector<HTMLTimeElement>('#agreement-generated-at');
+        if (generatedTime) {
+          const date = new Date(agreement.generatedAt);
+          generatedTime.dateTime = agreement.generatedAt;
+          generatedTime.textContent = Number.isNaN(date.getTime())
+            ? 'recently'
+            : new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeStyle: 'short' }).format(date);
+        }
+
+        loadStatus?.classList.add('hidden');
+        summary?.classList.remove('hidden');
+        requirementsForm?.classList.remove('hidden');
+      }
+    } catch (error) {
+      console.error('Unable to load the saved agreement:', error);
+      showMissingAgreement('We could not read the saved agreement. Please generate a new estimate in this browser.');
+    }
+
+    requirementsForm?.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      if (!loadedAgreement || !requirementsForm || !requirementsStatus || !requirementsSubmit || !requirementsSubmitLabel) return;
+      if (!requirementsForm.reportValidity()) return;
+
+      const formData = new FormData(requirementsForm);
+      const values = (name: string) => formData.get(name)?.toString().trim() ?? '';
+      const checklist = {
+        contactConfirmation: {
+          name: values('name'),
+          company: values('company'),
+          email: values('email'),
+          phone: values('phone'),
+          confirmed: formData.get('contactConfirmed') === 'on',
+        },
+        projectInfo: {
+          title: values('projectTitle'),
+          goals: values('projectGoals'),
+          targetUsers: values('targetUsers'),
+          successCriteria: values('successCriteria'),
+        },
+        scope: {
+          items: formData.getAll('scopeItems').map(String),
+          notes: values('scopeNotes'),
+        },
+        contentAssets: {
+          contentStatus: values('contentStatus'),
+          assetTypes: formData.getAll('assetTypes').map(String),
+          notes: values('contentNotes'),
+        },
+        technicalPreferences: {
+          preferredStack: values('preferredStack'),
+          integrations: values('integrations'),
+          hostingPreference: values('hostingPreference'),
+        },
+        timeline: {
+          targetDate: values('targetDate'),
+          milestones: values('milestones'),
+          urgency: values('urgency'),
+        },
+        communication: {
+          preferredChannel: values('preferredChannel'),
+          timezone: values('timezone'),
+          updateCadence: values('updateCadence'),
+          bestTime: values('bestTime'),
+        },
+        anythingElse: { notes: values('additionalNotes') },
+      };
+
+      requirementsStatus.textContent = '';
+      requirementsStatus.classList.remove('hidden', 'border-emerald-100', 'bg-emerald-50', 'text-emerald-800', 'border-red-100', 'bg-red-50', 'text-red-700');
+      requirementsSubmit.disabled = true;
+      requirementsSubmit.setAttribute('aria-busy', 'true');
+      requirementsSubmitLabel.textContent = 'Sending...';
+
+      try {
+        const result = await fetch('/api/agreement', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            agreement: loadedAgreement,
+            checklist,
+            websiteUrl: values('websiteUrl'),
+          }),
+        });
+        const responseBody: unknown = await result.json().catch(() => null);
+        const errorMessage = isRecord(responseBody) && typeof responseBody.error === 'string'
+          ? responseBody.error
+          : 'We could not send your requirements right now. Please try again.';
+        if (!result.ok) throw new Error(errorMessage);
+
+        requirementsStatus.textContent = 'Your requirements were sent. Taking you to the confirmation page...';
+        requirementsStatus.classList.add('border-emerald-100', 'bg-emerald-50', 'text-emerald-800');
+        window.location.assign('/agreement-thankyou');
+      } catch (error) {
+        console.error('Unable to submit agreement requirements:', error);
+        requirementsStatus.textContent = error instanceof Error
+          ? error.message
+          : 'We could not send your requirements right now. Please try again or email hello@rdelab.in.';
+        requirementsStatus.classList.add('border-red-100', 'bg-red-50', 'text-red-700');
+        requirementsStatus.classList.remove('hidden');
+      } finally {
+        requirementsSubmit.disabled = false;
+        requirementsSubmit.removeAttribute('aria-busy');
+        requirementsSubmitLabel.textContent = 'Send Requirements Checklist';
+      }
+    });
+  </script>
+
+  <PublicFooter />
+</Layout>
