@@ -2,13 +2,14 @@
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
-import cloudflare from '@astrojs/cloudflare'; // 👈 Vercel ki jagah Cloudflare import kiya
+import cloudflare from '@astrojs/cloudflare';
 
-// https://astro.build/config
 export default defineConfig({
   site: 'https://rdelab.in',
   output: 'server',
-  adapter: cloudflare(), // 👈 Cloudflare adapter set kiya
+  adapter: cloudflare(),
+  // 👇 Yeh line add karein
+  trailingSlash: 'always', 
   integrations: [
     sitemap({
       filter: (page) => !new URL(page).pathname.startsWith('/dashboard/'),
