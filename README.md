@@ -1,11 +1,12 @@
 # Rdelab Ecosystem
 
-Rdelab is an Astro application with server-rendered pages, Supabase authentication, and server-side AI and email endpoints. It is configured for deployment to Vercel using the Astro Vercel adapter.
+Rdelab is an Astro server-rendered application using Supabase authentication and Cloudflare Workers.
 
 ## Requirements
 
 - Node.js `>=22.23.4`
 - npm
+- A Cloudflare account with the `rdelab.in` zone
 
 ## Local development
 
@@ -15,8 +16,7 @@ Rdelab is an Astro application with server-rendered pages, Supabase authenticati
    npm install
    ```
 
-2. Copy `.env.example` to `.env` and add the values for your Supabase, Groq, and SMTP accounts.
-
+2. Copy `.env.example` to `.env` and set the Supabase, Groq, and optional SMTP values.
 3. Start the development server:
 
    ```sh
@@ -31,42 +31,50 @@ Rdelab is an Astro application with server-rendered pages, Supabase authenticati
 
 ## Environment variables
 
-| Variable | Required for | Notes |
-| --- | --- | --- |
-| `PUBLIC_SUPABASE_URL` | Supabase auth and data | Supabase project URL. |
-| `PUBLIC_SUPABASE_ANON_KEY` | Supabase auth and data | Browser-visible anon key; protect data with Supabase Row Level Security policies. |
-| `GROQ_API_KEY` | AI Mate chat | Server-only Groq API key. Do not prefix it with `PUBLIC_`. |
-| `SMTP_HOST` | Agreement checklist email | SMTP server hostname. |
-| `SMTP_PORT` | Agreement checklist email | SMTP port, commonly `587` or `465`. |
-| `SMTP_USER` | Agreement checklist email | SMTP username. |
-| `SMTP_PASSWORD` | Agreement checklist email | SMTP password or provider app password. |
-| `SMTP_FROM` | Optional email sender | Defaults to `SMTP_USER` when unset. |
+| Variable | Purpose |
+| --- | --- |
+| `PUBLIC_SUPABASE_URL` | Supabase project URL used by authentication and data access. |
+| `PUBLIC_SUPABASE_ANON_KEY` | Browser-visible Supabase anon key; protect data with Supabase RLS policies. |
+| `GROQ_API_KEY` | Server-side AI Mate chat. |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD` | Optional agreement checklist email delivery. |
+| `SMTP_FROM` | Optional sender address; defaults to `SMTP_USER`. |
 
-Never commit `.env` or paste secret values into source code. `.env.example` contains placeholders only.
+Set `PUBLIC_*` values in the Cloudflare build environment as well as local `.env`, since Astro uses them in the browser bundle. Configure private keys as Worker secrets. Never expose or use the Supabase service-role key as a `PUBLIC_*` variable, and never commit `.env`.
 
-## Deploy to Vercel
+## Deploy to Cloudflare Workers
 
-### Git integration
+This project uses Astro's Cloudflare adapter and server-side rendering. Deploy it as a Worker, not as a static-only site: the homepage and API routes need the generated Worker entry point.
 
-1. Push this project to a Git provider supported by Vercel.
-2. In Vercel, choose **Add New → Project** and import the repository.
-3. Keep the Astro framework preset and default install/build settings (`npm install` and `npm run build`).
-4. In **Project Settings → Environment Variables**, add the required Supabase variables and `GROQ_API_KEY`. Add the SMTP variables if you want the agreement checklist email endpoint enabled. Apply the variables to the Production, Preview, and Development environments as needed.
-5. Deploy the project. Vercel will build and deploy it on subsequent pushes.
-6. Add `rdelab.in` in **Project Settings → Domains** and follow Vercel's DNS instructions.
+### Deploy from this machine
 
-### Vercel CLI
+From the folder containing `package.json`:
 
-From the project directory, authenticate with Vercel and deploy:
+1. Authenticate Wrangler:
 
-```sh
-npx vercel
-```
+   ```sh
+   npx wrangler login
+   ```
 
-For a production deployment:
+2. Build and deploy:
 
-```sh
-npx vercel --prod
-```
+   ```sh
+   npm run deploy:cloudflare
+   ```
 
-Set environment variables in the Vercel project before deploying. The application uses `output: 'server'` and `@astrojs/vercel`, so pages, middleware, and API routes run server-side for Supabase auth and private API keys.
+The build generates `dist/server/wrangler.json`; the deploy script uses it to publish the Worker and its `dist/client` assets.
+
+### Deploy with Cloudflare Workers Builds
+
+Configure the project with:
+
+- **Build command:** `npm run build`
+- **Deploy command:** `npx wrangler deploy --config dist/server/wrangler.json`
+- **Build root directory:** the directory containing this `package.json`
+
+Add the required environment variables and secrets to the Cloudflare project before deploying.
+
+### Connect `rdelab.in`
+
+First verify the deployment at its `workers.dev` URL. Then, in Cloudflare, open the deployed Worker and add `rdelab.in` under **Settings → Domains & Routes → Add Custom Domain**. Add `www.rdelab.in` separately if you want that hostname too. Ensure the domain is active in the same Cloudflare account.
+
+The local Cloudflare adapter build can succeed while the public domain still returns 404 if no Worker is deployed or the custom domain is not attached to it.
