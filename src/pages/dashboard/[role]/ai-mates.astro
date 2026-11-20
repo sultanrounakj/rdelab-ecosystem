@@ -5,8 +5,8 @@ const { role } = Astro.params;
 ---
 
 <DashboardLayout role={role} title="AI Mates">
-  <div class="mx-auto flex h-[calc(100vh-120px)] max-w-4xl flex-col">
-    <header class="mb-4 flex flex-wrap items-center justify-between gap-4">
+  <div class="mx-auto flex min-h-[min(70dvh,640px)] h-[calc(100vh-120px)] max-w-4xl flex-col">
+    <header class="mb-5 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-white/80 bg-white/75 p-4 shadow-sm backdrop-blur-xl sm:p-5">
       <div>
         <h1 class="text-2xl font-extrabold text-brand-text">Share your heart 💖</h1>
         <p class="text-sm text-brand-muted">No judgment. Just a friend who listens 24/7. Choose your vibe.</p>
@@ -32,8 +32,8 @@ const { role } = Astro.params;
       </div>
     </header>
 
-    <section class="relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm" aria-label="AI Mate conversation">
-      <div class="pointer-events-none absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] opacity-[0.03]"></div>
+    <section class="relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-3xl border border-white bg-white shadow-xl shadow-indigo-950/5" aria-label="AI Mate conversation">
+      <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_1px_1px,rgba(99,102,241,0.10)_1px,transparent_0)] bg-[size:22px_22px]"></div>
 
       <div
         id="chat-messages"
@@ -87,13 +87,17 @@ const { role } = Astro.params;
     const chatHistory: ChatMessage[] = [];
     let activePersona: Persona = 'Aria';
     let typingIndicator: HTMLElement | null = null;
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     const greetingFor = (persona: Persona) => persona === 'Aria'
       ? "Hey, I'm Aria. I'm here to listen, cheer you on, or just keep you company. What's on your mind?"
       : "Hey, I'm Leo. I'm here for the real talk, terrible jokes, and whatever else you need. What's going on?";
 
     const scrollToLatest = () => {
-      chatMessages?.scrollTo({ top: chatMessages.scrollHeight, behavior: 'smooth' });
+      chatMessages?.scrollTo({
+        top: chatMessages.scrollHeight,
+        behavior: prefersReducedMotion ? 'auto' : 'smooth',
+      });
     };
 
     const addMessage = (role: ChatMessage['role'], content: string) => {
@@ -213,6 +217,7 @@ const { role } = Astro.params;
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ persona: activePersona, messages: chatHistory.slice(-30) }),
+          signal: AbortSignal.timeout(30_000),
         });
         const responseBody: unknown = await result.json().catch(() => null);
         const apiError = typeof responseBody === 'object' && responseBody !== null
@@ -236,7 +241,11 @@ const { role } = Astro.params;
       } catch (error) {
         chatHistory.pop();
         console.error('Unable to complete AI Mate chat:', error);
-        chatStatus.textContent = error instanceof Error ? error.message : 'Your message could not be sent. Please try again.';
+        chatStatus.textContent = error instanceof DOMException && error.name === 'TimeoutError'
+          ? 'The chat is taking longer than expected. Please try again.'
+          : error instanceof Error
+            ? error.message
+            : 'Your message could not be sent. Please try again.';
         chatStatus.classList.remove('hidden');
       } finally {
         typingIndicator?.remove();

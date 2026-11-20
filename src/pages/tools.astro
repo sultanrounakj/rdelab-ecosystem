@@ -125,13 +125,14 @@ const tools = [
               index === 0 || index === 5 ? 'lg:col-span-2 lg:flex-row' : '',
             ]}>
               <div class:list={[
-                'relative overflow-hidden',
-                index === 0 || index === 5 ? 'h-56 lg:h-auto lg:min-h-[330px] lg:w-1/2' : 'h-52',
+                'relative aspect-[16/10] overflow-hidden bg-gray-100',
+                index === 0 || index === 5 ? 'h-56 lg:aspect-auto lg:h-auto lg:min-h-[330px] lg:w-1/2' : 'h-52',
               ]}>
                 <img
                   src={tool.image}
                   alt={tool.alt}
                   loading="lazy"
+                  decoding="async"
                   class="h-full w-full object-cover transition duration-700 group-hover:scale-105"
                 />
                 <div class="absolute inset-0 bg-gradient-to-t from-brand-text/30 via-transparent to-transparent"></div>

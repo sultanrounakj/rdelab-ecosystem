@@ -2,6 +2,63 @@ import { createBrowserClient, createServerClient, parseCookieHeader } from '@sup
 import type { APIContext } from 'astro';
 import type { Database } from '../types/supabase';
 
+const SUPABASE_REQUEST_TIMEOUT_MS = 15_000;
+
+const fetchWithTimeout: typeof fetch = async (input, init) => {
+  const controller = new AbortController();
+  const requestSignal = init?.signal ?? (input instanceof Request ? input.signal : undefined);
+  const abortFromRequest = () => controller.abort();
+
+  if (requestSignal?.aborted) {
+    abortFromRequest();
+  } else {
+    requestSignal?.addEventListener('abort', abortFromRequest, { once: true });
+  }
+
+  const timeoutId = setTimeout(abortFromRequest, SUPABASE_REQUEST_TIMEOUT_MS);
+  const cleanup = () => {
+    clearTimeout(timeoutId);
+    requestSignal?.removeEventListener('abort', abortFromRequest);
+  };
+
+  let response: Response;
+  try {
+    response = await fetch(input, { ...init, signal: controller.signal });
+  } catch (error) {
+    cleanup();
+    throw error;
+  }
+
+  if (!response.body) {
+    cleanup();
+    return response;
+  }
+
+  const reader = response.body.getReader();
+  const body = new ReadableStream<Uint8Array>({
+    async pull(streamController) {
+      try {
+        const { done, value } = await reader.read();
+        if (done) {
+          cleanup();
+          streamController.close();
+        } else {
+          streamController.enqueue(value);
+        }
+      } catch (error) {
+        cleanup();
+        streamController.error(error);
+      }
+    },
+    async cancel(reason) {
+      cleanup();
+      await reader.cancel(reason);
+    },
+  });
+
+  return new Response(body, response);
+};
+
 function getSupabaseCredentials() {
   const url = import.meta.env.PUBLIC_SUPABASE_URL;
   const anonKey = import.meta.env.PUBLIC_SUPABASE_ANON_KEY;
@@ -15,7 +72,9 @@ function getSupabaseCredentials() {
 
 export function getBrowserClient() {
   const { url, anonKey } = getSupabaseCredentials();
-  return createBrowserClient<Database>(url, anonKey);
+  return createBrowserClient<Database>(url, anonKey, {
+    global: { fetch: fetchWithTimeout },
+  });
 }
 
 export function getServerClient(
@@ -26,6 +85,7 @@ export function getServerClient(
   const { url, anonKey } = getSupabaseCredentials();
 
   return createServerClient<Database>(url, anonKey, {
+    global: { fetch: fetchWithTimeout },
     cookies: {
       getAll: () => parseCookieHeader(request.headers.get('cookie') ?? ''),
       setAll: (cookiesToSet, headers) => {

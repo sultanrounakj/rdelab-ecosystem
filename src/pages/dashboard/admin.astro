@@ -5,39 +5,36 @@ import type { ProfileRole } from '../../types/supabase';
 export const prerender = false;
 
 const supabase = Astro.locals.supabase;
-if (!supabase) return Astro.redirect('/login');
-
-const { data: { user }, error: userError } = await supabase.auth.getUser();
-if (userError && userError.name !== 'AuthSessionMissingError' && userError.status !== 401) {
-  throw userError;
-}
-if (!user) return Astro.redirect('/login');
-
-const { data: adminProfile, error: roleError } = await supabase
-  .from('profiles')
-  .select('role')
-  .eq('id', user.id)
-  .maybeSingle();
-
-if (roleError) {
-  console.error('Unable to verify Super Admin access:', roleError);
-  return Astro.redirect('/login');
-}
-
-if (adminProfile?.role !== 'admin') {
-  const dashboardRoles = new Set(['student', 'genz', 'client']);
-  const role = adminProfile?.role;
-  return Astro.redirect(role && dashboardRoles.has(role) ? `/dashboard/${role}` : '/login');
-}
+const user = Astro.locals.user;
+if (!supabase || !user) return Astro.redirect('/login');
 
 type Signup = {
   id: string;
   name: string;
   email: string;
-  role: ProfileRole;
+  role: ProfileRole | null;
   date: string;
   status: 'Active';
 };
+
+function normalizeRole(value: unknown): ProfileRole | null {
+  return value === 'student' || value === 'genz' || value === 'client' || value === 'admin'
+    ? value
+    : null;
+}
+
+function formatSignupDate(value: unknown) {
+  if (typeof value !== 'string') return 'Date unavailable';
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return 'Date unavailable';
+
+  return new Intl.DateTimeFormat('en-US', {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+    timeZone: 'UTC',
+  }).format(date);
+}
 
 const roleLabels: Record<ProfileRole, string> = {
   student: 'Student',
@@ -93,13 +90,8 @@ try {
     id: profile.id,
     name: profile.full_name?.trim() || profile.email || 'Unnamed account',
     email: profile.email || 'Email unavailable',
-    role: profile.role,
-    date: new Intl.DateTimeFormat('en-US', {
-      month: 'short',
-      day: 'numeric',
-      year: 'numeric',
-      timeZone: 'UTC',
-    }).format(new Date(profile.created_at)),
+    role: normalizeRole(profile.role),
+    date: formatSignupDate(profile.created_at),
     status: 'Active',
   }));
 } catch (error) {
@@ -277,7 +269,10 @@ const revenueMonths = [
                   <span class="mt-0.5 block text-xs text-gray-400">{signup.email}</span>
                 </th>
                 <td class="px-4 py-4">
-                  <span class:list={['inline-flex rounded-full px-2.5 py-1 text-xs font-bold ring-1 ring-inset', roleStyles[signup.role]]}>{roleLabels[signup.role]}</span>
+                  <span class:list={[
+                    'inline-flex rounded-full px-2.5 py-1 text-xs font-bold ring-1 ring-inset',
+                    signup.role ? roleStyles[signup.role] : 'bg-gray-50 text-gray-600 ring-gray-500/10',
+                  ]}>{signup.role ? roleLabels[signup.role] : 'Role unavailable'}</span>
                 </td>
                 <td class="whitespace-nowrap px-4 py-4 text-sm text-gray-500">{signup.date}</td>
                 <td class="px-6 py-4 md:px-7">

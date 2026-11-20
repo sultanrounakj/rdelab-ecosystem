@@ -8,14 +8,17 @@ export const prerender = false;
 
 const supabase = Astro.locals.supabase;
 let articles: ReturnType<typeof normalizeBlogPost>[] = [];
+let loadError = false;
 
 if (!supabase) {
+  loadError = true;
   console.error('Supabase is unavailable for the blog directory request.');
 } else {
   try {
     const rows = await fetchBlogRows(supabase, 6);
     articles = rows.map(normalizeBlogPost);
   } catch (error) {
+    loadError = true;
     console.error('Failed to load blog posts:', error);
   }
 }
@@ -76,6 +79,7 @@ const categories = ['All', ...new Set(articles.map((article) => article.category
                   src={article.image}
                   alt={article.imageAlt}
                   loading="lazy"
+                  decoding="async"
                   class="h-full w-full object-cover transition duration-700 group-hover:scale-105"
                 />
                 <div class="absolute inset-0 bg-gradient-to-t from-brand-text/30 to-transparent"></div>
@@ -100,8 +104,18 @@ const categories = ['All', ...new Set(articles.map((article) => article.category
             </article>
           ))}
         </div>
-        <p id="no-articles" class:list={['mt-8 rounded-2xl border border-dashed border-gray-300 bg-white p-8 text-center text-sm text-gray-500', articles.length > 0 ? 'hidden' : '']}>
-          {articles.length === 0 ? 'No posts available at the moment.' : 'No articles in this category yet.'}
+        <p id="no-articles" class:list={['mt-8 rounded-2xl border border-dashed border-indigo-200 bg-white p-8 text-center text-sm text-gray-500', articles.length > 0 ? 'hidden' : '']}>
+          <span>
+            {loadError
+              ? 'Insights are temporarily unavailable. Your saved articles have not been changed.'
+              : articles.length === 0 ? 'No posts are published yet.' : 'No articles in this category yet.'}
+          </span>
+          {loadError && (
+            <a href="/blog" class="ml-2 font-extrabold text-brand-primary underline-offset-4 hover:underline">Try again</a>
+          )}
+          {articles.length > 0 && (
+            <button id="reset-article-filters" type="button" class="ml-2 font-extrabold text-brand-primary underline-offset-4 hover:underline">Show all categories</button>
+          )}
         </p>
       </div>
     </section>
@@ -130,6 +144,7 @@ const categories = ['All', ...new Set(articles.map((article) => article.category
     const filterButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-category-filter]'));
     const articleCards = Array.from(document.querySelectorAll<HTMLElement>('[data-article-card]'));
     const emptyState = document.querySelector<HTMLElement>('#no-articles');
+    const resetArticleFilters = document.querySelector<HTMLButtonElement>('#reset-article-filters');
 
     filterButtons.forEach((button) => {
       button.addEventListener('click', () => {
@@ -140,6 +155,10 @@ const categories = ['All', ...new Set(articles.map((article) => article.category
           const isVisible = category === 'All' || card.dataset.category === category;
           card.classList.toggle('hidden', !isVisible);
           if (isVisible) visibleCount += 1;
+        });
+
+        resetArticleFilters?.addEventListener('click', () => {
+          filterButtons.find((button) => button.dataset.categoryFilter === 'All')?.click();
         });
 
         filterButtons.forEach((filterButton) => {

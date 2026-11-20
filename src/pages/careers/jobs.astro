@@ -1,5 +1,6 @@
 ---
 import Layout from '../../layouts/Layout.astro';
+import PublicFooter from '../../components/PublicFooter.astro';
 import PublicNav from '../../components/PublicNav.astro';
 
 export const prerender = true;
@@ -137,4 +138,5 @@ const jobs = [
     remoteFilter?.addEventListener('change', filterJobs);
     fullTimeFilter?.addEventListener('change', filterJobs);
   </script>
+  <PublicFooter />
 </Layout>

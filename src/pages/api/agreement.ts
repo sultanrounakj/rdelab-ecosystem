@@ -1,7 +1,14 @@
 import type { APIRoute } from 'astro';
 import nodemailer from 'nodemailer';
+import { projectPackages } from '../../lib/project-packages';
 
 export const prerender = false;
+
+const legacyProjectPackages = [
+  { id: 'starter-web-app', name: 'Starter Web App', price: 1500 },
+  { id: 'custom-saas', name: 'Custom SaaS', price: 5000 },
+  { id: 'enterprise-ai', name: 'Enterprise AI', price: 10000 },
+] as const;
 
 const response = (body: { error: string } | { success: true }, status: number) => new Response(
   JSON.stringify(body),
@@ -77,14 +84,33 @@ export const POST: APIRoute = async ({ request }) => {
   const projectTitle = readText(project.title, 160);
   const packageName = readText(project.packageName, 80);
   const packageId = project.packageId;
-  const validPackages: Record<string, { name: string; price: number }> = {
-    'starter-web-app': { name: 'Starter Web App', price: 1500 },
-    'custom-saas': { name: 'Custom SaaS', price: 5000 },
-    'enterprise-ai': { name: 'Enterprise AI', price: 10000 },
-  };
-  const selectedPackage = typeof packageId === 'string' ? validPackages[packageId] : undefined;
+  const currentPackage = typeof packageId === 'string'
+    ? projectPackages.find((projectPackage) => projectPackage.id === packageId)
+    : undefined;
+  const legacyPackage = typeof packageId === 'string'
+    ? legacyProjectPackages.find((projectPackage) => projectPackage.id === packageId)
+    : undefined;
+  const selectedPackage = currentPackage ?? legacyPackage;
   const total = pricing.total;
   const deposit = pricing.kickoffDeposit;
+  const milestonePayment = pricing.midMilestone;
+  const finalDelivery = pricing.finalDelivery;
+  const paymentScheduleValid = typeof total === 'number'
+    && Number.isFinite(total)
+    && typeof deposit === 'number'
+    && Number.isFinite(deposit)
+    && (currentPackage
+      ? pricing.depositPercent === 30
+        && typeof milestonePayment === 'number'
+        && Number.isFinite(milestonePayment)
+        && typeof finalDelivery === 'number'
+        && Number.isFinite(finalDelivery)
+        && Math.round(total * 0.3 * 100) / 100 === deposit
+        && Math.round(total * 0.4 * 100) / 100 === milestonePayment
+        && Math.round((total - deposit - milestonePayment) * 100) / 100 === finalDelivery
+      : Boolean(legacyPackage)
+        && pricing.depositPercent === 40
+        && Math.round(total * 0.4 * 100) / 100 === deposit);
 
   if (
     !agreementId
@@ -104,9 +130,7 @@ export const POST: APIRoute = async ({ request }) => {
     || total !== selectedPackage.price
     || typeof total !== 'number'
     || !Number.isFinite(total)
-    || typeof deposit !== 'number'
-    || !Number.isFinite(deposit)
-    || Math.round(total * 0.4 * 100) / 100 !== deposit
+    || !paymentScheduleValid
   ) {
     return response({ error: 'Please generate a valid agreement and check the contact details.' }, 400);
   }
@@ -215,7 +239,13 @@ export const POST: APIRoute = async ({ request }) => {
       `Project: ${confirmedProject}`,
       `Package: ${packageName}`,
       `Total estimate: USD ${total.toFixed(2)}`,
-      `40% kickoff deposit: USD ${deposit.toFixed(2)}`,
+      ...(currentPackage && typeof milestonePayment === 'number' && typeof finalDelivery === 'number'
+        ? [
+          `30% advance payment: USD ${deposit.toFixed(2)}`,
+          `40% mid-milestone: USD ${milestonePayment.toFixed(2)}`,
+          `30% final delivery: USD ${finalDelivery.toFixed(2)}`,
+        ]
+        : [`40% kickoff deposit: USD ${deposit.toFixed(2)}`]),
       `Agreement ID: ${agreementId}`,
       `Goals: ${projectGoals}`,
       `Target users: ${targetUsers}`,
@@ -244,6 +274,9 @@ export const POST: APIRoute = async ({ request }) => {
       host: smtpHost,
       port: smtpPort,
       secure: smtpPort === 465,
+      connectionTimeout: 10_000,
+      greetingTimeout: 10_000,
+      socketTimeout: 20_000,
       auth: { user: smtpUser, pass: smtpPassword },
     });
 

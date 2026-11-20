@@ -1,4 +1,6 @@
 ---
+import Logo from './Logo.astro';
+
 export interface Props {
   role: string;
   userName: string;
@@ -8,16 +10,17 @@ export interface Props {
 const { role, userName, userEmail, userInitial } = Astro.props;
 ---
 
-<header class="h-16 bg-brand-card border-b border-gray-100 flex items-center justify-between px-6 z-10 shrink-0">
-  <div class="flex-1 max-w-md">
+<header class="z-10 flex h-16 shrink-0 items-center justify-between gap-3 border-b border-gray-100 bg-brand-card px-4 sm:px-6">
+  <div class="md:hidden"><Logo size="sm" /></div>
+  <div class="hidden max-w-md flex-1 sm:block">
     <div class="relative group">
       <span class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">🔍</span>
       <input type="text" placeholder="Search anything..." class="w-full bg-brand-bg border border-gray-200 rounded-xl pl-10 pr-4 py-2 text-sm focus:outline-none focus:border-brand-primary focus:ring-2 focus:ring-brand-primary/20 transition-all" />
     </div>
   </div>
 
-  <div class="flex items-center gap-4">
-    <button class="w-10 h-10 rounded-full bg-brand-bg flex items-center justify-center hover:bg-gray-200 transition">🔔</button>
+  <div class="flex items-center gap-2 sm:gap-4">
+    <button type="button" class="hidden h-10 w-10 items-center justify-center rounded-full bg-brand-bg transition hover:bg-gray-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary/40 sm:inline-flex" aria-label="Notifications">🔔</button>
     <div class="flex items-center gap-2" title={userEmail}>
       <div class="w-9 h-9 rounded-full bg-gradient-to-tr from-brand-primary to-brand-secondary flex items-center justify-center text-white font-bold">{userInitial}</div>
       <span class="text-sm font-bold hidden sm:block max-w-40 truncate">{userName}</span>

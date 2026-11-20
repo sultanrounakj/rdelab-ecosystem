@@ -8,8 +8,7 @@ export default defineConfig({
   site: 'https://rdelab.in',
   output: 'server',
   adapter: cloudflare(),
-  // 👇 Yeh line add karein
-  trailingSlash: 'always', 
+  trailingSlash: 'never',
   integrations: [
     sitemap({
       filter: (page) => !new URL(page).pathname.startsWith('/dashboard/'),

@@ -184,11 +184,12 @@ const trustFactors = [
               'group relative overflow-hidden rounded-3xl border border-white bg-white shadow-sm transition duration-500 hover:-translate-y-2 hover:shadow-xl',
               index === 0 || index === 5 ? 'lg:col-span-2' : '',
             ]}>
-              <div class:list={[index === 0 || index === 5 ? 'h-64' : 'h-52', 'relative overflow-hidden']}>
+              <div class:list={[index === 0 || index === 5 ? 'aspect-[16/9] h-64' : 'aspect-[4/3] h-52', 'relative overflow-hidden bg-gray-100']}>
                 <img
                   src={service.image}
                   alt={service.alt}
                   loading="lazy"
+                  decoding="async"
                   class="h-full w-full object-cover transition duration-700 group-hover:scale-105"
                 />
                 <div class="absolute inset-0 bg-gradient-to-t from-brand-text/25 via-transparent to-transparent"></div>

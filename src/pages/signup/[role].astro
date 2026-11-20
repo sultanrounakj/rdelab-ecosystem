@@ -1,5 +1,7 @@
 ---
 import Layout from '../../layouts/Layout.astro';
+import Logo from '../../components/Logo.astro';
+import PublicFooter from '../../components/PublicFooter.astro';
 import PublicNav from '../../components/PublicNav.astro';
 
 const { role } = Astro.params;
@@ -39,7 +41,11 @@ const roleData = {
 const currentRole = roleData[role] || roleData.genz;
 ---
 
-<Layout title={currentRole.title}>
+<Layout
+  title={currentRole.title}
+  description={`Create a Rdelab ${currentRole.title.toLowerCase()} to get started.`}
+  noindex={true}
+>
   <PublicNav />
   <main class="min-h-screen flex bg-brand-bg pt-20">
     
@@ -51,15 +57,7 @@ const currentRole = roleData[role] || roleData.genz;
       
       <div class="relative z-10">
                <!-- Left Side Logo -->
-        <a href="/signup" class="flex items-center gap-3 mb-16 group w-max">
-          <div class="relative flex items-center justify-center w-10 h-10">
-            <div class="absolute inset-0 bg-gradient-to-tr from-brand-primary to-brand-secondary rounded-xl blur-md opacity-50 group-hover:opacity-80 transition-opacity"></div>
-            <div class="relative w-full h-full bg-[#0A0A0A] border border-white/20 rounded-xl flex items-center justify-center">
-              <span class="text-white font-black text-xl tracking-tighter">R</span>
-            </div>
-          </div>
-          <span class="text-2xl font-extrabold tracking-tight text-white">Rdelab</span>
-        </a>
+        <div class="mb-16"><Logo isDark={true} href="/signup" /></div>
         
         <div class="mb-8">
           <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/20 text-xs font-semibold tracking-wide uppercase mb-6">
@@ -86,10 +84,10 @@ const currentRole = roleData[role] || roleData.genz;
 
       <div class="relative z-10">
         <div class="flex items-center gap-4 text-sm text-gray-500">
-          <div class="flex -space-x-2">
-            <img class="w-8 h-8 rounded-full border-2 border-[#0A0A0A]" src="https://i.pravatar.cc/100?img=1" alt="" />
-            <img class="w-8 h-8 rounded-full border-2 border-[#0A0A0A]" src="https://i.pravatar.cc/100?img=2" alt="" />
-            <img class="w-8 h-8 rounded-full border-2 border-[#0A0A0A]" src="https://i.pravatar.cc/100?img=3" alt="" />
+          <div class="flex -space-x-2" aria-hidden="true">
+            <span class="flex h-8 w-8 items-center justify-center rounded-full border-2 border-[#0A0A0A] bg-indigo-400 text-[10px] font-extrabold text-white">A</span>
+            <span class="flex h-8 w-8 items-center justify-center rounded-full border-2 border-[#0A0A0A] bg-orange-400 text-[10px] font-extrabold text-white">R</span>
+            <span class="flex h-8 w-8 items-center justify-center rounded-full border-2 border-[#0A0A0A] bg-emerald-500 text-[10px] font-extrabold text-white">N</span>
           </div>
           <p>Trusted by 10,000+ users worldwide.</p>
         </div>
@@ -102,15 +100,7 @@ const currentRole = roleData[role] || roleData.genz;
         
         <!-- Mobile Logo -->
                 <!-- Mobile Logo -->
-        <a href="/signup" class="lg:hidden flex items-center gap-2.5 mb-8 w-max">
-          <div class="relative flex items-center justify-center w-8 h-8">
-            <div class="absolute inset-0 bg-gradient-to-tr from-brand-primary to-brand-secondary rounded-lg blur-sm opacity-40"></div>
-            <div class="relative w-full h-full bg-white border border-gray-200 rounded-lg flex items-center justify-center shadow-sm">
-              <span class="text-brand-primary font-black text-lg tracking-tighter">R</span>
-            </div>
-          </div>
-          <span class="text-xl font-extrabold tracking-tight text-brand-text">Rdelab</span>
-        </a>
+        <div class="mb-8 lg:hidden"><Logo size="sm" href="/signup" /></div>
 
         <div class="mb-8 text-center lg:text-left">
           <h2 class="text-3xl font-extrabold text-brand-text tracking-tight mb-2">Get started</h2>
@@ -250,4 +240,5 @@ const currentRole = roleData[role] || roleData.genz;
       }
     });
   </script>
+  <PublicFooter />
 </Layout>

@@ -1,0 +1,443 @@
+---
+import Layout from '../layouts/Layout.astro';
+import PublicFooter from '../components/PublicFooter.astro';
+import PublicNav from '../components/PublicNav.astro';
+import { projectPackages } from '../lib/project-packages';
+
+const toolPlans = [
+  { name: 'AI Voice Agent', icon: 'VA', price: 49, description: 'Answer calls, qualify intent, and route conversations with an always-on voice workflow.', href: '/contact?product=voice-agent', status: 'Live' },
+  { name: 'AI Receptionist', icon: 'AR', price: 79, description: 'Handle routine enquiries and appointment requests while your team focuses on people.', href: '/contact?product=ai-receptionist', status: 'Live' },
+  { name: 'B2B Lead Extractor', icon: 'B2B', price: 29, description: 'Turn approved prospect sources into structured lead lists for your sales workflow.', href: '/contact?product=lead-extractor', status: 'Live' },
+  { name: 'AI Resume Builder', icon: 'CV', price: 9, freeTier: true, description: 'Create a polished, role-specific resume with guided writing and clean templates.', href: '/tools/resume-builder', status: 'Live' },
+  { name: 'Content Repurposer', icon: 'CR', price: 19, description: 'Shape one strong idea into channel-ready drafts for social, email, and video.', href: '/tools/content-repurposer', status: 'Live' },
+  { name: 'Invoice OCR', icon: 'OCR', price: 39, description: 'Extract invoice fields into review-ready data and reduce repetitive finance entry.', href: '/tools/invoice-ocr', status: 'Live' },
+  { name: 'Pricing Calculator', icon: 'PC', price: 0, free: true, description: 'Build a clear first estimate with a simple, guided project-cost calculator.', href: '/contact?product=pricing-calculator', status: 'Live' },
+  { name: 'Review Engine', icon: 'RE', price: 25, description: 'Organize customer feedback and help your team respond with a consistent voice.', href: '/contact?product=review-engine', status: 'Live' },
+] as const;
+
+const retainers = [
+  { name: 'Basic Care', price: 99, description: 'Reliable updates and routine maintenance for a focused web presence.', features: ['Monthly health checks', 'Dependency and security updates', 'Email support'] },
+  { name: 'Growth', price: 499, description: 'A steady engineering partner for a product that is actively evolving.', features: ['Everything in Basic Care', 'Priority support', 'Small improvements each month'] },
+  { name: 'Partner', price: 1999, description: 'A dedicated, ongoing product-engineering relationship for ambitious teams.', features: ['Everything in Growth', 'Reserved engineering capacity', 'Planning and technical guidance'] },
+] as const;
+
+const addOns = [
+  { name: 'Additional page', price: 50, description: 'A new, designed-and-built page within an agreed site system.' },
+  { name: 'API integration', price: 150, description: 'Connect one third-party API to an agreed workflow.' },
+  { name: 'SEO setup', price: 199, description: 'Technical foundations and on-page setup for a defined website scope.' },
+] as const;
+
+const offers = [
+  ...projectPackages.map((item) => ({ name: item.name, description: item.description, price: item.price, href: '/agreement', billing: 'once' })),
+  ...toolPlans.map((item) => ({ name: item.name, description: item.description, price: item.price, href: item.href, billing: item.price > 0 ? 'month' : 'once' })),
+  ...retainers.map((item) => ({ name: item.name, description: item.description, price: item.price, href: '/contact', billing: 'month' })),
+  ...addOns.map((item) => ({ name: item.name, description: item.description, price: item.price, href: '/contact', billing: 'once' })),
+];
+
+const offersSchema = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  name: 'Rdelab project, SaaS, and support pricing',
+  itemListElement: offers.map((offer, index) => ({
+    '@type': 'ListItem',
+    position: index + 1,
+    item: {
+      '@type': 'Offer',
+      name: offer.name,
+      description: offer.description,
+      price: offer.price,
+      priceCurrency: 'USD',
+      priceSpecification: offer.billing === 'month'
+        ? { '@type': 'UnitPriceSpecification', price: offer.price, priceCurrency: 'USD', unitText: 'month' }
+        : undefined,
+      url: `https://rdelab.in${offer.href}`,
+    },
+  })),
+}).replace(/</g, '\\u003c');
+---
+
+<Layout
+  title="Pricing | Rdelab"
+  description="Compare Rdelab software development packages, AI SaaS plans, support retainers, and add-ons. Clear starting prices, payment terms, and exclusions."
+>
+  <PublicNav />
+
+  <main class="overflow-hidden bg-brand-bg pt-24">
+    <script type="application/ld+json" set:html={offersSchema} />
+
+    <section class="relative px-6 pb-14 pt-16 md:pb-20 md:pt-24">
+      <div class="pointer-events-none absolute -right-36 -top-20 h-96 w-96 rounded-full bg-indigo-200/50 blur-[110px]"></div>
+      <div class="pointer-events-none absolute -left-40 top-40 h-80 w-80 rounded-full bg-orange-100/70 blur-[100px]"></div>
+      <div class="relative mx-auto max-w-5xl text-center">
+        <span class="inline-flex items-center gap-2 rounded-full border border-indigo-100 bg-white/80 px-4 py-2 text-[10px] font-extrabold uppercase tracking-[0.16em] text-brand-primary shadow-sm backdrop-blur">
+          Transparent pricing · Built around your next step
+        </span>
+        <h1 class="mt-6 text-4xl font-extrabold tracking-tight text-brand-text md:text-6xl">Build boldly. Know the numbers.</h1>
+        <p class="mx-auto mt-5 max-w-3xl text-base leading-7 text-gray-600 md:text-lg">
+          Explore software packages, production-ready AI tools, and ongoing engineering support. Every project quote confirms scope, delivery dates, and terms before work starts.
+        </p>
+
+        <div class="mx-auto mt-9 flex max-w-2xl flex-col items-center justify-center gap-5 rounded-3xl border border-white bg-white/80 p-5 shadow-sm backdrop-blur sm:flex-row sm:gap-8">
+          <label class="flex items-center gap-3 text-left">
+            <span>
+              <span class="block text-xs font-extrabold text-brand-text">Display currency</span>
+              <span id="currency-rate-status" class="mt-1 block max-w-xs text-[10px] leading-4 text-gray-500" aria-live="polite">Loading approximate reference rates…</span>
+            </span>
+            <select id="currency-select" disabled class="rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm font-bold text-brand-text outline-none focus:border-brand-primary focus:ring-4 focus:ring-brand-primary/10" aria-label="Display prices in">
+              <option value="USD" selected>USD</option>
+              <option value="INR">INR</option>
+              <option value="EUR">EUR</option>
+              <option value="GBP">GBP</option>
+              <option value="AED">AED</option>
+            </select>
+          </label>
+          <span class="hidden h-10 w-px bg-gray-200 sm:block" aria-hidden="true"></span>
+          <label for="billing-yearly" class="flex cursor-pointer items-center gap-3">
+            <span class="text-left">
+              <span class="block text-xs font-extrabold text-brand-text">Recurring plan billing</span>
+              <span class="mt-1 block text-[10px] text-gray-500">Yearly billing saves 20%</span>
+            </span>
+            <span class="relative inline-flex h-7 w-12 shrink-0">
+              <input id="billing-yearly" type="checkbox" class="peer sr-only" />
+              <span class="pointer-events-none absolute inset-0 rounded-full bg-gray-200 transition peer-checked:bg-brand-primary peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-brand-primary" aria-hidden="true"></span>
+              <span class="pointer-events-none absolute left-1 top-1 h-5 w-5 rounded-full bg-white shadow-sm transition peer-checked:translate-x-5" aria-hidden="true"></span>
+            </span>
+          </label>
+        </div>
+        <p class="mt-3 text-[10px] leading-5 text-gray-400">
+          Currency conversions are estimates from published reference rates. Final invoice currency and price are confirmed in your proposal.
+          Rates by <a href="https://www.exchangerate-api.com" target="_blank" rel="noopener noreferrer" class="font-bold text-gray-500 underline decoration-gray-300 underline-offset-2">ExchangeRate-API</a>.
+        </p>
+
+        <nav class="mt-8 flex flex-wrap justify-center gap-2" aria-label="Pricing sections">
+          {[
+            { label: 'Development', href: '#development' },
+            { label: 'AI SaaS', href: '#saas' },
+            { label: 'Retainers', href: '#retainers' },
+            { label: 'Add-ons', href: '#add-ons' },
+            { label: 'Payment terms', href: '#payment-terms' },
+          ].map((item) => (
+            <a href={item.href} class="rounded-full border border-gray-200 bg-white/70 px-4 py-2 text-xs font-bold text-gray-600 transition hover:border-indigo-200 hover:text-brand-primary">{item.label}</a>
+          ))}
+        </nav>
+      </div>
+    </section>
+
+    <section id="development" class="scroll-mt-28 px-6 pb-20 md:pb-24">
+      <div class="mx-auto max-w-7xl">
+        <header class="mx-auto max-w-2xl text-center">
+          <p class="text-xs font-extrabold uppercase tracking-[0.18em] text-brand-secondary">Software development</p>
+          <h2 class="mt-3 text-3xl font-extrabold tracking-tight text-brand-text md:text-4xl">What does custom software cost?</h2>
+          <p class="mt-4 text-sm leading-6 text-gray-600">Choose a starting scope. We confirm features, delivery milestones, and the final fixed quote together.</p>
+        </header>
+
+        <div class="mt-10 grid gap-5 md:grid-cols-3 md:gap-6">
+          {projectPackages.map((projectPackage, index) => (
+            <article class:list={[
+              'relative flex h-full flex-col rounded-3xl border bg-white p-7 shadow-sm transition hover:-translate-y-1 hover:shadow-xl md:p-8',
+              index === 1 ? 'border-brand-primary ring-2 ring-brand-primary/10' : 'border-gray-100',
+            ]}>
+              {index === 1 && <span class="absolute -top-3 left-7 rounded-full bg-brand-primary px-3 py-1 text-[10px] font-extrabold uppercase tracking-wider text-white">Popular starting point</span>}
+              <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-50 text-lg font-black text-brand-primary">{`0${index + 1}`}</div>
+              <h3 class="mt-5 text-xl font-extrabold text-brand-text">{projectPackage.name}</h3>
+              <p class="mt-2 min-h-12 text-sm leading-6 text-gray-600">{projectPackage.description}</p>
+              <div class="mt-6 border-y border-gray-100 py-5">
+                <p class="text-[10px] font-extrabold uppercase tracking-wider text-gray-400">Starting estimate</p>
+                <p class="mt-2 text-4xl font-extrabold tracking-tight text-brand-text" data-price-usd={projectPackage.price}>${projectPackage.price.toLocaleString('en-US')}</p>
+                <p class="mt-2 text-xs text-gray-500">One-time project estimate · taxes excluded</p>
+              </div>
+              <ul class="mt-5 space-y-3 text-sm text-gray-600">
+                <li class="flex gap-2"><span class="font-black text-brand-primary" aria-hidden="true">✓</span><span>Scope and delivery plan confirmed before kickoff</span></li>
+                <li class="flex gap-2"><span class="font-black text-brand-primary" aria-hidden="true">✓</span><span>Written estimate with clear project terms</span></li>
+                <li class="flex gap-2"><span class="font-black text-brand-primary" aria-hidden="true">✓</span><span>30/40/30 milestone payment schedule</span></li>
+              </ul>
+              <a href="/agreement" class:list={[
+                'mt-7 inline-flex w-full items-center justify-center rounded-xl px-5 py-3.5 text-sm font-extrabold transition',
+                index === 1 ? 'bg-brand-primary text-white shadow-lg shadow-brand-primary/20 hover:bg-indigo-600' : 'border border-gray-200 bg-white text-brand-text hover:border-brand-primary hover:text-brand-primary',
+              ]}>Build my estimate <span class="ml-2" aria-hidden="true">→</span></a>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section id="saas" class="scroll-mt-28 border-y border-gray-100 bg-white px-6 py-20 md:py-24">
+      <div class="mx-auto max-w-7xl">
+        <header class="mx-auto max-w-2xl text-center">
+          <p class="text-xs font-extrabold uppercase tracking-[0.18em] text-brand-secondary">Rdelab products</p>
+          <h2 class="mt-3 text-3xl font-extrabold tracking-tight text-brand-text md:text-4xl">Which AI tools fit your workflow?</h2>
+          <p class="mt-4 text-sm leading-6 text-gray-600">Start with a focused tool and scale the plan as your team’s needs grow. Yearly billing saves 20% on paid recurring plans.</p>
+        </header>
+
+        <div class="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {toolPlans.map((tool) => (
+            <article data-recurring-card={tool.price > 0 ? 'true' : undefined} class="flex h-full flex-col rounded-3xl border border-gray-100 bg-gray-50/60 p-5 shadow-sm transition hover:-translate-y-1 hover:bg-white hover:shadow-xl">
+              <div class="flex items-start justify-between gap-3">
+                <span class="flex h-12 min-w-12 items-center justify-center rounded-2xl bg-indigo-50 px-2 text-xs font-black text-brand-primary">{tool.icon}</span>
+                <span class="rounded-full border border-emerald-100 bg-emerald-50 px-2.5 py-1 text-[9px] font-extrabold uppercase tracking-wider text-emerald-700">{tool.status}</span>
+              </div>
+              <h3 class="mt-5 text-base font-extrabold text-brand-text">{tool.name}</h3>
+              <p class="mt-2 min-h-16 text-xs leading-5 text-gray-600">{tool.description}</p>
+              <div class="mt-5 border-t border-gray-200 pt-4">
+                {tool.free ? (
+                  <p class="text-lg font-extrabold text-brand-text">Free <span class="text-xs font-semibold text-gray-400">to start</span></p>
+                ) : (
+                  <>
+                    {tool.freeTier && <p class="mb-1 text-[10px] font-bold text-gray-500">Free to start · Pro</p>}
+                    <p class="text-xl font-extrabold text-brand-text"><span data-monthly-price={tool.price}>${tool.price}/mo</span></p>
+                    <p data-billing-note class="mt-1 min-h-8 text-[10px] leading-4 text-gray-500">Billed monthly</p>
+                  </>
+                )}
+              </div>
+              <a href={tool.href} class="mt-auto inline-flex items-center gap-1 pt-4 text-xs font-extrabold text-brand-primary hover:underline">
+                {tool.href.startsWith('/tools/') ? 'Explore product' : 'Ask about access'} <span aria-hidden="true">→</span>
+              </a>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section id="retainers" class="scroll-mt-28 px-6 py-20 md:py-24">
+      <div class="mx-auto max-w-7xl">
+        <header class="mx-auto max-w-2xl text-center">
+          <p class="text-xs font-extrabold uppercase tracking-[0.18em] text-brand-secondary">Ongoing engineering</p>
+          <h2 class="mt-3 text-3xl font-extrabold tracking-tight text-brand-text md:text-4xl">How much does monthly product support cost?</h2>
+          <p class="mt-4 text-sm leading-6 text-gray-600">Keep your product healthy and moving forward with a support level that matches your pace.</p>
+        </header>
+        <div class="mt-10 grid gap-5 md:grid-cols-3">
+          {retainers.map((retainer, index) => (
+            <article data-recurring-card="true" class:list={[
+              'flex h-full flex-col rounded-3xl border bg-white p-7 shadow-sm transition hover:-translate-y-1 hover:shadow-xl',
+              index === 1 ? 'border-brand-primary ring-2 ring-brand-primary/10' : 'border-gray-100',
+            ]}>
+              <h3 class="text-xl font-extrabold text-brand-text">{retainer.name}</h3>
+              <p class="mt-2 min-h-12 text-sm leading-6 text-gray-600">{retainer.description}</p>
+              <p class="mt-5 text-3xl font-extrabold text-brand-text"><span data-monthly-price={retainer.price}>${retainer.price}/mo</span></p>
+              <p data-billing-note class="mt-1 min-h-8 text-[10px] leading-4 text-gray-500">Billed monthly</p>
+              <ul class="mt-5 space-y-3 border-t border-gray-100 pt-5 text-sm text-gray-600">
+                {retainer.features.map((feature) => <li class="flex gap-2"><span class="font-black text-brand-primary" aria-hidden="true">✓</span><span>{feature}</span></li>)}
+              </ul>
+              <a href="/contact" class="mt-auto pt-7 text-sm font-extrabold text-brand-primary hover:underline">Discuss this plan <span aria-hidden="true">→</span></a>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section id="add-ons" class="scroll-mt-28 border-y border-gray-100 bg-white px-6 py-20 md:py-24">
+      <div class="mx-auto max-w-7xl">
+        <header class="mx-auto max-w-2xl text-center">
+          <p class="text-xs font-extrabold uppercase tracking-[0.18em] text-brand-secondary">Flexible extras</p>
+          <h2 class="mt-3 text-3xl font-extrabold tracking-tight text-brand-text md:text-4xl">What can you add to a project?</h2>
+          <p class="mt-4 text-sm leading-6 text-gray-600">Common scoped additions with clear starting prices. We confirm fit and requirements before adding them to a quote.</p>
+        </header>
+        <div class="mt-9 grid gap-4 md:grid-cols-3">
+          {addOns.map((addOn) => (
+            <article class="flex items-center justify-between gap-5 rounded-2xl border border-gray-100 bg-gray-50/70 p-5 transition hover:bg-white hover:shadow-lg">
+              <div>
+                <h3 class="font-extrabold text-brand-text">{addOn.name}</h3>
+                <p class="mt-1 text-xs leading-5 text-gray-600">{addOn.description}</p>
+              </div>
+              <p class="shrink-0 text-lg font-extrabold text-brand-primary" data-price-usd={addOn.price}>${addOn.price}</p>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section id="payment-terms" class="scroll-mt-28 px-6 py-20 md:py-24">
+      <div class="mx-auto max-w-7xl">
+        <header class="mx-auto max-w-2xl text-center">
+          <p class="text-xs font-extrabold uppercase tracking-[0.18em] text-brand-secondary">100% transparent</p>
+          <h2 class="mt-3 text-3xl font-extrabold tracking-tight text-brand-text md:text-4xl">Payment terms and exclusions</h2>
+          <p class="mt-4 text-sm leading-6 text-gray-600">No hidden fees. Your signed scope will identify deliverables, milestones, and any third-party costs.</p>
+        </header>
+        <div class="mt-10 grid gap-5 md:grid-cols-2">
+          <article class="rounded-3xl border border-gray-100 bg-white p-7 shadow-sm md:p-8">
+            <div class="flex items-center gap-3">
+              <span class="flex h-11 w-11 items-center justify-center rounded-2xl bg-indigo-50 text-lg text-brand-primary" aria-hidden="true">%</span>
+              <h3 class="text-xl font-extrabold text-brand-text">Milestone payment schedule</h3>
+            </div>
+            <p class="mt-4 text-sm leading-6 text-gray-600">You pay as the work progresses. Each payment is tied to a written project milestone.</p>
+            <ol class="mt-6 space-y-5">
+              {[
+                { percent: '30%', title: 'Advance payment', copy: 'After scope approval, to reserve the team and finalize project architecture.' },
+                { percent: '40%', title: 'Mid-milestone', copy: 'When the core build or agreed primary features are ready for review and testing.' },
+                { percent: '30%', title: 'Final delivery', copy: 'After final QA approval, before production deployment and handover.' },
+              ].map((step) => (
+                <li class="flex gap-4">
+                  <span class="pt-0.5 font-mono text-sm font-extrabold text-brand-primary">{step.percent}</span>
+                  <div><h4 class="text-sm font-extrabold text-brand-text">{step.title}</h4><p class="mt-1 text-xs leading-5 text-gray-600">{step.copy}</p></div>
+                </li>
+              ))}
+            </ol>
+          </article>
+
+          <article class="rounded-3xl border border-gray-100 bg-white p-7 shadow-sm md:p-8">
+            <div class="flex items-center gap-3">
+              <span class="flex h-11 w-11 items-center justify-center rounded-2xl bg-orange-50 text-lg text-orange-600" aria-hidden="true">!</span>
+              <h3 class="text-xl font-extrabold text-brand-text">What is not included?</h3>
+            </div>
+            <p class="mt-4 text-sm leading-6 text-gray-600">These operational or third-party costs are paid directly by you or billed at actuals, unless the signed scope says otherwise.</p>
+            <ul class="mt-6 space-y-3 text-sm text-gray-600">
+              {[
+                'Domain registration and hosting or cloud infrastructure',
+                'Third-party API usage, payment processing, and messaging fees',
+                'Apple App Store and Google Play developer account fees',
+                'Premium WordPress plugins or themes',
+                'Content writing, professional photography, or logo design',
+              ].map((item) => <li class="flex gap-3"><span class="font-bold text-orange-500" aria-hidden="true">×</span><span>{item}</span></li>)}
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="px-6 pb-16">
+      <div class="mx-auto flex max-w-7xl flex-col items-center gap-5 rounded-3xl border border-indigo-100 bg-gradient-to-br from-indigo-50 via-white to-orange-50 p-8 text-center md:p-12">
+        <p class="text-xs font-extrabold uppercase tracking-[0.18em] text-brand-primary">For complex environments</p>
+        <h2 class="max-w-3xl text-3xl font-extrabold tracking-tight text-brand-text md:text-4xl">Need a high-scale enterprise system?</h2>
+        <p class="max-w-2xl text-sm leading-6 text-gray-600">For dedicated teams, complex architecture, or ongoing SLA support, let’s shape a plan around your business and technical needs.</p>
+        <a href="/contact" class="inline-flex items-center rounded-xl bg-brand-primary px-6 py-3.5 text-sm font-extrabold text-white shadow-lg shadow-brand-primary/20 transition hover:-translate-y-0.5 hover:bg-indigo-600">Book a discovery call <span class="ml-2" aria-hidden="true">→</span></a>
+      </div>
+    </section>
+
+    <section class="border-t border-gray-100 bg-white px-6 py-20 md:py-24">
+      <div class="mx-auto max-w-4xl">
+        <header class="text-center">
+          <p class="text-xs font-extrabold uppercase tracking-[0.18em] text-brand-secondary">Pricing FAQ</p>
+          <h2 class="mt-3 text-3xl font-extrabold tracking-tight text-brand-text md:text-4xl">Frequently asked questions about pricing</h2>
+        </header>
+        <div class="mt-9 grid gap-4 md:grid-cols-2">
+          <details class="group rounded-2xl border border-gray-100 bg-gray-50/70 p-5">
+            <summary class="cursor-pointer list-none pr-6 text-sm font-extrabold text-brand-text marker:hidden">Is the project price fixed?</summary>
+            <p class="mt-3 text-sm leading-6 text-gray-600">Once scope is agreed, the written quote is fixed for that scope. New features or changes are estimated separately before work is added.</p>
+          </details>
+          <details class="group rounded-2xl border border-gray-100 bg-gray-50/70 p-5">
+            <summary class="cursor-pointer list-none pr-6 text-sm font-extrabold text-brand-text marker:hidden">What if I do not have a complete specification?</summary>
+            <p class="mt-3 text-sm leading-6 text-gray-600">A paid discovery phase typically starts at <span data-price-usd="500">$500</span> and can range to <span data-price-usd="1500">$1,500</span>. Its fee is credited toward your project if you proceed.</p>
+          </details>
+          <details class="group rounded-2xl border border-gray-100 bg-gray-50/70 p-5">
+            <summary class="cursor-pointer list-none pr-6 text-sm font-extrabold text-brand-text marker:hidden">Can I pay in my local currency?</summary>
+            <p class="mt-3 text-sm leading-6 text-gray-600">The selector shows approximate conversions for comparison only. Your proposal confirms the billing currency, payment method, and final amount before you commit.</p>
+          </details>
+          <details class="group rounded-2xl border border-gray-100 bg-gray-50/70 p-5">
+            <summary class="cursor-pointer list-none pr-6 text-sm font-extrabold text-brand-text marker:hidden">Do you offer discounts?</summary>
+            <p class="mt-3 text-sm leading-6 text-gray-600">Yearly SaaS and retainer billing saves 20%. Multi-project engagements, referrals, nonprofits, and early-stage startups can also be considered—contact us to discuss eligibility.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section class="px-6 py-20">
+      <div class="mx-auto max-w-5xl rounded-3xl bg-gradient-to-r from-brand-primary to-indigo-700 px-7 py-12 text-center text-white shadow-xl shadow-indigo-950/10 md:px-12 md:py-16">
+        <p class="text-xs font-extrabold uppercase tracking-[0.18em] text-indigo-100">One clear next step</p>
+        <h2 class="mt-3 text-3xl font-extrabold tracking-tight md:text-4xl">Ready to start building?</h2>
+        <p class="mx-auto mt-4 max-w-2xl text-sm leading-6 text-indigo-100">Generate a project estimate in minutes, or talk with our team first. No commitment is made until you approve the final scope and terms.</p>
+        <div class="mt-7 flex flex-col justify-center gap-3 sm:flex-row">
+          <a href="/agreement" class="rounded-xl bg-white px-6 py-3.5 text-sm font-extrabold text-brand-primary transition hover:bg-indigo-50">Generate an estimate <span aria-hidden="true">→</span></a>
+          <a href="/contact" class="rounded-xl border border-white/30 bg-white/10 px-6 py-3.5 text-sm font-extrabold text-white transition hover:bg-white/20">Talk to us first</a>
+        </div>
+        <p class="mt-5 text-[10px] font-semibold tracking-wide text-indigo-100">Clear scope · Milestone payments · Written terms</p>
+      </div>
+    </section>
+  </main>
+
+  <PublicFooter />
+
+  <script>
+    const currencySelect = document.querySelector<HTMLSelectElement>('#currency-select');
+    const rateStatus = document.querySelector<HTMLElement>('#currency-rate-status');
+    const yearlyBilling = document.querySelector<HTMLInputElement>('#billing-yearly');
+    const currencyCodes = ['USD', 'INR', 'EUR', 'GBP', 'AED'] as const;
+    type CurrencyCode = (typeof currencyCodes)[number];
+    let exchangeRates: Partial<Record<CurrencyCode, number>> = { USD: 1 };
+
+    function isRecord(value: unknown): value is Record<string, unknown> {
+      return typeof value === 'object' && value !== null && !Array.isArray(value);
+    }
+
+    function isCurrencyCode(value: string): value is CurrencyCode {
+      return currencyCodes.some((code) => code === value);
+    }
+
+    function formatCurrency(amount: number, currency: CurrencyCode) {
+      return new Intl.NumberFormat('en-US', {
+        style: 'currency',
+        currency,
+        maximumFractionDigits: currency === 'INR' ? 0 : 2,
+      }).format(amount);
+    }
+
+    function updatePrices() {
+      const selectedCurrency = currencySelect?.value ?? 'USD';
+      if (!isCurrencyCode(selectedCurrency)) return;
+      const rate = exchangeRates[selectedCurrency];
+      if (typeof rate !== 'number' || !Number.isFinite(rate)) return;
+
+      document.querySelectorAll<HTMLElement>('[data-price-usd]').forEach((element) => {
+        const price = Number(element.dataset.priceUsd);
+        if (Number.isFinite(price)) element.textContent = formatCurrency(price * rate, selectedCurrency);
+      });
+
+      const yearly = yearlyBilling?.checked ?? false;
+      document.querySelectorAll<HTMLElement>('[data-monthly-price]').forEach((element) => {
+        const price = Number(element.dataset.monthlyPrice);
+        if (!Number.isFinite(price)) return;
+        const discountedMonthlyPrice = price * (yearly ? 0.8 : 1);
+        element.textContent = `${formatCurrency(discountedMonthlyPrice * rate, selectedCurrency)}/mo`;
+        const card = element.closest<HTMLElement>('[data-recurring-card]');
+        const note = card?.querySelector<HTMLElement>('[data-billing-note]');
+        if (note) {
+          note.textContent = yearly
+            ? `${formatCurrency(discountedMonthlyPrice * 12 * rate, selectedCurrency)} billed annually · save 20%`
+            : 'Billed monthly';
+        }
+      });
+    }
+
+    currencySelect?.addEventListener('change', updatePrices);
+    yearlyBilling?.addEventListener('change', updatePrices);
+    updatePrices();
+
+    async function loadExchangeRates() {
+      if (!currencySelect || !rateStatus) return;
+      try {
+        const response = await fetch('https://open.er-api.com/v6/latest/USD', {
+          headers: { Accept: 'application/json' },
+          signal: AbortSignal.timeout(8000),
+        });
+        if (!response.ok) throw new Error(`Exchange-rate service returned ${response.status}.`);
+        const payload: unknown = await response.json();
+        if (!isRecord(payload) || payload.result !== 'success' || payload.base_code !== 'USD' || !isRecord(payload.rates)) {
+          throw new Error('Exchange-rate service returned an unexpected response.');
+        }
+        const nextRates: Partial<Record<CurrencyCode, number>> = { USD: 1 };
+        for (const code of currencyCodes) {
+          const value = payload.rates[code];
+          if (typeof value !== 'number' || !Number.isFinite(value) || value <= 0) {
+            throw new Error(`The USD reference rate for ${code} is unavailable.`);
+          }
+          nextRates[code] = value;
+        }
+
+        exchangeRates = nextRates;
+        currencySelect.disabled = false;
+        const updatedAt = typeof payload.time_last_update_utc === 'string'
+          ? new Date(payload.time_last_update_utc).toLocaleDateString()
+          : 'the latest published update';
+        rateStatus.textContent = `Approximate reference rates updated ${updatedAt}. Final quotes may differ.`;
+        updatePrices();
+      } catch (error) {
+        console.error('Unable to load currency reference rates for the pricing page.', error);
+        currencySelect.value = 'USD';
+        currencySelect.disabled = true;
+        rateStatus.textContent = 'Live currency conversion is unavailable; prices remain in USD.';
+        updatePrices();
+      }
+    }
+
+    void loadExchangeRates();
+  </script>
+</Layout>

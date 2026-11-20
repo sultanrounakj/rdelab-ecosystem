@@ -31,7 +31,7 @@ import PublicFooter from '../components/PublicFooter.astro';
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-start">
         
         <!-- LEFT: FORM -->
-        <div class="bg-white rounded-3xl p-8 md:p-10 border border-gray-100 shadow-xl relative overflow-hidden">
+        <div class="relative overflow-hidden rounded-3xl border border-white/80 bg-white/90 p-6 shadow-2xl shadow-indigo-950/5 backdrop-blur-xl sm:p-8 md:p-10">
           <!-- Decorative border top -->
           <div class="absolute top-0 left-0 w-full h-1.5 bg-gradient-to-r from-brand-primary to-brand-secondary"></div>
           
@@ -112,7 +112,7 @@ import PublicFooter from '../components/PublicFooter.astro';
         <div class="space-y-6">
           
           <!-- Direct Contact Card -->
-          <div class="bg-white rounded-3xl p-8 border border-gray-100 shadow-sm">
+          <div class="rounded-3xl border border-white/80 bg-white/85 p-6 shadow-sm transition duration-300 hover:-translate-y-0.5 hover:shadow-lg sm:p-8">
             <h3 class="text-lg font-bold text-brand-text mb-6">Direct Contact</h3>
             <ul class="space-y-6">
               <li class="flex items-start gap-4">
@@ -146,7 +146,7 @@ import PublicFooter from '../components/PublicFooter.astro';
           </div>
 
           <!-- What Happens Next -->
-          <div class="bg-brand-primary/5 rounded-3xl p-8 border border-brand-primary/10">
+          <div class="rounded-3xl border border-brand-primary/10 bg-gradient-to-br from-indigo-50/90 to-white p-6 shadow-sm sm:p-8">
             <h3 class="text-lg font-bold text-brand-text mb-6">What Happens Next?</h3>
             <ol class="space-y-4">
               <li class="flex gap-3 items-start">
@@ -185,7 +185,7 @@ import PublicFooter from '../components/PublicFooter.astro';
             { q: 'How fast do you reply?', a: 'Every enquiry gets a real human reply within 24 hours — usually within 6. No chatbots.' },
             { q: 'Do you work with small budgets?', a: 'Yes. Our engagements start at $300 for focused scopes. For larger projects we offer phased delivery.' },
             { q: 'What timezones do you cover?', a: 'Based in Pune (IST), but we schedule calls around your working hours. Most US, UK, EU clients get same-day overlap.' },
-            { q: 'How do payments work?', a: 'We invoice in USD, GBP, EUR, or INR. Pay via bank transfer, Wise, Stripe, or PayPal. 40% upfront, 40% milestone, 20% delivery.' },
+            { q: 'How do payments work?', a: 'Our standard project schedule is 30% after scope approval, 40% at the agreed mid-milestone, and 30% at final delivery. The signed proposal confirms the currency, payment method, and milestone dates.' },
             { q: 'Can I sign an NDA?', a: 'Send yours, or ask us for ours. We sign NDAs before any technical discussion.' },
             { q: 'Do you offer ongoing support?', a: 'Yes. All projects include post-launch care. Optional retainers start at $99/month.' }
           ].map((faq) => (
@@ -236,6 +236,7 @@ import PublicFooter from '../components/PublicFooter.astro';
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(payload),
+          signal: AbortSignal.timeout(20_000),
         });
 
         if (!result.ok) throw new Error(`Contact request failed with status ${result.status}.`);

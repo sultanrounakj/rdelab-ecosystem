@@ -81,8 +81,12 @@ if (!article) {
           <img
             src={article.image}
             alt={article.imageAlt}
+            loading="eager"
             fetchpriority="high"
-            class="h-[320px] w-full rounded-3xl object-cover shadow-xl md:h-[520px]"
+            decoding="async"
+            width="1200"
+            height="675"
+            class="aspect-video h-[280px] w-full rounded-3xl object-cover shadow-xl sm:h-[380px] md:h-[520px]"
           />
         </div>
 
@@ -115,7 +119,7 @@ if (!article) {
               {relatedArticles.map((related) => (
                 <article class="group overflow-hidden rounded-3xl border border-gray-100 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-xl">
                   <a href={`/blog/${related.slug}`} class="grid h-full sm:grid-cols-[180px_1fr]">
-                    <img src={related.image} alt={related.imageAlt} loading="lazy" class="h-48 w-full object-cover sm:h-full" />
+                    <img src={related.image} alt={related.imageAlt} loading="lazy" decoding="async" width="640" height="480" class="aspect-[4/3] h-48 w-full object-cover sm:h-full" />
                     <div class="flex flex-col p-5">
                       <span class="text-[10px] font-extrabold uppercase tracking-wider text-brand-primary">{related.category}</span>
                       <h3 class="mt-2 text-lg font-extrabold leading-snug text-brand-text group-hover:text-brand-primary">{related.title}</h3>
@@ -153,8 +157,14 @@ if (!article) {
     <main class="flex min-h-[65vh] items-center justify-center px-6 pt-20">
       <section class="w-full max-w-2xl rounded-3xl border border-gray-100 bg-white px-8 py-14 text-center shadow-sm">
         <span class="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-50 text-xl text-brand-primary">✦</span>
-        <h1 class="mt-5 text-3xl font-extrabold tracking-tight text-brand-text">No posts available at the moment.</h1>
-        <p class="mt-3 text-sm leading-6 text-gray-500">The article may have moved, or our editorial feed is being updated. Please return to Rdelab Insights shortly.</p>
+        <h1 class="mt-5 text-3xl font-extrabold tracking-tight text-brand-text">
+          {loadError ? 'Insights are temporarily unavailable.' : 'Article not found.'}
+        </h1>
+        <p class="mt-3 text-sm leading-6 text-gray-500">
+          {loadError
+            ? 'Your saved articles have not been changed. Please try again in a moment.'
+            : 'This article may have moved or is no longer published.'}
+        </p>
         <a href="/blog" class="mt-6 inline-flex items-center gap-2 rounded-xl bg-brand-primary px-5 py-3 text-sm font-bold text-white transition hover:bg-indigo-700">Back to Insights <span aria-hidden="true">→</span></a>
       </section>
     </main>

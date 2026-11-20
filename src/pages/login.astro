@@ -1,10 +1,15 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import Logo from '../components/Logo.astro';
+import PublicFooter from '../components/PublicFooter.astro';
 import PublicNav from '../components/PublicNav.astro';
 ---
 
-<Layout title="Log In">
+<Layout
+  title="Log In"
+  description="Sign in to your secure Rdelab account."
+  noindex={true}
+>
   <PublicNav />
   <main class="min-h-screen flex bg-brand-bg pt-20">
     
@@ -53,10 +58,10 @@ import PublicNav from '../components/PublicNav.astro';
       <!-- Trust Badge -->
       <div class="relative z-10">
         <div class="flex items-center gap-4 text-sm text-gray-500">
-          <div class="flex -space-x-2">
-            <img class="w-8 h-8 rounded-full border-2 border-[#0A0A0A]" src="https://i.pravatar.cc/100?img=4" alt="" />
-            <img class="w-8 h-8 rounded-full border-2 border-[#0A0A0A]" src="https://i.pravatar.cc/100?img=5" alt="" />
-            <img class="w-8 h-8 rounded-full border-2 border-[#0A0A0A]" src="https://i.pravatar.cc/100?img=6" alt="" />
+          <div class="flex -space-x-2" aria-hidden="true">
+            <span class="flex h-8 w-8 items-center justify-center rounded-full border-2 border-[#0A0A0A] bg-indigo-400 text-[10px] font-extrabold text-white">A</span>
+            <span class="flex h-8 w-8 items-center justify-center rounded-full border-2 border-[#0A0A0A] bg-orange-400 text-[10px] font-extrabold text-white">R</span>
+            <span class="flex h-8 w-8 items-center justify-center rounded-full border-2 border-[#0A0A0A] bg-emerald-500 text-[10px] font-extrabold text-white">N</span>
           </div>
           <p>Trusted by 10,000+ active members worldwide.</p>
         </div>
@@ -192,4 +197,5 @@ import PublicNav from '../components/PublicNav.astro';
       }
     });
   </script>
+  <PublicFooter />
 </Layout>

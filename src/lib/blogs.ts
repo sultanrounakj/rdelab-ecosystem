@@ -27,13 +27,28 @@ function isMissingTable(error: { code?: string }) {
   return error.code === '42P01' || error.code === 'PGRST205';
 }
 
+function isMissingColumn(error: { code?: string; message?: string }, column: string) {
+  return (error.code === '42703' || error.code === 'PGRST204')
+    && error.message?.toLowerCase().includes(column.toLowerCase()) === true;
+}
+
 async function listFromTable(
   supabase: SupabaseClient<Database>,
   table: BlogTable,
   limit: number,
 ) {
-  const query = supabase.from(table).select('*').order('created_at', { ascending: false }).limit(limit);
-  return query;
+  const ordered = await supabase.from(table).select('*').order('created_at', { ascending: false }).limit(limit);
+  if (!ordered.error || !isMissingColumn(ordered.error, 'created_at')) return ordered;
+
+  const legacy = await supabase.from(table).select('*').limit(limit);
+  if (!legacy.error && legacy.data) {
+    legacy.data.sort((a, b) => {
+      const dateA = Date.parse(a.published_at || a.created_at || '');
+      const dateB = Date.parse(b.published_at || b.created_at || '');
+      return (Number.isNaN(dateB) ? 0 : dateB) - (Number.isNaN(dateA) ? 0 : dateA);
+    });
+  }
+  return legacy;
 }
 
 async function postFromTable(
@@ -41,8 +56,10 @@ async function postFromTable(
   table: BlogTable,
   slug: string,
 ) {
-  const query = supabase.from(table).select('*').eq('slug', slug).maybeSingle();
-  return query;
+  const bySlug = await supabase.from(table).select('*').eq('slug', slug).maybeSingle();
+  if (bySlug.error || bySlug.data || !slug.startsWith('article-')) return bySlug;
+
+  return supabase.from(table).select('*').eq('id', slug.slice('article-'.length)).maybeSingle();
 }
 
 export async function fetchBlogRows(supabase: SupabaseClient<Database>, limit: number) {
@@ -66,6 +83,12 @@ export async function fetchBlogRow(supabase: SupabaseClient<Database>, slug: str
 }
 
 export function normalizeBlogPost(row: BlogRow): BlogPost {
+  const title = typeof row.title === 'string' && row.title.trim() ? row.title.trim() : 'Untitled article';
+  const id = typeof row.id === 'string' ? row.id.trim() : '';
+  const storedSlug = typeof row.slug === 'string' ? row.slug.trim() : '';
+  const slug = storedSlug || (id
+    ? `article-${id}`
+    : title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'untitled-article');
   const content = row.content?.trim() || row.body?.trim() || row.markdown?.trim() || '';
   const plainText = content
     .replace(/<[^>]*>/g, ' ')
@@ -76,9 +99,11 @@ export function normalizeBlogPost(row: BlogRow): BlogPost {
     || row.summary?.trim()
     || row.description?.trim()
     || `${plainText.slice(0, 190)}${plainText.length > 190 ? '…' : ''}`;
-  const createdAt = row.published_at || row.created_at;
-  const parsedDate = new Date(createdAt);
-  const validDate = !Number.isNaN(parsedDate.getTime());
+  const createdAt = typeof row.published_at === 'string' && row.published_at.trim()
+    ? row.published_at
+    : typeof row.created_at === 'string' ? row.created_at : '';
+  const parsedDate = createdAt ? new Date(createdAt) : null;
+  const validDate = parsedDate !== null && !Number.isNaN(parsedDate.getTime());
   const author = row.author_name?.trim() || row.author?.trim() || 'Rdelab Editorial';
   const authorInitials = author
     .split(/\s+/)
@@ -89,15 +114,15 @@ export function normalizeBlogPost(row: BlogRow): BlogPost {
   const words = plainText ? plainText.split(/\s+/).length : 0;
 
   return {
-    slug: row.slug,
-    title: row.title,
+    slug,
+    title,
     category: row.category?.trim() || 'Engineering',
     excerpt,
     content,
     image: row.image_url || row.cover_image_url || row.cover_image || row.image || fallbackImage,
-    imageAlt: row.image_alt?.trim() || row.title,
-    createdAt: row.created_at,
-    datePublished: validDate ? parsedDate.toISOString() : row.created_at,
+    imageAlt: row.image_alt?.trim() || title,
+    createdAt: typeof row.created_at === 'string' ? row.created_at : '',
+    datePublished: validDate ? parsedDate.toISOString() : '',
     date: validDate
       ? new Intl.DateTimeFormat('en-US', { month: 'long', day: 'numeric', year: 'numeric' }).format(parsedDate)
       : 'Recently',

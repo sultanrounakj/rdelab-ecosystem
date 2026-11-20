@@ -57,6 +57,7 @@ type JobRow = {
   id: string;
   title: string;
   company: string;
+  company_name?: string | null;
   location: string;
   country_code: string | null;
   description: string;

@@ -5,13 +5,8 @@ import type { Database } from '../../types/supabase';
 export const prerender = false;
 
 const supabase = Astro.locals.supabase;
-if (!supabase) return Astro.redirect('/login');
-
-const { data: { user }, error: userError } = await supabase.auth.getUser();
-if (userError && userError.name !== 'AuthSessionMissingError' && userError.status !== 401) {
-  throw userError;
-}
-if (!user) return Astro.redirect('/login');
+const user = Astro.locals.user;
+if (!supabase || !user) return Astro.redirect('/login');
 
 const metadataName = user.user_metadata?.full_name ?? user.user_metadata?.name;
 const clientName = typeof metadataName === 'string' && metadataName.trim()
@@ -57,21 +52,40 @@ try {
 
   projectCount = projectsResult.count ?? projectsResult.data.length;
   leadCount = leadsResult.count ?? leadsResult.data.length;
-  projects = projectsResult.data.map((project) => ({
-    ...project,
-    progress: Math.max(0, Math.min(100, project.progress)),
-    statusClass: projectStatusClass(project.status),
-  }));
-  recentLeads = leadsResult.data.map((lead) => ({
-    ...lead,
-    initials: lead.name
-      .split(/\s+/)
-      .filter(Boolean)
-      .slice(0, 2)
-      .map((part) => part[0])
-      .join('')
-      .toUpperCase(),
-  }));
+  projects = projectsResult.data.map((project) => {
+    const status = typeof project.status === 'string' && project.status.trim()
+      ? project.status.trim()
+      : 'Planning';
+    const rawProgress = Number(project.progress);
+    const rawBudget = Number(project.budget);
+
+    return {
+      ...project,
+      title: typeof project.title === 'string' && project.title.trim() ? project.title.trim() : 'Untitled project',
+      status,
+      progress: Number.isFinite(rawProgress) ? Math.max(0, Math.min(100, rawProgress)) : 0,
+      budget: Number.isFinite(rawBudget) ? rawBudget : 0,
+      statusClass: projectStatusClass(status),
+    };
+  });
+  recentLeads = leadsResult.data.map((lead) => {
+    const name = typeof lead.name === 'string' && lead.name.trim() ? lead.name.trim() : 'Unnamed lead';
+
+    return {
+      ...lead,
+      name,
+      email: typeof lead.email === 'string' && lead.email.trim() ? lead.email.trim() : 'Email unavailable',
+      source: typeof lead.source === 'string' && lead.source.trim() ? lead.source.trim() : null,
+      status: typeof lead.status === 'string' && lead.status.trim() ? lead.status.trim() : 'new',
+      initials: name
+        .split(/\s+/)
+        .filter(Boolean)
+        .slice(0, 2)
+        .map((part) => part[0])
+        .join('')
+        .toUpperCase(),
+    };
+  });
 } catch (error) {
   console.error('Failed to load client dashboard projects and leads:', error);
   dataError = 'We could not load your workspace data right now. Please refresh the page or contact our team.';

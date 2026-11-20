@@ -7,6 +7,7 @@ import PublicNav from '../components/PublicNav.astro';
 <Layout
   title="Project Agreement Summary"
   description="Review your generated Rdelab project agreement summary and estimate."
+  noindex={true}
 >
   <PublicNav />
 
@@ -62,7 +63,15 @@ import PublicNav from '../components/PublicNav.astro';
               <div class="flex justify-between gap-4"><dt class="text-gray-500">Base price</dt><dd id="agreement-base" class="font-bold text-brand-text"></dd></div>
               <div class="flex justify-between gap-4"><dt class="text-gray-500">Taxes</dt><dd id="agreement-taxes" class="font-bold text-brand-text"></dd></div>
               <div class="flex justify-between gap-4 border-t border-gray-100 pt-3"><dt class="font-extrabold text-brand-text">Total estimate</dt><dd id="agreement-total" class="font-extrabold text-brand-primary"></dd></div>
-              <div class="mt-4 rounded-xl bg-orange-50 p-3"><div class="flex justify-between gap-4"><dt class="text-xs font-bold text-orange-900">40% kickoff deposit</dt><dd id="agreement-deposit" class="font-extrabold text-orange-700"></dd></div></div>
+              <div id="agreement-current-schedule" class="mt-4 hidden rounded-xl bg-orange-50 p-3">
+                <div class="flex justify-between gap-4"><dt class="text-xs font-bold text-orange-900">30% advance payment</dt><dd id="agreement-deposit" class="font-extrabold text-orange-700"></dd></div>
+                <div class="mt-2 flex justify-between gap-4 text-xs"><dt class="font-bold text-orange-900">40% mid-milestone</dt><dd id="agreement-milestone" class="font-bold text-orange-700"></dd></div>
+                <div class="mt-2 flex justify-between gap-4 text-xs"><dt class="font-bold text-orange-900">30% final delivery</dt><dd id="agreement-final" class="font-bold text-orange-700"></dd></div>
+              </div>
+              <div id="agreement-legacy-schedule" class="mt-4 hidden rounded-xl bg-orange-50 p-3">
+                <div class="flex justify-between gap-4"><dt class="text-xs font-bold text-orange-900">40% kickoff deposit</dt><dd id="agreement-legacy-deposit" class="font-extrabold text-orange-700"></dd></div>
+                <p class="mt-2 text-[10px] leading-4 text-orange-800/80">Payment terms on this previously generated estimate remain subject to the original proposal.</p>
+              </div>
             </dl>
           </section>
         </div>
@@ -265,19 +274,23 @@ import PublicNav from '../components/PublicNav.astro';
   </main>
 
   <script>
+    type AgreementPricing = {
+      currency: 'USD';
+      basePrice: number;
+      taxes: number;
+      total: number;
+      kickoffDeposit: number;
+    } & (
+      | { depositPercent: 30; midMilestone: number; finalDelivery: number }
+      | { depositPercent: 40; midMilestone?: number; finalDelivery?: number }
+    );
+
     type AgreementData = {
       agreementId: string;
       generatedAt: string;
       client: { name: string; company: string; email: string; phone: string };
       project: { title: string; packageId: string; packageName: string };
-      pricing: {
-        currency: 'USD';
-        basePrice: number;
-        taxes: number;
-        total: number;
-        kickoffDeposit: number;
-        depositPercent: number;
-      };
+      pricing: AgreementPricing;
     };
 
     function isRecord(value: unknown): value is Record<string, unknown> {
@@ -305,7 +318,16 @@ import PublicNav from '../components/PublicNav.astro';
         && Number.isFinite(pricing.total)
         && typeof pricing.kickoffDeposit === 'number'
         && Number.isFinite(pricing.kickoffDeposit)
-        && pricing.depositPercent === 40;
+        && (pricing.depositPercent === 30
+          ? typeof pricing.midMilestone === 'number'
+            && Number.isFinite(pricing.midMilestone)
+            && typeof pricing.finalDelivery === 'number'
+            && Number.isFinite(pricing.finalDelivery)
+            && Math.round(pricing.total * 0.3 * 100) / 100 === pricing.kickoffDeposit
+            && Math.round(pricing.total * 0.4 * 100) / 100 === pricing.midMilestone
+            && Math.round((pricing.total - pricing.kickoffDeposit - pricing.midMilestone) * 100) / 100 === pricing.finalDelivery
+          : pricing.depositPercent === 40
+            && Math.round(pricing.total * 0.4 * 100) / 100 === pricing.kickoffDeposit);
     }
 
     const loadStatus = document.querySelector<HTMLElement>('#agreement-load-status');
@@ -355,7 +377,15 @@ import PublicNav from '../components/PublicNav.astro';
         setText('#agreement-base', currencyFormatter.format(agreement.pricing.basePrice));
         setText('#agreement-taxes', currencyFormatter.format(agreement.pricing.taxes));
         setText('#agreement-total', currencyFormatter.format(agreement.pricing.total));
-        setText('#agreement-deposit', currencyFormatter.format(agreement.pricing.kickoffDeposit));
+        if (agreement.pricing.depositPercent === 30) {
+          setText('#agreement-deposit', currencyFormatter.format(agreement.pricing.kickoffDeposit));
+          setText('#agreement-milestone', currencyFormatter.format(agreement.pricing.midMilestone));
+          setText('#agreement-final', currencyFormatter.format(agreement.pricing.finalDelivery));
+          document.querySelector('#agreement-current-schedule')?.classList.remove('hidden');
+        } else {
+          setText('#agreement-legacy-deposit', currencyFormatter.format(agreement.pricing.kickoffDeposit));
+          document.querySelector('#agreement-legacy-schedule')?.classList.remove('hidden');
+        }
         setInputValue('#checklist-name', agreement.client.name);
         setInputValue('#checklist-company', agreement.client.company);
         setInputValue('#checklist-email', agreement.client.email);
@@ -444,6 +474,7 @@ import PublicNav from '../components/PublicNav.astro';
             checklist,
             websiteUrl: values('websiteUrl'),
           }),
+          signal: AbortSignal.timeout(45_000),
         });
         const responseBody: unknown = await result.json().catch(() => null);
         const errorMessage = isRecord(responseBody) && typeof responseBody.error === 'string'
@@ -456,9 +487,11 @@ import PublicNav from '../components/PublicNav.astro';
         window.location.assign('/agreement-thankyou');
       } catch (error) {
         console.error('Unable to submit agreement requirements:', error);
-        requirementsStatus.textContent = error instanceof Error
-          ? error.message
-          : 'We could not send your requirements right now. Please try again or email hello@rdelab.in.';
+        requirementsStatus.textContent = error instanceof DOMException && error.name === 'TimeoutError'
+          ? 'The request took too long. Please try again or email hello@rdelab.in.'
+          : error instanceof Error
+            ? error.message
+            : 'We could not send your requirements right now. Please try again or email hello@rdelab.in.';
         requirementsStatus.classList.add('border-red-100', 'bg-red-50', 'text-red-700');
         requirementsStatus.classList.remove('hidden');
       } finally {

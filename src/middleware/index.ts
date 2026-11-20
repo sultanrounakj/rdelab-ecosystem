@@ -1,14 +1,57 @@
 import { defineMiddleware } from 'astro:middleware';
 import { getServerClient } from '../lib/supabase';
 
+const PRIVATE_CACHE_CONTROL = 'private, no-store, max-age=0';
+const PUBLIC_CACHE_CONTROL = 'public, max-age=0, s-maxage=60, stale-while-revalidate=300';
+const securityHeaders = {
+  'X-Content-Type-Options': 'nosniff',
+  'X-Frame-Options': 'SAMEORIGIN',
+  'Referrer-Policy': 'strict-origin-when-cross-origin',
+  'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
+};
+const authUnavailableResponse = () => new Response(
+  'Authentication is temporarily unavailable. Please try again shortly.',
+  {
+    status: 503,
+    headers: { 'Content-Type': 'text/plain; charset=utf-8' },
+  },
+);
+
 export const onRequest = defineMiddleware(async (context, next) => {
-  const isDashboard = context.url.pathname.startsWith('/dashboard/');
+  const { pathname } = context.url;
+  const isDashboard = pathname === '/dashboard' || pathname.startsWith('/dashboard/');
   const isDirectory = context.url.pathname === '/directory' || context.url.pathname === '/directory/';
   const isBlog = context.url.pathname === '/blog' || context.url.pathname.startsWith('/blog/');
   const isPublicContent = isDirectory || isBlog;
+  const isPrivateRoute = /^\/(?:account|api|dashboard|login|signup)(?:\/|$)/.test(pathname)
+    || pathname === '/agreement'
+    || pathname.startsWith('/agreement-')
+    || pathname.startsWith('/agreement/')
+    || pathname === '/thank-you';
+  const hasRequestCredentials = context.request.headers.has('authorization')
+    || context.request.headers.has('cookie');
+
+  const withResponsePolicy = (response: Response) => {
+    Object.entries(securityHeaders).forEach(([name, value]) => {
+      response.headers.set(name, value);
+    });
+
+    const isPublicHtmlResponse = !isPrivateRoute
+      && !hasRequestCredentials
+      && !response.headers.has('set-cookie')
+      && ['GET', 'HEAD'].includes(context.request.method)
+      && response.status >= 200
+      && response.status < 300
+      && response.headers.get('content-type')?.includes('text/html');
+    response.headers.set(
+      'Cache-Control',
+      isPublicHtmlResponse ? PUBLIC_CACHE_CONTROL : PRIVATE_CACHE_CONTROL,
+    );
+    return response;
+  };
 
   if (!isDashboard && !isPublicContent) {
-    return next();
+    return withResponsePolicy(await next());
   }
 
   const authResponseHeaders: Record<string, string> = {};
@@ -16,15 +59,15 @@ export const onRequest = defineMiddleware(async (context, next) => {
   try {
     supabase = getServerClient(context.request, context.cookies, authResponseHeaders);
   } catch (error) {
-    if (!isPublicContent) throw error;
-    console.error('Unable to initialize Supabase for public content:', error);
-    return next();
+    console.error('Unable to initialize Supabase:', error);
+    if (isPublicContent) return withResponsePolicy(await next());
+    return withResponsePolicy(authUnavailableResponse());
   }
   const withAuthHeaders = (response: Response) => {
     Object.entries(authResponseHeaders).forEach(([name, value]) => {
       response.headers.set(name, value);
     });
-    return response;
+    return withResponsePolicy(response);
   };
 
   context.locals.supabase = supabase;
@@ -33,10 +76,20 @@ export const onRequest = defineMiddleware(async (context, next) => {
     return withAuthHeaders(await next());
   }
 
-  const { data: { user }, error } = await supabase.auth.getUser();
+  let user: Awaited<ReturnType<typeof supabase.auth.getUser>>['data']['user'];
+  let authError: Awaited<ReturnType<typeof supabase.auth.getUser>>['error'];
+  try {
+    const result = await supabase.auth.getUser();
+    user = result.data.user;
+    authError = result.error;
+  } catch (error) {
+    console.error('Unable to verify dashboard session:', error);
+    return withAuthHeaders(authUnavailableResponse());
+  }
 
-  if (error && error.name !== 'AuthSessionMissingError' && error.status !== 401) {
-    throw error;
+  if (authError && authError.name !== 'AuthSessionMissingError' && authError.status !== 401) {
+    console.error('Dashboard session verification failed:', authError);
+    return withAuthHeaders(authUnavailableResponse());
   }
 
   if (!user) {
@@ -47,21 +100,26 @@ export const onRequest = defineMiddleware(async (context, next) => {
 
   const requestedRole = context.url.pathname.split('/')[2];
   if (requestedRole === 'admin') {
-    const { data: profile, error: roleError } = await supabase
-      .from('profiles')
-      .select('role')
-      .eq('id', user.id)
-      .maybeSingle();
+    try {
+      const { data: profile, error: roleError } = await supabase
+        .from('profiles')
+        .select('role')
+        .eq('id', user.id)
+        .maybeSingle();
 
-    if (roleError) {
-      console.error('Unable to verify dashboard role:', roleError);
-      return withAuthHeaders(context.redirect('/login'));
-    }
+      if (roleError) {
+        console.error('Unable to verify dashboard role:', roleError);
+        return withAuthHeaders(authUnavailableResponse());
+      }
 
-    if (profile?.role !== 'admin') {
-      const dashboardRoles = new Set(['student', 'genz', 'client']);
-      const role = profile?.role;
-      return withAuthHeaders(context.redirect(role && dashboardRoles.has(role) ? `/dashboard/${role}` : '/login'));
+      if (profile?.role !== 'admin') {
+        const dashboardRoles = new Set(['student', 'genz', 'client']);
+        const role = profile?.role;
+        return withAuthHeaders(context.redirect(role && dashboardRoles.has(role) ? `/dashboard/${role}` : '/login'));
+      }
+    } catch (error) {
+      console.error('Unable to verify dashboard role:', error);
+      return withAuthHeaders(authUnavailableResponse());
     }
   }
 
