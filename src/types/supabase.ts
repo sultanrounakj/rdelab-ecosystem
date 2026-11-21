@@ -1,4 +1,4 @@
-export type ProfileRole = 'student' | 'genz' | 'client' | 'admin';
+export type ProfileRole = 'student' | 'genz' | 'client' | 'vendor' | 'admin' | 'super_admin';
 export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[];
 
 type TableDefinition<Row, Insert, Update, Relationships = []> = {

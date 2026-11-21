@@ -21,6 +21,7 @@ const authUnavailableResponse = () => new Response(
 export const onRequest = defineMiddleware(async (context, next) => {
   const { pathname } = context.url;
   const isDashboard = pathname === '/dashboard' || pathname.startsWith('/dashboard/');
+  const isAuthCallback = pathname === '/auth/callback';
   const isPublicConfirmation = pathname === '/agreement-thankyou';
   const isDirectory = context.url.pathname === '/directory' || context.url.pathname === '/directory/';
   const isBlog = context.url.pathname === '/blog' || context.url.pathname.startsWith('/blog/');
@@ -31,7 +32,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
   const hasAgreementAccess = /^RDL-[A-F0-9]{32}$/.test(agreementId)
     && Boolean(context.cookies.get(`agreement_access_${agreementId}`)?.value);
   const isPrivateRoute = !isPublicConfirmation && (
-    /^\/(?:account|api|dashboard|login|signup)(?:\/|$)/.test(pathname)
+    /^\/(?:account|api|auth\/callback|dashboard|login|signup)(?:\/|$)/.test(pathname)
     || pathname === '/agreement'
     || pathname.startsWith('/agreement-')
     || pathname.startsWith('/agreement/')
@@ -61,7 +62,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
     return response;
   };
 
-  if (!isDashboard && !isPublicContent && !hasAgreementAccess) {
+  if (!isDashboard && !isPublicContent && !hasAgreementAccess && !isAuthCallback) {
     return withResponsePolicy(await next());
   }
 
@@ -92,7 +93,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
 
   context.locals.supabase = supabase;
 
-  if (isPublicContent || hasAgreementAccess) {
+  if (isPublicContent || hasAgreementAccess || isAuthCallback) {
     return withAuthHeaders(await next());
   }
 
@@ -132,8 +133,8 @@ export const onRequest = defineMiddleware(async (context, next) => {
         return withAuthHeaders(authUnavailableResponse());
       }
 
-      if (profile?.role !== 'admin') {
-        const dashboardRoles = new Set(['student', 'genz', 'client']);
+      if (profile?.role !== 'admin' && profile?.role !== 'super_admin') {
+        const dashboardRoles = new Set(['student', 'genz', 'client', 'vendor']);
         const role = profile?.role;
         return withAuthHeaders(context.redirect(role && dashboardRoles.has(role) ? `/dashboard/${role}` : '/login'));
       }

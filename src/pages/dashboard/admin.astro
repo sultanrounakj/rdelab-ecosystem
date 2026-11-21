@@ -18,7 +18,12 @@ type Signup = {
 };
 
 function normalizeRole(value: unknown): ProfileRole | null {
-  return value === 'student' || value === 'genz' || value === 'client' || value === 'admin'
+  return value === 'student'
+    || value === 'genz'
+    || value === 'client'
+    || value === 'vendor'
+    || value === 'admin'
+    || value === 'super_admin'
     ? value
     : null;
 }
@@ -40,14 +45,18 @@ const roleLabels: Record<ProfileRole, string> = {
   student: 'Student',
   genz: 'GenZ',
   client: 'Client',
+  vendor: 'Vendor',
   admin: 'Admin',
+  super_admin: 'Super Admin',
 };
 
 const roleStyles: Record<ProfileRole, string> = {
   student: 'bg-blue-50 text-blue-700 ring-blue-600/10',
   genz: 'bg-pink-50 text-pink-700 ring-pink-600/10',
   client: 'bg-emerald-50 text-emerald-700 ring-emerald-600/10',
+  vendor: 'bg-orange-50 text-orange-700 ring-orange-600/10',
   admin: 'bg-red-50 text-red-700 ring-red-600/10',
+  super_admin: 'bg-purple-50 text-purple-700 ring-purple-600/10',
 };
 
 let totalUsers: number | null = null;
