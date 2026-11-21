@@ -39,7 +39,17 @@ const menus = {
       { name: 'Client Requests', icon: '🔔' },
     ]}
   ],
-  admin: []
+  admin: [
+    { section: 'PLATFORM', items: [
+      { name: 'Overview', icon: '📊', href: `/dashboard/admin` },
+      { name: 'Key Metrics', icon: '📈', href: `/dashboard/admin#platform-metrics` },
+      { name: 'Revenue', icon: '💰', href: `/dashboard/admin#revenue-overview` },
+    ]},
+    { section: 'OPERATIONS', items: [
+      { name: 'Recent Signups', icon: '👥', href: `/dashboard/admin#recent-signups` },
+      { name: 'System Health', icon: '🛡️', href: `/dashboard/admin#system-health` },
+    ]},
+  ]
 };
 
 const currentMenus = menus[role] || menus.genz;
