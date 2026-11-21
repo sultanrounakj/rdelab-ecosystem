@@ -183,11 +183,7 @@ import PublicNav from '../components/PublicNav.astro';
       try {
         const { data, error } = await supabase.auth.signInWithPassword({ email, password });
 
-        if (error) {
-          loginError.textContent = error.message;
-          loginError.classList.remove('hidden');
-          return;
-        }
+        if (error) throw error;
 
         if (!data.user) {
           loginError.textContent = 'We could not verify your account. Please try again.';
@@ -207,7 +203,13 @@ import PublicNav from '../components/PublicNav.astro';
 
         window.location.assign(getDashboardPath(profile?.role, data.user.user_metadata?.role));
       } catch (error) {
-        showLoginError(error instanceof Error ? error.message : 'Unable to log in. Please try again.');
+        console.error('Password sign-in failed:', error);
+        const message = error instanceof Error
+          ? error.message
+          : typeof error === 'object' && error !== null && 'message' in error && typeof error.message === 'string'
+            ? error.message
+            : 'Unable to log in. Please try again.';
+        showLoginError(message);
       } finally {
         submitButton.disabled = false;
         submitText.textContent = 'Log In';
