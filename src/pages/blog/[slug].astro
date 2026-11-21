@@ -2,6 +2,7 @@
 import Layout from '../../layouts/Layout.astro';
 import PublicFooter from '../../components/PublicFooter.astro';
 import PublicNav from '../../components/PublicNav.astro';
+import AdSenseSlot from '../../components/AdSenseSlot.astro';
 import { fetchBlogRow, fetchBlogRows, normalizeBlogPost, type BlogPost } from '../../lib/blogs';
 
 export const prerender = false;
@@ -98,6 +99,7 @@ if (!article) {
               <p class="text-base leading-8 text-gray-500">This article is being prepared. Please check back soon.</p>
             )}
           </div>
+          {article.content.trim() && <AdSenseSlot />}
           <div class="mx-auto mt-12 flex max-w-3xl flex-wrap items-center justify-between gap-4 border-t border-gray-100 pt-6">
             <a href="/blog" class="inline-flex items-center gap-2 text-sm font-bold text-brand-primary hover:underline">← Back to all insights</a>
             <span class="text-xs font-medium text-gray-400">Published {article.date}</span>

@@ -1,0 +1,11 @@
+---
+import ResourceArticle from '../../components/ResourceArticle.astro';
+import { resources } from '../../content/resources';
+
+export const prerender = true;
+
+const resource = resources.find((item) => item.slug === 'software-project-brief');
+if (!resource) throw new Error('Software project brief resource is missing.');
+---
+
+<ResourceArticle resource={resource} />

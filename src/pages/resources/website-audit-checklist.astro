@@ -1,0 +1,11 @@
+---
+import ResourceArticle from '../../components/ResourceArticle.astro';
+import { resources } from '../../content/resources';
+
+export const prerender = true;
+
+const resource = resources.find((item) => item.slug === 'website-audit-checklist');
+if (!resource) throw new Error('Website audit checklist resource is missing.');
+---
+
+<ResourceArticle resource={resource} />

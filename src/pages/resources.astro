@@ -1,0 +1,80 @@
+---
+import Layout from '../layouts/Layout.astro';
+import PublicNav from '../components/PublicNav.astro';
+import PublicFooter from '../components/PublicFooter.astro';
+import { resources } from '../content/resources';
+
+export const prerender = true;
+
+---
+
+<Layout
+  title="Rdelab Field Notes"
+  description="Practical, original guides from Rdelab Engineering on software project planning, AI readiness, and website quality."
+>
+  <PublicNav />
+  <main class="pt-20">
+    <section class="border-b border-gray-100 bg-gradient-to-br from-indigo-50 via-white to-orange-50">
+      <div class="mx-auto max-w-7xl px-6 py-20 md:py-28">
+        <p class="text-xs font-extrabold uppercase tracking-[0.2em] text-brand-primary">Rdelab Engineering</p>
+        <h1 class="mt-4 max-w-4xl text-5xl font-extrabold leading-tight tracking-tight text-brand-text md:text-7xl">Field Notes for better digital products.</h1>
+        <p class="mt-6 max-w-2xl text-lg leading-8 text-gray-600">
+          Actionable guides for teams planning software, evaluating AI features, and improving the websites they rely on.
+        </p>
+      </div>
+    </section>
+    <section class="py-16 md:py-20">
+      <div class="mx-auto max-w-7xl px-6">
+        <div class="mb-10 max-w-2xl">
+          <p class="text-xs font-extrabold uppercase tracking-[0.18em] text-brand-secondary">Practical resources</p>
+          <h2 class="mt-3 text-3xl font-extrabold tracking-tight text-brand-text md:text-4xl">Start with a useful next step.</h2>
+          <p class="mt-4 leading-7 text-gray-600">Each guide includes concrete questions, review points, and checklists you can use with your own team.</p>
+        </div>
+        <div class="grid gap-6 lg:grid-cols-3">
+          {resources.map((resource, index) => (
+            <article class="group overflow-hidden rounded-3xl border border-gray-100 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-xl">
+              <a href={`/resources/${resource.slug}`} class="block overflow-hidden">
+                <img
+                  src={resource.image}
+                  alt={resource.imageAlt}
+                  width="800"
+                  height="480"
+                  loading="lazy"
+                  decoding="async"
+                  class="aspect-[5/3] w-full object-cover transition duration-500 group-hover:scale-105"
+                />
+              </a>
+              <div class="p-6 sm:p-7">
+                <p class="text-xs font-bold uppercase tracking-[0.16em] text-brand-primary">Guide {String(index + 1).padStart(2, '0')}</p>
+                <h2 class="mt-3 text-xl font-extrabold leading-snug text-brand-text">
+                  <a href={`/resources/${resource.slug}`} class="hover:text-brand-primary">{resource.title}</a>
+                </h2>
+                <p class="mt-3 text-sm leading-6 text-gray-600">{resource.description}</p>
+                <a href={`/resources/${resource.slug}`} class="mt-6 inline-flex items-center gap-2 text-sm font-bold text-brand-primary">
+                  Read the guide <span aria-hidden="true">→</span>
+                </a>
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  </main>
+  <PublicFooter />
+  <script type="application/ld+json" set:html={JSON.stringify({
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: 'Rdelab Field Notes',
+    description: 'Practical guides from Rdelab Engineering.',
+    url: 'https://rdelab.in/resources',
+    mainEntity: {
+      '@type': 'ItemList',
+      itemListElement: resources.map((resource, index) => ({
+        '@type': 'ListItem',
+        position: index + 1,
+        url: `https://rdelab.in/resources/${resource.slug}`,
+        name: resource.title,
+      })),
+    },
+  }).replace(/</g, '\\u003c')} />
+</Layout>

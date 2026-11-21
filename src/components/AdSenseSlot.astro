@@ -1,0 +1,24 @@
+---
+const clientId = import.meta.env.PUBLIC_ADSENSE_CLIENT_ID?.trim() ?? '';
+const slotId = import.meta.env.PUBLIC_ADSENSE_CONTENT_SLOT_ID?.trim() ?? '';
+const enabled = import.meta.env.PUBLIC_ADSENSE_ENABLED === 'true'
+  && /^ca-pub-\d+$/.test(clientId)
+  && /^\d+$/.test(slotId);
+---
+
+{enabled && (
+  <aside class="mx-auto my-12 max-w-3xl rounded-2xl border border-gray-200 bg-gray-50 px-5 py-5 sm:px-7" aria-label="Advertisement">
+    <p class="mb-4 text-center text-[11px] font-bold uppercase tracking-[0.18em] text-gray-500">Advertisement</p>
+    <ins
+      class="adsbygoogle block min-h-24 w-full"
+      style="display:block"
+      data-ad-client={clientId}
+      data-ad-slot={slotId}
+      data-ad-format="auto"
+      data-full-width-responsive="true"
+      data-adsense-slot
+    ></ins>
+  </aside>
+)}
+
+<script src="../scripts/adsense.ts"></script>

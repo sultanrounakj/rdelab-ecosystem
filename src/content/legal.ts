@@ -72,7 +72,7 @@ export const legalDocuments = {
       },
       {
         heading: 'Cookies and analytics',
-        paragraphs: ['Our site may use essential cookies for authentication, security, and session continuity, as well as preference or analytics technologies. Google Analytics may be used to understand aggregate site usage. You can manage cookies through your browser; disabling essential cookies may prevent sign-in or other features from working.'],
+        paragraphs: ['Our site may use essential cookies for authentication, security, and session continuity, as well as preference or analytics technologies. Google Analytics may be used to understand aggregate site usage. If AdSense is enabled, Google may use cookies or similar signals to deliver and measure ads in accordance with your choices and applicable requirements. Ads on editorial pages are identified as advertisements and do not determine our editorial content. You can manage cookies through your browser; disabling essential cookies may prevent sign-in or other features from working.'],
       },
       {
         heading: 'Service providers and sharing',
