@@ -1,0 +1,73 @@
+---
+import Layout from '../layouts/Layout.astro';
+import PublicNav from './PublicNav.astro';
+import PublicFooter from './PublicFooter.astro';
+
+interface Section {
+  heading: string;
+  paragraphs: readonly string[];
+  bullets?: readonly string[];
+}
+
+interface Props {
+  title: string;
+  description: string;
+  effectiveDate: string;
+  intro: string;
+  sections: readonly Section[];
+}
+
+const { title, description, effectiveDate, intro, sections } = Astro.props;
+---
+
+<Layout title={title} description={description}>
+  <PublicNav />
+  <main class="min-h-screen bg-gray-50 px-4 pb-20 pt-28 sm:px-6 lg:pt-36">
+    <div class="mx-auto max-w-5xl">
+      <header class="mb-10 max-w-3xl">
+        <p class="mb-4 inline-flex items-center gap-2 rounded-full border border-indigo-100 bg-white px-4 py-2 text-xs font-bold uppercase tracking-[0.16em] text-brand-primary shadow-sm">
+          <span class="h-2 w-2 rounded-full bg-brand-secondary"></span>
+          Rdelab Legal
+        </p>
+        <h1 class="text-4xl font-extrabold tracking-tight text-brand-text sm:text-5xl">{title}</h1>
+        <p class="mt-5 text-lg leading-8 text-gray-600">{intro}</p>
+        <p class="mt-4 text-sm font-semibold text-gray-500">Effective date: {effectiveDate}</p>
+      </header>
+
+      <article class="overflow-hidden rounded-3xl border border-gray-100 bg-white shadow-sm">
+        <div class="divide-y divide-gray-100 px-6 sm:px-10">
+          {sections.map((section, index) => (
+            <section class="py-8 sm:py-9" aria-labelledby={`legal-section-${index + 1}`}>
+              <h2 id={`legal-section-${index + 1}`} class="text-xl font-bold tracking-tight text-brand-text sm:text-2xl">
+                {section.heading}
+              </h2>
+              <div class="mt-4 space-y-4 text-sm leading-7 text-gray-600 sm:text-base">
+                {section.paragraphs.map((paragraph) => <p>{paragraph}</p>)}
+                {section.bullets && (
+                  <ul class="list-disc space-y-2 pl-6 marker:text-brand-primary">
+                    {section.bullets.map((bullet) => <li>{bullet}</li>)}
+                  </ul>
+                )}
+              </div>
+            </section>
+          ))}
+        </div>
+
+        <div class="border-t border-gray-100 bg-indigo-50/60 px-6 py-6 sm:px-10">
+          <p class="text-sm leading-6 text-gray-600">
+            Need help with this policy? Email
+            <a class="ml-1 font-bold text-brand-primary hover:underline" href="mailto:hello@rdelab.in">hello@rdelab.in</a>.
+          </p>
+          <nav aria-label="Related legal pages" class="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm font-semibold">
+            <a class="text-brand-primary hover:underline" href="/gdpr-dpdp">GDPR & DPDP</a>
+            <a class="text-brand-primary hover:underline" href="/privacy">Privacy</a>
+            <a class="text-brand-primary hover:underline" href="/terms">Terms</a>
+            <a class="text-brand-primary hover:underline" href="/refund-policy">Refunds</a>
+            <a class="text-brand-primary hover:underline" href="/disclaimer">Disclaimer</a>
+          </nav>
+        </div>
+      </article>
+    </div>
+  </main>
+  <PublicFooter />
+</Layout>
