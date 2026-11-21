@@ -1,5 +1,6 @@
 import { env } from 'cloudflare:workers';
 import { defineMiddleware } from 'astro:middleware';
+import { getDashboardPath } from '../lib/auth-role';
 import { getServerClient } from '../lib/supabase';
 
 const PRIVATE_CACHE_CONTROL = 'private, no-store, max-age=0';
@@ -19,9 +20,23 @@ const authUnavailableResponse = () => new Response(
   },
 );
 
+function getAllowedRoles(pathname: string) {
+  if (pathname === '/admin' || pathname.startsWith('/admin/')) return ['admin', 'super_admin'];
+  if (pathname === '/social' || pathname.startsWith('/social/')) return ['genz'];
+  if (pathname === '/dashboard' || pathname === '/dashboard/') return ['student'];
+  if (pathname === '/workspace' || pathname.startsWith('/workspace/')) return ['client', 'vendor'];
+
+  const dashboardRole = pathname.match(/^\/dashboard\/(student|genz|client|vendor|admin)(?:\/|$)/)?.[1];
+  if (dashboardRole === 'admin') return ['admin', 'super_admin'];
+  if (dashboardRole) return [dashboardRole];
+  return null;
+}
+
 export const onRequest = defineMiddleware(async (context, next) => {
   const { pathname } = context.url;
   const isDashboard = pathname === '/dashboard' || pathname.startsWith('/dashboard/');
+  const allowedRoles = getAllowedRoles(pathname);
+  const isProtectedAppRoute = isDashboard || allowedRoles !== null;
   const isAuthCallback = pathname === '/auth/callback';
   const isPublicConfirmation = pathname === '/agreement-thankyou';
   const isDirectory = context.url.pathname === '/directory' || context.url.pathname === '/directory/';
@@ -33,7 +48,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
   const hasAgreementAccess = /^RDL-[A-F0-9]{32}$/.test(agreementId)
     && Boolean(context.cookies.get(`agreement_access_${agreementId}`)?.value);
   const isPrivateRoute = !isPublicConfirmation && (
-    /^\/(?:account|api|auth\/callback|dashboard|login|signup)(?:\/|$)/.test(pathname)
+    /^\/(?:account|admin|api|auth\/callback|dashboard|login|signup|social|workspace)(?:\/|$)/.test(pathname)
     || pathname === '/agreement'
     || pathname.startsWith('/agreement-')
     || pathname.startsWith('/agreement/')
@@ -63,7 +78,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
     return response;
   };
 
-  if (!isDashboard && !isPublicContent && !hasAgreementAccess && !isAuthCallback) {
+  if (!isProtectedAppRoute && !isPublicContent && !hasAgreementAccess && !isAuthCallback) {
     return withResponsePolicy(await next());
   }
 
@@ -120,8 +135,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
 
   context.locals.user = user;
 
-  const requestedRole = context.url.pathname.split('/')[2];
-  if (requestedRole === 'admin') {
+  if (allowedRoles) {
     try {
       const { data: profile, error: roleError } = await supabase
         .from('profiles')
@@ -134,10 +148,13 @@ export const onRequest = defineMiddleware(async (context, next) => {
         return withAuthHeaders(authUnavailableResponse());
       }
 
-      if (profile?.role !== 'admin' && profile?.role !== 'super_admin') {
-        const dashboardRoles = new Set(['student', 'genz', 'client', 'vendor']);
-        const role = profile?.role;
-        return withAuthHeaders(context.redirect(role && dashboardRoles.has(role) ? `/dashboard/${role}` : '/login'));
+      if (!profile?.role) {
+        return withAuthHeaders(context.redirect('/login?authError=profile'));
+      }
+
+      context.locals.userRole = profile.role;
+      if (!allowedRoles.includes(profile.role)) {
+        return withAuthHeaders(context.redirect(getDashboardPath(profile.role, user.user_metadata?.role)));
       }
     } catch (error) {
       console.error('Unable to verify dashboard role:', error);

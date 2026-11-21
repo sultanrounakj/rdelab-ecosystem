@@ -1,5 +1,5 @@
 ---
-import DashboardLayout from '../../layouts/DashboardLayout.astro';
+import AdminLayout from '../../layouts/AdminLayout.astro';
 import type { ProfileRole } from '../../types/supabase';
 
 export const prerender = false;
@@ -7,6 +7,44 @@ export const prerender = false;
 const supabase = Astro.locals.supabase;
 const user = Astro.locals.user;
 if (!supabase || !user) return Astro.redirect('/login');
+
+const adminViewDetails: Record<string, { title: string; description: string }> = {
+  users: {
+    title: 'Users',
+    description: 'Account administration and access management for the Rdelab ecosystem.',
+  },
+  'b2b-clients': {
+    title: 'B2B Clients',
+    description: 'Business account records and client relationship management.',
+  },
+  'website-cms': {
+    title: 'Website CMS',
+    description: 'Manage published website content and page updates.',
+  },
+  'blog-articles': {
+    title: 'Blog Articles',
+    description: 'Review and manage editorial content before it is published.',
+  },
+  scholarships: {
+    title: 'Scholarships',
+    description: 'Maintain scholarship listings and their application details.',
+  },
+  institutions: {
+    title: 'Institutions',
+    description: 'Manage education provider information in the ecosystem.',
+  },
+  'admission-leads': {
+    title: 'Admission Leads',
+    description: 'Review and follow up on education admission enquiries.',
+  },
+  'recent-signups': {
+    title: 'Recent Signups',
+    description: 'The latest account registrations across the platform.',
+  },
+};
+const requestedView = Astro.url.searchParams.get('view') ?? 'overview';
+const activeView = requestedView === 'overview' || Object.hasOwn(adminViewDetails, requestedView) ? requestedView : 'overview';
+const activeViewDetails = adminViewDetails[activeView];
 
 type Signup = {
   id: string;
@@ -157,13 +195,14 @@ const revenueMonths = [
 ];
 ---
 
-<DashboardLayout role="admin" title="Super Admin Command Center">
+<AdminLayout title={activeViewDetails?.title ?? 'Super Admin Command Center'} activeView={activeView}>
+  {activeView === 'overview' ? (
   <div class="mx-auto max-w-[1500px] space-y-6 pb-10">
     <header class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
       <div>
-        <p class="text-xs font-bold uppercase tracking-[0.18em] text-brand-primary">Platform administration</p>
-        <h1 class="mt-2 text-3xl font-extrabold tracking-tight text-brand-text md:text-4xl">Super Admin Command Center.</h1>
-        <p class="mt-2 text-sm text-brand-muted md:text-base">Real-time overview of the Rdelab Ecosystem.</p>
+        <p class="text-xs font-bold uppercase tracking-[0.18em] text-indigo-300">Platform administration</p>
+        <h1 class="mt-2 text-3xl font-extrabold tracking-tight text-white md:text-4xl">Super Admin Command Center.</h1>
+        <p class="mt-2 text-sm text-slate-400 md:text-base">Real-time overview of the Rdelab Ecosystem.</p>
       </div>
       <div class="inline-flex w-fit items-center gap-2 rounded-full border border-emerald-100 bg-white px-4 py-2 text-xs font-bold text-emerald-700 shadow-sm">
         <span class="h-2 w-2 animate-pulse rounded-full bg-emerald-500"></span>
@@ -357,4 +396,53 @@ const revenueMonths = [
       </article>
     </section>
   </div>
-</DashboardLayout>
+  ) : activeView === 'recent-signups' ? (
+    <section class="mx-auto max-w-[1500px] space-y-6">
+      <header>
+        <p class="text-xs font-bold uppercase tracking-[0.18em] text-indigo-300">Account activity</p>
+        <h1 class="mt-2 text-3xl font-extrabold tracking-tight text-white md:text-4xl">Recent Signups</h1>
+        <p class="mt-2 text-sm text-slate-400">Latest account registrations across the ecosystem.</p>
+      </header>
+      <div class="overflow-hidden rounded-2xl border border-white/[0.08] bg-[#141a27]">
+        <div class="border-b border-white/[0.07] px-5 py-4">
+          <p class="text-sm font-bold text-white">{signups.length} latest accounts</p>
+          <p class="mt-1 text-xs text-slate-500">Showing the most recent records available.</p>
+        </div>
+        {dashboardError ? (
+          <p class="px-5 py-8 text-sm text-red-300" role="alert">Recent signups could not be loaded.</p>
+        ) : signups.length === 0 ? (
+          <p class="px-5 py-8 text-sm text-slate-400">No user records are available yet.</p>
+        ) : (
+          <ul class="divide-y divide-white/[0.06]">
+            {signups.map((signup) => (
+              <li class="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
+                <div class="min-w-0">
+                  <p class="truncate text-sm font-bold text-slate-100">{signup.name}</p>
+                  <p class="mt-1 truncate text-xs text-slate-500">{signup.email}</p>
+                </div>
+                <div class="flex items-center gap-4 text-xs text-slate-400">
+                  <span>{signup.role ? roleLabels[signup.role] : 'Role unavailable'}</span>
+                  <time>{signup.date}</time>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </section>
+  ) : (
+    <section class="mx-auto max-w-[1000px]">
+      <header class="mb-8">
+        <p class="text-xs font-bold uppercase tracking-[0.18em] text-indigo-300">Admin workspace</p>
+        <h1 class="mt-2 text-3xl font-extrabold tracking-tight text-white md:text-4xl">{activeViewDetails?.title}</h1>
+        <p class="mt-2 text-sm text-slate-400">{activeViewDetails?.description}</p>
+      </header>
+      <div class="rounded-2xl border border-white/[0.08] bg-[#141a27] p-6 sm:p-8">
+        <p class="text-sm font-bold text-slate-100">This view is not connected to a data workflow yet.</p>
+        <p class="mt-2 max-w-2xl text-sm leading-6 text-slate-400">
+          The admin shell and navigation are ready. No records or management controls are shown here until the relevant data source and actions are connected.
+        </p>
+      </div>
+    </section>
+  )}
+</AdminLayout>

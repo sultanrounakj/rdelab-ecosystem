@@ -1,0 +1,100 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+
+export const prerender = false;
+
+const supabase = Astro.locals.supabase;
+const user = Astro.locals.user;
+if (!supabase || !user) return Astro.redirect('/login');
+
+type AdmissionLead = {
+  id: string;
+  name: string;
+  email: string;
+  phone: string | null;
+  education: string | null;
+  interested_course: string | null;
+  service: string | null;
+  status: string;
+  created_at: string;
+};
+
+let leads: AdmissionLead[] = [];
+let loadError: string | null = null;
+
+try {
+  const { data, error } = await supabase
+    .from('leads')
+    .select('id, name, email, phone, education, interested_course, service, status, created_at')
+    .order('created_at', { ascending: false })
+    .limit(500);
+
+  if (error) throw error;
+  leads = data;
+} catch (error) {
+  console.error('Failed to load admission leads:', error);
+  loadError = 'Admission leads could not be loaded. Confirm the admin directory migration is applied, then refresh.';
+}
+
+function formatStatus(status: string) {
+  return status.replace(/[_-]+/g, ' ').replace(/\b\w/g, (letter) => letter.toUpperCase());
+}
+---
+
+<AdminLayout title="Admission Leads" activeView="admission-leads">
+  <div class="mx-auto max-w-[1500px] space-y-6">
+    <header class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+      <div>
+        <p class="text-xs font-bold uppercase tracking-[0.18em] text-indigo-300">Admissions</p>
+        <h1 class="mt-2 text-3xl font-extrabold tracking-tight text-white md:text-4xl">Admission Leads</h1>
+        <p class="mt-2 text-sm text-slate-400">Student enquiries and their course interests.</p>
+      </div>
+      <span class="w-fit rounded-full border border-white/[0.08] bg-white/[0.03] px-3 py-2 text-xs font-bold text-slate-400">{leads.length} leads</span>
+    </header>
+
+    {loadError ? (
+      <p class="rounded-xl border border-red-400/20 bg-red-400/[0.07] px-4 py-3 text-sm text-red-200" role="alert">{loadError}</p>
+    ) : leads.length === 0 ? (
+      <section class="rounded-2xl border border-white/[0.08] bg-[#141a27] px-5 py-12 text-center">
+        <h2 class="text-sm font-bold text-white">No admission leads found</h2>
+        <p class="mt-2 text-xs text-slate-500">New enquiries will appear here when they are submitted.</p>
+      </section>
+    ) : (
+      <section class="overflow-hidden rounded-2xl border border-white/[0.08] bg-[#141a27]" aria-label="Admission leads">
+        <div class="overflow-x-auto">
+          <table class="w-full min-w-[1000px] text-left">
+            <thead>
+              <tr class="border-b border-white/[0.07] bg-white/[0.02] text-[10px] font-bold uppercase tracking-[0.14em] text-slate-500">
+                <th scope="col" class="px-5 py-3.5">Student Name</th>
+                <th scope="col" class="px-4 py-3.5">Contact Info</th>
+                <th scope="col" class="px-4 py-3.5">Education</th>
+                <th scope="col" class="px-4 py-3.5">Interested Course</th>
+                <th scope="col" class="px-4 py-3.5">Status</th>
+                <th scope="col" class="px-5 py-3.5">Received</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-white/[0.06]">
+              {leads.map((lead) => (
+                <tr class="transition hover:bg-white/[0.025]">
+                  <th scope="row" class="px-5 py-4 text-sm font-bold text-slate-100">{lead.name}</th>
+                  <td class="px-4 py-4">
+                    <a href={`mailto:${lead.email}`} class="text-xs text-indigo-300 hover:text-indigo-200">{lead.email}</a>
+                    {lead.phone && <p class="mt-1 text-[11px] text-slate-500">{lead.phone}</p>}
+                  </td>
+                  <td class="max-w-52 px-4 py-4 text-xs text-slate-300">{lead.education || 'Not provided'}</td>
+                  <td class="max-w-56 px-4 py-4 text-xs text-slate-300">{lead.interested_course || lead.service || 'Not specified'}</td>
+                  <td class="px-4 py-4">
+                    <span class="rounded-lg border border-white/[0.08] bg-white/[0.03] px-2.5 py-1 text-[10px] font-bold text-slate-300">{formatStatus(lead.status)}</span>
+                  </td>
+                  <td class="whitespace-nowrap px-5 py-4 text-xs text-slate-400">
+                    {new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }).format(new Date(lead.created_at))}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    )}
+  </div>
+</AdminLayout>

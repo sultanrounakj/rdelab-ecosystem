@@ -2,7 +2,7 @@
 
 import type { User } from '@supabase/supabase-js';
 import type { SupabaseClient } from '@supabase/supabase-js';
-import type { Database } from './types/supabase';
+import type { Database, ProfileRole } from './types/supabase';
 
 declare global {
   interface Env {
@@ -19,6 +19,7 @@ declare global {
   namespace App {
     interface Locals {
       user?: User;
+      userRole?: ProfileRole;
       supabase?: SupabaseClient<Database>;
     }
   }

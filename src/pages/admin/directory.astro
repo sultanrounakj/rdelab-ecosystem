@@ -1,0 +1,307 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+
+export const prerender = false;
+
+const supabase = Astro.locals.supabase;
+const user = Astro.locals.user;
+if (!supabase || !user) return Astro.redirect('/login');
+
+const directoryViews = {
+  institutions: { title: 'Institutions', description: 'Education providers available in the Rdelab ecosystem.' },
+  scholarships: { title: 'Auto-Imported Scholarships', description: 'Review imported opportunities and publish approved listings.' },
+  'b2b-clients': { title: 'B2B Clients', description: 'Business accounts registered in the Rdelab ecosystem.' },
+} as const;
+
+type DirectoryView = keyof typeof directoryViews;
+const requestedView = Astro.url.searchParams.get('view') ?? 'institutions';
+const activeView: DirectoryView = Object.hasOwn(directoryViews, requestedView)
+  ? requestedView as DirectoryView
+  : 'institutions';
+const page = directoryViews[activeView];
+
+type Institution = {
+  id: string;
+  name: string;
+  type: string;
+  location: string;
+  source: string;
+  status: string;
+};
+
+type Scholarship = {
+  id: string;
+  title: string;
+  provider: string;
+  amount: string;
+  country_code: string | null;
+  deadline: string;
+  source: string | null;
+  status: string;
+};
+
+type B2BClient = {
+  id: string;
+  full_name: string | null;
+  email: string | null;
+  country_code: string | null;
+  created_at: string;
+};
+
+let institutions: Institution[] = [];
+let scholarships: Scholarship[] = [];
+let clients: B2BClient[] = [];
+let loadError: string | null = null;
+
+try {
+  if (activeView === 'institutions') {
+    const { data, error } = await supabase
+      .from('institutions')
+      .select('id, name, type, location, source, status')
+      .order('name', { ascending: true });
+
+    if (error) throw error;
+    institutions = data;
+  } else if (activeView === 'scholarships') {
+    const { data, error } = await supabase
+      .from('scholarships')
+      .select('id, title, provider, amount, country_code, deadline, source, status')
+      .eq('status', 'pending')
+      .order('created_at', { ascending: false });
+
+    if (error) throw error;
+    scholarships = data;
+  } else {
+    const { data, error } = await supabase
+      .from('profiles')
+      .select('id, full_name, email, country_code, created_at')
+      .eq('role', 'client')
+      .order('created_at', { ascending: false });
+
+    if (error) throw error;
+    clients = data;
+  }
+} catch (error) {
+  console.error(`Failed to load admin directory view "${activeView}":`, error);
+  loadError = activeView === 'institutions'
+    ? 'Institutions could not be loaded. Confirm the admin directory migration is applied, then refresh.'
+    : activeView === 'scholarships'
+      ? 'Pending scholarships could not be loaded. Confirm the scholarship status migration and admin permissions are in place.'
+      : 'B2B clients could not be loaded. Please refresh the page or contact your database administrator.';
+}
+
+function formatDate(value: string) {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return 'Date unavailable';
+  return new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }).format(date);
+}
+---
+
+<AdminLayout title={page.title} activeView={activeView}>
+  <div class="mx-auto max-w-[1500px] space-y-6">
+    <header class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+      <div>
+        <p class="text-xs font-bold uppercase tracking-[0.18em] text-indigo-300">Directory management</p>
+        <h1 class="mt-2 text-3xl font-extrabold tracking-tight text-white md:text-4xl">{page.title}</h1>
+        <p class="mt-2 text-sm text-slate-400">{page.description}</p>
+      </div>
+      {activeView === 'institutions' && (
+        <div class="flex flex-wrap gap-2">
+          <button type="button" disabled title="API synchronization is not connected yet" class="rounded-xl border border-white/[0.1] bg-white/[0.03] px-4 py-2.5 text-xs font-bold text-slate-400 transition hover:bg-white/[0.06] disabled:cursor-not-allowed disabled:opacity-70">
+            Sync API
+          </button>
+          <button type="button" disabled title="CSV import is not connected yet" class="rounded-xl border border-white/[0.1] bg-white/[0.03] px-4 py-2.5 text-xs font-bold text-slate-400 transition hover:bg-white/[0.06] disabled:cursor-not-allowed disabled:opacity-70">
+            Upload CSV
+          </button>
+        </div>
+      )}
+    </header>
+
+    <nav class="flex flex-wrap gap-2" aria-label="Admin directories">
+      {Object.entries(directoryViews).map(([id, item]) => (
+        <a
+          href={`/admin/directory?view=${id}`}
+          aria-current={activeView === id ? 'page' : undefined}
+          class:list={[
+            'rounded-lg border px-3 py-2 text-xs font-bold transition',
+            activeView === id
+              ? 'border-indigo-400/20 bg-indigo-400/10 text-indigo-200'
+              : 'border-white/[0.08] bg-white/[0.02] text-slate-400 hover:bg-white/[0.05] hover:text-white',
+          ]}
+        >
+          {item.title}
+        </a>
+      ))}
+    </nav>
+
+    {loadError ? (
+      <p class="rounded-xl border border-red-400/20 bg-red-400/[0.07] px-4 py-3 text-sm text-red-200" role="alert">{loadError}</p>
+    ) : activeView === 'institutions' ? (
+      <section class="overflow-hidden rounded-2xl border border-white/[0.08] bg-[#141a27]" aria-label="Institutions">
+        <div class="flex items-center justify-between border-b border-white/[0.07] px-5 py-4">
+          <div>
+            <h2 class="text-sm font-bold text-white">Education Institutions</h2>
+            <p class="mt-1 text-xs text-slate-500">Providers in the directory</p>
+          </div>
+          <span class="rounded-full border border-white/[0.08] bg-white/[0.04] px-2.5 py-1 text-[10px] font-bold text-slate-400">{institutions.length} records</span>
+        </div>
+        {institutions.length === 0 ? (
+          <p class="px-5 py-10 text-center text-sm text-slate-400">No institutions have been added yet.</p>
+        ) : (
+          <div class="overflow-x-auto">
+            <table class="w-full min-w-[760px] text-left">
+              <thead><tr class="border-b border-white/[0.07] bg-white/[0.02] text-[10px] font-bold uppercase tracking-[0.14em] text-slate-500">
+                <th scope="col" class="px-5 py-3.5">Name</th>
+                <th scope="col" class="px-4 py-3.5">Type</th>
+                <th scope="col" class="px-4 py-3.5">Location</th>
+                <th scope="col" class="px-4 py-3.5">Source</th>
+                <th scope="col" class="px-5 py-3.5">Status</th>
+              </tr></thead>
+              <tbody class="divide-y divide-white/[0.06]">
+                {institutions.map((institution) => (
+                  <tr class="transition hover:bg-white/[0.025]">
+                    <th scope="row" class="px-5 py-4 text-sm font-bold text-slate-100">{institution.name}</th>
+                    <td class="px-4 py-4 text-xs text-slate-300">{institution.type || '—'}</td>
+                    <td class="px-4 py-4 text-xs text-slate-400">{institution.location || '—'}</td>
+                    <td class="px-4 py-4 text-xs text-slate-400">{institution.source || '—'}</td>
+                    <td class="px-5 py-4"><span class="rounded-lg border border-white/[0.08] bg-white/[0.03] px-2.5 py-1 text-[10px] font-bold text-slate-300">{institution.status}</span></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
+    ) : activeView === 'scholarships' ? (
+      <section class="overflow-hidden rounded-2xl border border-white/[0.08] bg-[#141a27]" aria-label="Pending scholarships">
+        <div class="flex items-center justify-between border-b border-white/[0.07] px-5 py-4">
+          <div>
+            <h2 class="text-sm font-bold text-white">Pending Scholarships</h2>
+            <p class="mt-1 text-xs text-slate-500">Review before publishing to the student directory</p>
+          </div>
+          <span id="pendingScholarshipCount" class="rounded-full border border-white/[0.08] bg-white/[0.04] px-2.5 py-1 text-[10px] font-bold text-slate-400">{scholarships.length} pending</span>
+        </div>
+        <p id="scholarshipActionStatus" class="hidden mx-5 mt-4 rounded-lg border px-3 py-2 text-xs" role="status"></p>
+        {scholarships.length === 0 ? (
+          <p class="px-5 py-10 text-center text-sm text-slate-400">There are no pending scholarships.</p>
+        ) : (
+          <div class="overflow-x-auto">
+            <table class="w-full min-w-[900px] text-left">
+              <thead><tr class="border-b border-white/[0.07] bg-white/[0.02] text-[10px] font-bold uppercase tracking-[0.14em] text-slate-500">
+                <th scope="col" class="px-5 py-3.5">Scholarship</th>
+                <th scope="col" class="px-4 py-3.5">Provider</th>
+                <th scope="col" class="px-4 py-3.5">Award</th>
+                <th scope="col" class="px-4 py-3.5">Country</th>
+                <th scope="col" class="px-4 py-3.5">Source</th>
+                <th scope="col" class="px-4 py-3.5">Deadline</th>
+                <th scope="col" class="px-5 py-3.5 text-right">Action</th>
+              </tr></thead>
+              <tbody class="divide-y divide-white/[0.06]">
+                {scholarships.map((scholarship) => (
+                  <tr data-scholarship-row={scholarship.id} class="transition hover:bg-white/[0.025]">
+                    <th scope="row" class="max-w-xs px-5 py-4 text-sm font-bold text-slate-100">{scholarship.title}</th>
+                    <td class="px-4 py-4 text-xs text-slate-300">{scholarship.provider}</td>
+                    <td class="px-4 py-4 text-xs text-slate-300">{scholarship.amount}</td>
+                    <td class="px-4 py-4 text-xs text-slate-400">{scholarship.country_code || '—'}</td>
+                    <td class="px-4 py-4 text-xs text-slate-400">{scholarship.source || '—'}</td>
+                    <td class="whitespace-nowrap px-4 py-4 text-xs text-slate-400">{scholarship.deadline || '—'}</td>
+                    <td class="px-5 py-4 text-right">
+                      <button type="button" data-publish-scholarship={scholarship.id} class="rounded-lg border border-emerald-400/20 bg-emerald-400/[0.07] px-3 py-1.5 text-[11px] font-bold text-emerald-300 transition hover:bg-emerald-400/15 disabled:cursor-wait disabled:opacity-60">
+                        Publish
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
+    ) : (
+      <section class="overflow-hidden rounded-2xl border border-white/[0.08] bg-[#141a27]" aria-label="B2B clients">
+        <div class="flex items-center justify-between border-b border-white/[0.07] px-5 py-4">
+          <div>
+            <h2 class="text-sm font-bold text-white">Registered B2B Clients</h2>
+            <p class="mt-1 text-xs text-slate-500">Business profiles across the platform</p>
+          </div>
+          <span class="rounded-full border border-white/[0.08] bg-white/[0.04] px-2.5 py-1 text-[10px] font-bold text-slate-400">{clients.length} clients</span>
+        </div>
+        {clients.length === 0 ? (
+          <p class="px-5 py-10 text-center text-sm text-slate-400">No B2B client profiles were found.</p>
+        ) : (
+          <div class="overflow-x-auto">
+            <table class="w-full min-w-[700px] text-left">
+              <thead><tr class="border-b border-white/[0.07] bg-white/[0.02] text-[10px] font-bold uppercase tracking-[0.14em] text-slate-500">
+                <th scope="col" class="px-5 py-3.5">Client</th>
+                <th scope="col" class="px-4 py-3.5">Email</th>
+                <th scope="col" class="px-4 py-3.5">Country</th>
+                <th scope="col" class="px-5 py-3.5">Joined</th>
+              </tr></thead>
+              <tbody class="divide-y divide-white/[0.06]">
+                {clients.map((client) => (
+                  <tr class="transition hover:bg-white/[0.025]">
+                    <th scope="row" class="px-5 py-4 text-sm font-bold text-slate-100">{client.full_name?.trim() || 'Unnamed account'}</th>
+                    <td class="px-4 py-4 text-xs text-slate-300">{client.email || '—'}</td>
+                    <td class="px-4 py-4 text-xs text-slate-400">{client.country_code || '—'}</td>
+                    <td class="whitespace-nowrap px-5 py-4 text-xs text-slate-400">{formatDate(client.created_at)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
+    )}
+  </div>
+
+  {activeView === 'scholarships' && (
+    <script>
+      import { getBrowserClient } from '../../lib/supabase';
+
+      const buttons = document.querySelectorAll<HTMLButtonElement>('[data-publish-scholarship]');
+      const status = document.querySelector<HTMLParagraphElement>('#scholarshipActionStatus');
+      const count = document.querySelector<HTMLSpanElement>('#pendingScholarshipCount');
+
+      buttons.forEach((button) => {
+        button.addEventListener('click', async () => {
+          const scholarshipId = button.dataset.publishScholarship;
+          if (!scholarshipId || !status || !count) return;
+
+          button.disabled = true;
+          status.classList.add('hidden');
+
+          try {
+            const { data, error } = await getBrowserClient()
+              .from('scholarships')
+              .update({ status: 'published' })
+              .eq('id', scholarshipId)
+              .eq('status', 'pending')
+              .select('id')
+              .maybeSingle();
+
+            if (error) throw error;
+            if (!data) throw new Error('This scholarship is no longer pending. Refresh to see the latest status.');
+
+            button.closest('tr')?.remove();
+            const remaining = document.querySelectorAll('[data-scholarship-row]').length;
+            count.textContent = `${remaining} pending`;
+            status.textContent = 'Scholarship published.';
+            status.className = 'mx-5 mt-4 rounded-lg border border-emerald-400/20 bg-emerald-400/[0.07] px-3 py-2 text-xs text-emerald-200';
+            if (remaining === 0) {
+              const table = document.querySelector('[aria-label="Pending scholarships"]');
+              const empty = document.createElement('p');
+              empty.className = 'px-5 py-10 text-center text-sm text-slate-400';
+              empty.textContent = 'There are no pending scholarships.';
+              table?.append(empty);
+            }
+          } catch (error) {
+            console.error('Failed to publish scholarship:', error);
+            status.textContent = error instanceof Error ? error.message : 'Unable to publish scholarship.';
+            status.className = 'mx-5 mt-4 rounded-lg border border-red-400/20 bg-red-400/[0.07] px-3 py-2 text-xs text-red-200';
+            button.disabled = false;
+          }
+        });
+      });
+    </script>
+  )}
+</AdminLayout>

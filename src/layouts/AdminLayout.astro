@@ -1,0 +1,277 @@
+---
+import { env } from 'cloudflare:workers';
+import Logo from '../components/Logo.astro';
+import '../styles/global.css';
+
+export interface Props {
+  title?: string;
+  activeView?: string;
+}
+
+const { title = 'Admin Console', activeView = 'overview' } = Astro.props;
+const user = Astro.locals.user;
+const userEmail = user?.email ?? '';
+const metadataName = user?.user_metadata?.full_name ?? user?.user_metadata?.name;
+const userName = typeof metadataName === 'string' && metadataName.trim()
+  ? metadataName.trim()
+  : userEmail || 'Administrator';
+const userInitial = userName.charAt(0).toUpperCase();
+const supabaseUrl = env.PUBLIC_SUPABASE_URL || import.meta.env.PUBLIC_SUPABASE_URL || '';
+const supabaseAnonKey = env.PUBLIC_SUPABASE_ANON_KEY || import.meta.env.PUBLIC_SUPABASE_ANON_KEY || '';
+
+const navigation = [
+  { id: 'overview', label: 'Overview', icon: '▦' },
+  { id: 'users', label: 'Users', icon: '♙' },
+  { id: 'b2b-clients', label: 'B2B Clients', icon: '▣' },
+  { id: 'website-cms', label: 'Website CMS', icon: '▤' },
+  { id: 'blog-articles', label: 'Blog Articles', icon: '✎' },
+  { id: 'scholarships', label: 'Scholarships', icon: '◇' },
+  { id: 'institutions', label: 'Institutions', icon: '⌂' },
+  { id: 'admission-leads', label: 'Admission Leads', icon: '↗' },
+  { id: 'recent-signups', label: 'Recent Signups', icon: '＋' },
+];
+
+function getNavigationHref(id: string) {
+  if (id === 'overview') return '/admin';
+  if (id === 'website-cms') return '/admin/cms';
+  if (id === 'blog-articles') return '/admin/blogs';
+  if (id === 'institutions' || id === 'scholarships' || id === 'b2b-clients') {
+    return `/admin/directory?view=${id}`;
+  }
+  if (id === 'admission-leads') return '/admin/leads';
+  return `/admin?view=${id}`;
+}
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0d111a" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>{title} | Rdelab Admin</title>
+  </head>
+  <body
+    class="min-h-screen bg-[#0d111a] font-sans text-slate-100 antialiased"
+    data-supabase-url={supabaseUrl}
+    data-supabase-anon-key={supabaseAnonKey}
+  >
+    <button
+      id="adminSidebarBackdrop"
+      type="button"
+      aria-label="Close admin navigation"
+      class="fixed inset-0 z-30 hidden bg-black/70 lg:hidden"
+    ></button>
+
+    <aside
+      id="adminSidebar"
+      class="fixed inset-y-0 left-0 z-40 flex w-72 -translate-x-full flex-col border-r border-white/[0.07] bg-[#101521] transition-transform duration-300 lg:translate-x-0"
+    >
+      <div class="flex h-[72px] items-center justify-between border-b border-white/[0.07] px-6">
+        <Logo size="sm" isDark={true} href="/admin" />
+        <span class="rounded-md border border-indigo-400/20 bg-indigo-400/10 px-2 py-1 text-[9px] font-extrabold uppercase tracking-[0.16em] text-indigo-300">Admin</span>
+      </div>
+
+      <div class="px-5 pb-2 pt-7">
+        <p class="text-[10px] font-extrabold uppercase tracking-[0.2em] text-slate-500">Platform</p>
+      </div>
+      <nav class="min-h-0 flex-1 space-y-1 overflow-y-auto px-3 pb-5" aria-label="Admin views">
+        {navigation.map((item) => (
+          <a
+            href={getNavigationHref(item.id)}
+            aria-current={activeView === item.id ? 'page' : undefined}
+            class:list={[
+              'group flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] font-semibold transition',
+              activeView === item.id
+                ? 'border border-indigo-400/15 bg-indigo-400/10 text-indigo-200'
+                : 'text-slate-400 hover:bg-white/[0.04] hover:text-white',
+            ]}
+          >
+            <span class:list={[
+              'flex h-7 w-7 items-center justify-center rounded-lg text-sm transition',
+              activeView === item.id ? 'bg-indigo-400/15 text-indigo-300' : 'bg-white/[0.04] text-slate-500 group-hover:text-slate-200',
+            ]} aria-hidden="true">{item.icon}</span>
+            {item.label}
+            {activeView === item.id && <span class="ml-auto h-1.5 w-1.5 rounded-full bg-indigo-400"></span>}
+          </a>
+        ))}
+      </nav>
+
+      <div class="border-t border-white/[0.07] p-4">
+        <div class="flex items-center gap-3 rounded-xl border border-white/[0.06] bg-white/[0.03] p-3">
+          <span class="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-indigo-500 to-violet-500 text-sm font-bold text-white">
+            {userInitial}
+            <span class="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full border-2 border-[#101521] bg-emerald-400"></span>
+          </span>
+          <span class="min-w-0">
+            <span class="block truncate text-xs font-bold text-slate-100">{userName}</span>
+            <span class="mt-0.5 block truncate text-[10px] text-slate-500">Super administrator</span>
+          </span>
+        </div>
+      </div>
+    </aside>
+
+    <div class="min-h-screen lg:pl-72">
+      <header class="sticky top-0 z-20 flex h-[72px] items-center gap-3 border-b border-white/[0.07] bg-[#0d111a]/90 px-4 backdrop-blur-xl sm:px-6 lg:px-8">
+        <button
+          id="adminMenuButton"
+          type="button"
+          aria-label="Open admin navigation"
+          aria-expanded="false"
+          class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/10 text-slate-300 transition hover:bg-white/[0.06] lg:hidden"
+        >
+          <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+        </button>
+
+        <div class="relative hidden max-w-xl flex-1 md:block">
+          <svg class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke-width="2"></circle><path stroke-linecap="round" stroke-width="2" d="m20 20-4-4"></path></svg>
+          <input
+            type="search"
+            aria-label="Search admin"
+            placeholder="Search users, content, leads…"
+            class="w-full rounded-xl border border-white/[0.08] bg-white/[0.03] py-2.5 pl-10 pr-4 text-xs text-slate-200 outline-none transition placeholder:text-slate-600 focus:border-indigo-400/40 focus:ring-2 focus:ring-indigo-400/10"
+          />
+        </div>
+
+        <div class="ml-auto flex items-center gap-2 sm:gap-3">
+          <button
+            type="button"
+            aria-label="Notifications"
+            class="relative flex h-10 w-10 items-center justify-center rounded-xl border border-white/[0.08] bg-white/[0.03] text-slate-400 transition hover:bg-white/[0.07] hover:text-white"
+          >
+            <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9m-8 13h4"></path></svg>
+            <span class="absolute right-2 top-2 h-1.5 w-1.5 rounded-full bg-orange-400"></span>
+          </button>
+
+          <button
+            id="supportChatToggle"
+            type="button"
+            aria-expanded="false"
+            aria-controls="adminSupportPanel"
+            class="inline-flex items-center gap-2 rounded-xl border border-indigo-400/20 bg-indigo-400/10 px-3 py-2.5 text-xs font-bold text-indigo-200 transition hover:bg-indigo-400/15 sm:px-3.5"
+          >
+            <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8v.5Z"></path></svg>
+            <span class="hidden sm:inline">Support Chat</span>
+          </button>
+
+          <details class="group relative">
+            <summary class="flex cursor-pointer list-none items-center gap-2 rounded-xl border border-white/[0.08] bg-white/[0.03] py-1.5 pl-1.5 pr-2.5 transition hover:bg-white/[0.07]">
+              <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-indigo-500 to-violet-500 text-xs font-extrabold text-white">{userInitial}</span>
+              <span class="hidden max-w-36 sm:block">
+                <span class="block truncate text-[11px] font-bold text-slate-200">{userName}</span>
+                <span class="block max-w-36 truncate text-[9px] text-slate-500">{userEmail}</span>
+              </span>
+              <svg class="ml-1 h-3.5 w-3.5 text-slate-500 transition group-open:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m6 9 6 6 6-6"></path></svg>
+            </summary>
+            <div class="absolute right-0 top-full mt-2 w-64 rounded-2xl border border-white/10 bg-[#151b28] p-3 shadow-2xl">
+              <p class="truncate px-2 py-1 text-xs font-bold text-white">{userName}</p>
+              <p class="truncate px-2 pb-3 text-[11px] text-slate-500">{userEmail}</p>
+              <button id="adminLogoutButton" type="button" class="w-full rounded-lg border border-red-400/10 px-3 py-2 text-left text-xs font-bold text-red-300 transition hover:bg-red-400/10">Log out</button>
+              <p id="adminLogoutError" class="hidden px-2 pt-2 text-[11px] text-red-300" role="alert"></p>
+            </div>
+          </details>
+        </div>
+      </header>
+
+      <main class="min-w-0 p-4 sm:p-6 lg:p-8">
+        <slot />
+      </main>
+    </div>
+
+    <button
+      id="supportChatBackdrop"
+      type="button"
+      aria-label="Close support chat"
+      class="fixed inset-0 z-40 hidden bg-black/60 backdrop-blur-[2px]"
+    ></button>
+    <aside
+      id="adminSupportPanel"
+      class="pointer-events-none fixed inset-y-0 right-0 z-50 flex w-full max-w-sm translate-x-full flex-col border-l border-white/10 bg-[#111724] shadow-2xl transition-transform duration-300"
+      aria-label="Support chat"
+      aria-hidden="true"
+    >
+      <div class="flex items-center justify-between border-b border-white/[0.08] px-5 py-4">
+        <div>
+          <p class="text-sm font-extrabold text-white">Rdelab Support</p>
+          <p class="mt-1 flex items-center gap-1.5 text-[10px] text-slate-500"><span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span> Support team</p>
+        </div>
+        <button id="supportChatClose" type="button" aria-label="Close support chat" class="flex h-9 w-9 items-center justify-center rounded-lg text-slate-400 transition hover:bg-white/[0.06] hover:text-white">
+          <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m6 6 12 12M18 6 6 18"></path></svg>
+        </button>
+      </div>
+      <div class="flex flex-1 flex-col items-center justify-center px-8 text-center">
+        <span class="flex h-14 w-14 items-center justify-center rounded-2xl border border-indigo-400/20 bg-indigo-400/10 text-indigo-300">
+          <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8v.5Z"></path></svg>
+        </span>
+        <h2 class="mt-5 text-lg font-extrabold text-white">How can we help?</h2>
+        <p class="mt-2 text-xs leading-6 text-slate-400">Contact the Rdelab support team and include the page or account you need help with.</p>
+      </div>
+      <div class="border-t border-white/[0.08] p-5">
+        <a href="mailto:support@rdelab.in" class="flex items-center justify-center gap-2 rounded-xl bg-indigo-500 px-4 py-3 text-xs font-bold text-white transition hover:bg-indigo-400">
+          Email Support <span aria-hidden="true">→</span>
+        </a>
+      </div>
+    </aside>
+
+    <script>
+      import { getBrowserClient } from '../lib/supabase';
+
+      const sidebar = document.querySelector<HTMLElement>('#adminSidebar');
+      const menuButton = document.querySelector<HTMLButtonElement>('#adminMenuButton');
+      const sidebarBackdrop = document.querySelector<HTMLButtonElement>('#adminSidebarBackdrop');
+      const supportPanel = document.querySelector<HTMLElement>('#adminSupportPanel');
+      const supportToggle = document.querySelector<HTMLButtonElement>('#supportChatToggle');
+      const supportBackdrop = document.querySelector<HTMLButtonElement>('#supportChatBackdrop');
+      const supportClose = document.querySelector<HTMLButtonElement>('#supportChatClose');
+
+      function setSidebarOpen(open: boolean) {
+        sidebar?.classList.toggle('-translate-x-full', !open);
+        sidebarBackdrop?.classList.toggle('hidden', !open);
+        menuButton?.setAttribute('aria-expanded', String(open));
+      }
+
+      function setSupportOpen(open: boolean) {
+        supportPanel?.classList.toggle('translate-x-full', !open);
+        supportPanel?.classList.toggle('pointer-events-none', !open);
+        supportBackdrop?.classList.toggle('hidden', !open);
+        supportPanel?.setAttribute('aria-hidden', String(!open));
+        supportToggle?.setAttribute('aria-expanded', String(open));
+      }
+
+      menuButton?.addEventListener('click', () => setSidebarOpen(true));
+      sidebarBackdrop?.addEventListener('click', () => setSidebarOpen(false));
+      supportToggle?.addEventListener('click', () => setSupportOpen(true));
+      supportClose?.addEventListener('click', () => setSupportOpen(false));
+      supportBackdrop?.addEventListener('click', () => setSupportOpen(false));
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') {
+          setSidebarOpen(false);
+          setSupportOpen(false);
+        }
+      });
+
+      const logoutButton = document.querySelector<HTMLButtonElement>('#adminLogoutButton');
+      const logoutError = document.querySelector<HTMLParagraphElement>('#adminLogoutError');
+      logoutButton?.addEventListener('click', async () => {
+        if (!logoutButton || !logoutError) return;
+        logoutButton.disabled = true;
+        logoutButton.textContent = 'Logging out…';
+        logoutError.textContent = '';
+        logoutError.classList.add('hidden');
+
+        try {
+          const { error } = await getBrowserClient().auth.signOut();
+          if (error) throw error;
+          window.location.assign('/login');
+        } catch (error) {
+          console.error('Admin sign-out failed:', error);
+          logoutButton.disabled = false;
+          logoutButton.textContent = 'Log out';
+          logoutError.textContent = error instanceof Error ? error.message : 'Unable to log out. Please try again.';
+          logoutError.classList.remove('hidden');
+        }
+      });
+    </script>
+  </body>
+</html>

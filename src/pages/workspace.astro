@@ -1,0 +1,8 @@
+---
+export const prerender = false;
+
+const role = Astro.locals.userRole;
+if (role !== 'client' && role !== 'vendor') return Astro.redirect('/login?authError=profile');
+
+return Astro.rewrite(`/dashboard/${role}${Astro.url.search}`);
+---

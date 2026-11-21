@@ -1,0 +1,198 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import { fetchBlogRows, normalizeBlogPost } from '../../lib/blogs';
+
+export const prerender = false;
+
+const supabase = Astro.locals.supabase;
+const user = Astro.locals.user;
+if (!supabase || !user) return Astro.redirect('/login');
+
+let articles: ReturnType<typeof normalizeBlogPost>[] = [];
+let loadError: string | null = null;
+
+try {
+  const rows = await fetchBlogRows(supabase, 100);
+  articles = rows.map(normalizeBlogPost);
+} catch (error) {
+  console.error('Failed to load admin blog articles:', error);
+  loadError = 'Blog articles could not be loaded. Check the blogs table and its read policy, then refresh.';
+}
+---
+
+<AdminLayout title="Blog Articles" activeView="blog-articles">
+  <div class="mx-auto max-w-[1500px] space-y-6">
+    <header class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+      <div>
+        <p class="text-xs font-bold uppercase tracking-[0.18em] text-indigo-300">Editorial management</p>
+        <h1 class="mt-2 text-3xl font-extrabold tracking-tight text-white md:text-4xl">Blog Articles</h1>
+        <p class="mt-2 text-sm text-slate-400">Review existing articles or add a new article to the blog.</p>
+      </div>
+      <button
+        id="openArticleForm"
+        type="button"
+        class="inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-500 px-4 py-3 text-xs font-bold text-white transition hover:bg-indigo-400"
+      >
+        <span aria-hidden="true">＋</span> Write New Article
+      </button>
+    </header>
+
+    <p id="articleFormStatus" class="hidden rounded-xl border px-4 py-3 text-sm" role="status"></p>
+
+    <section class="overflow-hidden rounded-2xl border border-white/[0.08] bg-[#141a27]" aria-label="Existing blog articles">
+      <div class="flex items-center justify-between border-b border-white/[0.07] px-5 py-4">
+        <div>
+          <h2 class="text-sm font-bold text-white">Existing Articles</h2>
+          <p class="mt-1 text-xs text-slate-500">Latest 100 articles</p>
+        </div>
+        <span class="rounded-full border border-white/[0.08] bg-white/[0.04] px-2.5 py-1 text-[10px] font-bold text-slate-400">
+          {loadError ? 'Unavailable' : `${articles.length} articles`}
+        </span>
+      </div>
+
+      {loadError ? (
+        <p class="px-5 py-10 text-sm text-red-300" role="alert">{loadError}</p>
+      ) : articles.length === 0 ? (
+        <p class="px-5 py-10 text-center text-sm text-slate-400">No blog articles were found.</p>
+      ) : (
+        <div class="overflow-x-auto">
+          <table class="w-full min-w-[700px] text-left">
+            <thead>
+              <tr class="border-b border-white/[0.07] bg-white/[0.02] text-[10px] font-bold uppercase tracking-[0.14em] text-slate-500">
+                <th scope="col" class="px-5 py-3.5">Article</th>
+                <th scope="col" class="px-4 py-3.5">Slug</th>
+                <th scope="col" class="px-4 py-3.5">Category</th>
+                <th scope="col" class="px-5 py-3.5">Published / Created</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-white/[0.06]">
+              {articles.map((article) => (
+                <tr class="transition hover:bg-white/[0.025]">
+                  <th scope="row" class="max-w-sm px-5 py-4 font-normal">
+                    <a href={`/blog/${article.slug}`} target="_blank" rel="noreferrer" class="line-clamp-2 text-sm font-bold text-slate-100 transition hover:text-indigo-300">
+                      {article.title}
+                    </a>
+                  </th>
+                  <td class="max-w-xs truncate px-4 py-4 font-mono text-xs text-slate-400">{article.slug}</td>
+                  <td class="px-4 py-4">
+                    <span class="rounded-lg border border-white/[0.08] bg-white/[0.03] px-2.5 py-1 text-[10px] font-bold text-slate-300">{article.category}</span>
+                  </td>
+                  <td class="whitespace-nowrap px-5 py-4 text-xs text-slate-400">{article.date}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </section>
+  </div>
+
+  <dialog id="newArticleDialog" class="m-auto max-h-[90vh] w-[calc(100%-2rem)] max-w-2xl overflow-y-auto rounded-2xl border border-white/10 bg-[#141a27] p-0 text-slate-100 shadow-2xl backdrop:bg-black/70">
+    <form id="newArticleForm" class="p-5 sm:p-7">
+      <div class="flex items-start justify-between gap-4">
+        <div>
+          <p class="text-xs font-bold uppercase tracking-[0.18em] text-indigo-300">Editorial</p>
+          <h2 class="mt-2 text-xl font-extrabold text-white">Write New Article</h2>
+          <p class="mt-1 text-xs leading-5 text-slate-400">The article will be inserted into the blogs table.</p>
+        </div>
+        <button id="closeArticleForm" type="button" aria-label="Close article form" class="flex h-9 w-9 items-center justify-center rounded-lg border border-white/[0.08] text-slate-400 transition hover:bg-white/[0.06] hover:text-white">×</button>
+      </div>
+
+      <div class="mt-6 space-y-4">
+        <div>
+          <label for="articleTitle" class="mb-2 block text-xs font-bold text-slate-300">Title</label>
+          <input id="articleTitle" name="title" maxlength="200" required class="w-full rounded-xl border border-white/[0.1] bg-[#0d111a] px-4 py-3 text-sm text-slate-100 outline-none focus:border-indigo-400/40 focus:ring-2 focus:ring-indigo-400/10" />
+        </div>
+        <div class="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label for="articleSlug" class="mb-2 block text-xs font-bold text-slate-300">Slug</label>
+            <input id="articleSlug" name="slug" pattern="[a-z0-9]+(?:-[a-z0-9]+)*" maxlength="180" required placeholder="clear-url-slug" class="w-full rounded-xl border border-white/[0.1] bg-[#0d111a] px-4 py-3 text-sm text-slate-100 outline-none focus:border-indigo-400/40 focus:ring-2 focus:ring-indigo-400/10" />
+            <p class="mt-1.5 text-[10px] text-slate-500">Lowercase letters, numbers, and hyphens.</p>
+          </div>
+          <div>
+            <label for="articleCategory" class="mb-2 block text-xs font-bold text-slate-300">Category</label>
+            <input id="articleCategory" name="category" maxlength="80" required placeholder="Engineering" class="w-full rounded-xl border border-white/[0.1] bg-[#0d111a] px-4 py-3 text-sm text-slate-100 outline-none focus:border-indigo-400/40 focus:ring-2 focus:ring-indigo-400/10" />
+          </div>
+        </div>
+        <div>
+          <label for="articleContent" class="mb-2 block text-xs font-bold text-slate-300">Content</label>
+          <textarea id="articleContent" name="content" rows="12" required class="w-full resize-y rounded-xl border border-white/[0.1] bg-[#0d111a] px-4 py-3 text-sm leading-6 text-slate-100 outline-none focus:border-indigo-400/40 focus:ring-2 focus:ring-indigo-400/10"></textarea>
+        </div>
+      </div>
+
+      <p id="newArticleError" class="mt-4 hidden rounded-xl border border-red-400/20 bg-red-400/[0.07] px-4 py-3 text-sm text-red-200" role="alert"></p>
+      <div class="mt-6 flex flex-col-reverse gap-3 border-t border-white/[0.07] pt-5 sm:flex-row sm:justify-end">
+        <button id="cancelArticleForm" type="button" class="rounded-xl border border-white/[0.1] px-4 py-3 text-xs font-bold text-slate-300 transition hover:bg-white/[0.05]">Cancel</button>
+        <button id="submitArticle" type="submit" class="rounded-xl bg-indigo-500 px-5 py-3 text-xs font-bold text-white transition hover:bg-indigo-400 disabled:cursor-wait disabled:opacity-60">
+          <span id="submitArticleText">Create Article</span>
+        </button>
+      </div>
+    </form>
+  </dialog>
+
+  <script>
+    import { getBrowserClient } from '../../lib/supabase';
+
+    const dialog = document.querySelector<HTMLDialogElement>('#newArticleDialog');
+    const openButton = document.querySelector<HTMLButtonElement>('#openArticleForm');
+    const closeButton = document.querySelector<HTMLButtonElement>('#closeArticleForm');
+    const cancelButton = document.querySelector<HTMLButtonElement>('#cancelArticleForm');
+    const form = document.querySelector<HTMLFormElement>('#newArticleForm');
+    const submitButton = document.querySelector<HTMLButtonElement>('#submitArticle');
+    const submitText = document.querySelector<HTMLSpanElement>('#submitArticleText');
+    const errorMessage = document.querySelector<HTMLParagraphElement>('#newArticleError');
+    const statusMessage = document.querySelector<HTMLParagraphElement>('#articleFormStatus');
+
+    function closeDialog() {
+      dialog?.close();
+    }
+
+    function showArticleError(message: string) {
+      if (!errorMessage) return;
+      errorMessage.textContent = message;
+      errorMessage.classList.remove('hidden');
+    }
+
+    openButton?.addEventListener('click', () => dialog?.showModal());
+    closeButton?.addEventListener('click', closeDialog);
+    cancelButton?.addEventListener('click', closeDialog);
+    dialog?.addEventListener('click', (event) => {
+      if (event.target === dialog) closeDialog();
+    });
+
+    form?.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      if (!form || !submitButton || !submitText || !errorMessage || !statusMessage) return;
+
+      errorMessage.textContent = '';
+      errorMessage.classList.add('hidden');
+      statusMessage.textContent = '';
+      statusMessage.classList.add('hidden');
+      submitButton.disabled = true;
+      submitText.textContent = 'Creating…';
+
+      try {
+        const formData = new FormData(form);
+        const title = String(formData.get('title') ?? '').trim();
+        const slug = String(formData.get('slug') ?? '').trim();
+        const category = String(formData.get('category') ?? '').trim();
+        const content = String(formData.get('content') ?? '').trim();
+        const supabase = getBrowserClient();
+        const { error } = await supabase.from('blogs').insert({ title, slug, category, content });
+
+        if (error) throw error;
+
+        statusMessage.textContent = 'Article created. Refreshing the article list…';
+        statusMessage.className = 'rounded-xl border border-emerald-400/20 bg-emerald-400/[0.07] px-4 py-3 text-sm text-emerald-200';
+        closeDialog();
+        window.location.reload();
+      } catch (error) {
+        console.error('Failed to create blog article:', error);
+        showArticleError(error instanceof Error ? error.message : 'Unable to create the article. Please try again.');
+      } finally {
+        submitButton.disabled = false;
+        submitText.textContent = 'Create Article';
+      }
+    });
+  </script>
+</AdminLayout>

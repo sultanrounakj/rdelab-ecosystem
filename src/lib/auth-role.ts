@@ -16,5 +16,8 @@ export function getDashboardPath(profileRole: unknown, metadataRole: unknown) {
       ? metadataRole
       : 'genz';
 
-  return role === 'super_admin' ? '/dashboard/admin' : `/dashboard/${role}`;
+  if (role === 'super_admin' || role === 'admin') return '/admin';
+  if (role === 'genz') return '/social';
+  if (role === 'student') return '/dashboard';
+  return '/workspace';
 }

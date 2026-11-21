@@ -33,11 +33,14 @@ type LeadRow = {
   client_id: string | null;
   name: string;
   email: string;
+  phone?: string | null;
   source: string | null;
   status: string;
   company: string | null;
   country: string | null;
   service: string | null;
+  education?: string | null;
+  interested_course?: string | null;
   budget: string | null;
   message: string | null;
   created_at: string;
@@ -72,6 +75,18 @@ type ScholarshipRow = {
   amount: string;
   country_code: string | null;
   deadline: string;
+  source?: string | null;
+  status?: string;
+  created_at: string;
+};
+
+type InstitutionRow = {
+  id: string;
+  name: string;
+  type: string;
+  location: string;
+  source: string;
+  status: string;
   created_at: string;
 };
 
@@ -107,6 +122,17 @@ type BlogRow = {
   author_title?: string | null;
   published_at?: string | null;
   created_at: string;
+};
+
+type WebsitePageRow = {
+  slug: string;
+  hero_title: string;
+  hero_desc: string;
+  meta_title: string;
+  meta_desc: string;
+  meta_keywords: string;
+  updated_at: string;
+  updated_by: string | null;
 };
 
 type AIChatRow = {
@@ -273,6 +299,8 @@ export interface Database {
           amount: string;
           country_code?: string | null;
           deadline: string;
+          source?: string | null;
+          status?: string;
           created_at?: string;
         },
         Partial<{
@@ -282,8 +310,15 @@ export interface Database {
           amount: string;
           country_code: string | null;
           deadline: string;
+          source: string | null;
+          status: string;
           created_at: string;
         }>
+      >;
+      institutions: TableDefinition<
+        InstitutionRow,
+        Partial<InstitutionRow>,
+        Partial<InstitutionRow>
       >;
       verticals: TableDefinition<
         VerticalRow,
@@ -306,6 +341,11 @@ export interface Database {
       >;
       blogs: TableDefinition<BlogRow, Partial<BlogRow>, Partial<BlogRow>>;
       posts: TableDefinition<BlogRow, Partial<BlogRow>, Partial<BlogRow>>;
+      website_pages: TableDefinition<
+        WebsitePageRow,
+        Partial<WebsitePageRow>,
+        Partial<WebsitePageRow>
+      >;
       ai_chats: TableDefinition<AIChatRow, Partial<AIChatRow>, Partial<AIChatRow>>;
       agreements: TableDefinition<
         AgreementRow,

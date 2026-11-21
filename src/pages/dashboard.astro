@@ -1,0 +1,5 @@
+---
+export const prerender = false;
+
+return Astro.rewrite(`/dashboard/student${Astro.url.search}`);
+---
