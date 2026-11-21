@@ -4,6 +4,12 @@ import type { Database } from '../types/supabase';
 type BlogRow = Database['public']['Tables']['blogs']['Row'];
 type BlogTable = 'blogs' | 'posts';
 
+export type AdminBlogPage = {
+  rows: BlogRow[];
+  count: number;
+  table: BlogTable;
+};
+
 export type BlogPost = {
   slug: string;
   title: string;
@@ -49,6 +55,59 @@ async function listFromTable(
     });
   }
   return legacy;
+}
+
+async function pageFromTable(
+  supabase: SupabaseClient<Database>,
+  table: BlogTable,
+  from: number,
+  to: number,
+): Promise<AdminBlogPage | null> {
+  const ordered = await supabase
+    .from(table)
+    .select('*', { count: 'exact' })
+    .order('created_at', { ascending: false })
+    .range(from, to);
+
+  if (ordered.error) {
+    if (isMissingTable(ordered.error)) return null;
+    if (!isMissingColumn(ordered.error, 'created_at')) throw ordered.error;
+
+    const legacy = await supabase
+      .from(table)
+      .select('*', { count: 'exact' })
+      .range(from, to);
+    if (legacy.error) {
+      if (isMissingTable(legacy.error)) return null;
+      throw legacy.error;
+    }
+
+    legacy.data.sort((a, b) => {
+      const dateA = Date.parse(a.published_at || a.created_at || '');
+      const dateB = Date.parse(b.published_at || b.created_at || '');
+      return (Number.isNaN(dateB) ? 0 : dateB) - (Number.isNaN(dateA) ? 0 : dateA);
+    });
+
+    return { rows: legacy.data, count: legacy.count ?? 0, table };
+  }
+
+  return { rows: ordered.data ?? [], count: ordered.count ?? 0, table };
+}
+
+export async function fetchAdminBlogPage(
+  supabase: SupabaseClient<Database>,
+  page: number,
+  pageSize: number,
+): Promise<AdminBlogPage> {
+  const from = (page - 1) * pageSize;
+  const to = from + pageSize - 1;
+  const blogs = await pageFromTable(supabase, 'blogs', from, to);
+  if (blogs) return blogs;
+
+  const posts = await pageFromTable(supabase, 'posts', from, to);
+  if (posts) return posts;
+
+  throw new Error('Neither the blogs nor posts table is available.');
 }
 
 async function postFromTable(

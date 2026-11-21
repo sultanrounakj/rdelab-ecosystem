@@ -19,6 +19,9 @@ const activeView: DirectoryView = Object.hasOwn(directoryViews, requestedView)
   ? requestedView as DirectoryView
   : 'institutions';
 const page = directoryViews[activeView];
+const searchQuery = (Astro.url.searchParams.get('q') ?? '').trim().slice(0, 100);
+const requestedPage = Math.max(1, Number.parseInt(Astro.url.searchParams.get('page') ?? '1', 10) || 1);
+const pageSize = 20;
 
 type Institution = {
   id: string;
@@ -52,16 +55,32 @@ let institutions: Institution[] = [];
 let scholarships: Scholarship[] = [];
 let clients: B2BClient[] = [];
 let loadError: string | null = null;
+let clientQueryFailed = false;
+let totalRecords = 0;
+let currentPage = requestedPage;
 
 try {
   if (activeView === 'institutions') {
-    const { data, error } = await supabase
-      .from('institutions')
-      .select('id, name, type, location, source, status')
-      .order('name', { ascending: true });
+    const fetchInstitutionsPage = async (targetPage: number) => {
+      let query = supabase
+        .from('institutions')
+        .select('id, name, type, location, source, status', { count: 'exact' });
+      if (searchQuery) query = query.ilike('name', `%${searchQuery}%`);
+      return query
+        .order('name', { ascending: true })
+        .range((targetPage - 1) * pageSize, targetPage * pageSize - 1);
+    };
 
-    if (error) throw error;
-    institutions = data;
+    let result = await fetchInstitutionsPage(currentPage);
+    if (result.error) throw result.error;
+    totalRecords = result.count ?? 0;
+    const totalPages = Math.max(1, Math.ceil(totalRecords / pageSize));
+    if (currentPage > totalPages) {
+      currentPage = totalPages;
+      result = await fetchInstitutionsPage(currentPage);
+      if (result.error) throw result.error;
+    }
+    institutions = result.data;
   } else if (activeView === 'scholarships') {
     const { data, error } = await supabase
       .from('scholarships')
@@ -75,7 +94,7 @@ try {
     const { data, error } = await supabase
       .from('profiles')
       .select('id, full_name, email, country_code, created_at')
-      .eq('role', 'client')
+      .or('role.eq.client,role.eq.b2b')
       .order('created_at', { ascending: false });
 
     if (error) throw error;
@@ -83,17 +102,26 @@ try {
   }
 } catch (error) {
   console.error(`Failed to load admin directory view "${activeView}":`, error);
-  loadError = activeView === 'institutions'
-    ? 'Institutions could not be loaded. Confirm the admin directory migration is applied, then refresh.'
-    : activeView === 'scholarships'
-      ? 'Pending scholarships could not be loaded. Confirm the scholarship status migration and admin permissions are in place.'
-      : 'B2B clients could not be loaded. Please refresh the page or contact your database administrator.';
+  if (activeView === 'b2b-clients') {
+    clientQueryFailed = true;
+  } else {
+    loadError = activeView === 'institutions'
+      ? 'Institutions could not be loaded. Confirm the admin directory migration is applied, then refresh.'
+      : 'Pending scholarships could not be loaded. Confirm the scholarship status migration and admin permissions are in place.';
+  }
 }
 
 function formatDate(value: string) {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return 'Date unavailable';
   return new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }).format(date);
+}
+
+const totalPages = activeView === 'institutions' ? Math.max(1, Math.ceil(totalRecords / pageSize)) : 1;
+function getInstitutionPageHref(targetPage: number) {
+  const params = new URLSearchParams({ view: 'institutions', page: String(targetPage) });
+  if (searchQuery) params.set('q', searchQuery);
+  return `/admin/directory?${params.toString()}`;
 }
 ---
 
@@ -138,15 +166,24 @@ function formatDate(value: string) {
       <p class="rounded-xl border border-red-400/20 bg-red-400/[0.07] px-4 py-3 text-sm text-red-200" role="alert">{loadError}</p>
     ) : activeView === 'institutions' ? (
       <section class="overflow-hidden rounded-2xl border border-white/[0.08] bg-[#141a27]" aria-label="Institutions">
-        <div class="flex items-center justify-between border-b border-white/[0.07] px-5 py-4">
+        <div class="flex flex-col gap-4 border-b border-white/[0.07] px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h2 class="text-sm font-bold text-white">Education Institutions</h2>
             <p class="mt-1 text-xs text-slate-500">Providers in the directory</p>
           </div>
-          <span class="rounded-full border border-white/[0.08] bg-white/[0.04] px-2.5 py-1 text-[10px] font-bold text-slate-400">{institutions.length} records</span>
+          <div class="flex flex-wrap items-center gap-3">
+            <form method="get" action="/admin/directory" class="flex gap-2">
+              <input type="hidden" name="view" value="institutions" />
+              <label class="sr-only" for="institutionSearch">Search institutions by name</label>
+              <input id="institutionSearch" name="q" value={searchQuery} type="search" placeholder="Search by name" class="w-48 rounded-lg border border-white/[0.1] bg-[#0d111a] px-3 py-2 text-xs text-slate-200 outline-none placeholder:text-slate-600 focus:border-indigo-400/40" />
+              <button type="submit" class="rounded-lg border border-white/[0.1] px-3 py-2 text-xs font-bold text-slate-300 transition hover:bg-white/[0.05]">Search</button>
+            </form>
+            <span class="rounded-full border border-white/[0.08] bg-white/[0.04] px-2.5 py-1 text-[10px] font-bold text-slate-400">{totalRecords} records</span>
+          </div>
         </div>
+        <p id="institutionActionStatus" class="hidden mx-5 mt-4 rounded-lg border px-3 py-2 text-xs" role="status"></p>
         {institutions.length === 0 ? (
-          <p class="px-5 py-10 text-center text-sm text-slate-400">No institutions have been added yet.</p>
+          <p class="px-5 py-10 text-center text-sm text-slate-400">{searchQuery ? 'No institutions match your search.' : 'No institutions have been added yet.'}</p>
         ) : (
           <div class="overflow-x-auto">
             <table class="w-full min-w-[760px] text-left">
@@ -159,18 +196,32 @@ function formatDate(value: string) {
               </tr></thead>
               <tbody class="divide-y divide-white/[0.06]">
                 {institutions.map((institution) => (
-                  <tr class="transition hover:bg-white/[0.025]">
+                  <tr data-institution-row={institution.id} class="transition hover:bg-white/[0.035]">
                     <th scope="row" class="px-5 py-4 text-sm font-bold text-slate-100">{institution.name}</th>
                     <td class="px-4 py-4 text-xs text-slate-300">{institution.type || '—'}</td>
                     <td class="px-4 py-4 text-xs text-slate-400">{institution.location || '—'}</td>
                     <td class="px-4 py-4 text-xs text-slate-400">{institution.source || '—'}</td>
-                    <td class="px-5 py-4"><span class="rounded-lg border border-white/[0.08] bg-white/[0.03] px-2.5 py-1 text-[10px] font-bold text-slate-300">{institution.status}</span></td>
+                    <td class="px-5 py-4">
+                      <div class="flex items-center gap-2">
+                        <span data-institution-status class="rounded-lg border border-white/[0.08] bg-white/[0.03] px-2.5 py-1 text-[10px] font-bold text-slate-300">{institution.status}</span>
+                        {institution.status.toLowerCase() === 'pending' && (
+                          <button type="button" data-approve-institution={institution.id} class="rounded-lg border border-emerald-400/20 bg-emerald-400/[0.07] px-2.5 py-1 text-[10px] font-bold text-emerald-300 transition hover:bg-emerald-400/15 disabled:cursor-wait disabled:opacity-60">Approve</button>
+                        )}
+                      </div>
+                    </td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
         )}
+        <div class="flex items-center justify-between border-t border-white/[0.07] px-5 py-4">
+          <p class="text-xs text-slate-500">Page {currentPage} of {totalPages}</p>
+          <div class="flex gap-2">
+            <a href={getInstitutionPageHref(Math.max(1, currentPage - 1))} aria-disabled={currentPage <= 1 ? 'true' : undefined} class:list={['rounded-lg border px-3 py-2 text-xs font-bold transition', currentPage <= 1 ? 'pointer-events-none border-white/[0.05] text-slate-600' : 'border-white/[0.1] text-slate-300 hover:bg-white/[0.05]']}>Previous</a>
+            <a href={getInstitutionPageHref(Math.min(totalPages, currentPage + 1))} aria-disabled={currentPage >= totalPages ? 'true' : undefined} class:list={['rounded-lg border px-3 py-2 text-xs font-bold transition', currentPage >= totalPages ? 'pointer-events-none border-white/[0.05] text-slate-600' : 'border-white/[0.1] text-slate-300 hover:bg-white/[0.05]']}>Next</a>
+          </div>
+        </div>
       </section>
     ) : activeView === 'scholarships' ? (
       <section class="overflow-hidden rounded-2xl border border-white/[0.08] bg-[#141a27]" aria-label="Pending scholarships">
@@ -227,7 +278,12 @@ function formatDate(value: string) {
           <span class="rounded-full border border-white/[0.08] bg-white/[0.04] px-2.5 py-1 text-[10px] font-bold text-slate-400">{clients.length} clients</span>
         </div>
         {clients.length === 0 ? (
-          <p class="px-5 py-10 text-center text-sm text-slate-400">No B2B client profiles were found.</p>
+          <div class="px-5 py-10 text-center">
+            <p class="text-sm font-bold text-slate-200">No B2B clients found</p>
+            <p class="mt-2 text-xs text-slate-500">
+              {clientQueryFailed ? 'Client records could not be retrieved right now. Refresh the page to try again.' : 'Business profiles will appear here when available.'}
+            </p>
+          </div>
         ) : (
           <div class="overflow-x-auto">
             <table class="w-full min-w-[700px] text-left">
@@ -253,6 +309,50 @@ function formatDate(value: string) {
       </section>
     )}
   </div>
+
+  {activeView === 'institutions' && (
+    <script>
+      import { getBrowserClient } from '../../lib/supabase';
+
+      const buttons = document.querySelectorAll<HTMLButtonElement>('[data-approve-institution]');
+      const status = document.querySelector<HTMLParagraphElement>('#institutionActionStatus');
+
+      buttons.forEach((button) => {
+        button.addEventListener('click', async () => {
+          const institutionId = button.dataset.approveInstitution;
+          if (!institutionId || !status) return;
+
+          button.disabled = true;
+          status.classList.add('hidden');
+
+          try {
+            const { data, error } = await getBrowserClient()
+              .from('institutions')
+              .update({ status: 'approved' })
+              .eq('id', institutionId)
+              .eq('status', 'pending')
+              .select('id')
+              .maybeSingle();
+
+            if (error) throw error;
+            if (!data) throw new Error('This institution is no longer pending. Refresh to see the latest status.');
+
+            const row = button.closest('[data-institution-row]');
+            const statusBadge = row?.querySelector<HTMLElement>('[data-institution-status]');
+            if (statusBadge) statusBadge.textContent = 'approved';
+            button.remove();
+            status.textContent = 'Institution approved.';
+            status.className = 'mx-5 mt-4 rounded-lg border border-emerald-400/20 bg-emerald-400/[0.07] px-3 py-2 text-xs text-emerald-200';
+          } catch (error) {
+            console.error('Failed to approve institution:', error);
+            status.textContent = error instanceof Error ? error.message : 'Unable to approve institution.';
+            status.className = 'mx-5 mt-4 rounded-lg border border-red-400/20 bg-red-400/[0.07] px-3 py-2 text-xs text-red-200';
+            button.disabled = false;
+          }
+        });
+      });
+    </script>
+  )}
 
   {activeView === 'scholarships' && (
     <script>
