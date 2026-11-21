@@ -4,6 +4,11 @@ import type { Database } from '../types/supabase';
 
 const SUPABASE_REQUEST_TIMEOUT_MS = 15_000;
 
+interface SupabaseEnvironment {
+  PUBLIC_SUPABASE_URL?: string;
+  PUBLIC_SUPABASE_ANON_KEY?: string;
+}
+
 const fetchWithTimeout: typeof fetch = async (input, init) => {
   const controller = new AbortController();
   const requestSignal = init?.signal ?? (input instanceof Request ? input.signal : undefined);
@@ -59,9 +64,14 @@ const fetchWithTimeout: typeof fetch = async (input, init) => {
   return new Response(body, response);
 };
 
-function getSupabaseCredentials() {
-  const url = import.meta.env.PUBLIC_SUPABASE_URL;
-  const anonKey = import.meta.env.PUBLIC_SUPABASE_ANON_KEY;
+function getSupabaseCredentials(runtimeEnv?: SupabaseEnvironment) {
+  const browserConfig = typeof document === 'undefined' ? undefined : document.body?.dataset;
+  const url = runtimeEnv?.PUBLIC_SUPABASE_URL
+    || import.meta.env.PUBLIC_SUPABASE_URL
+    || browserConfig?.supabaseUrl;
+  const anonKey = runtimeEnv?.PUBLIC_SUPABASE_ANON_KEY
+    || import.meta.env.PUBLIC_SUPABASE_ANON_KEY
+    || browserConfig?.supabaseAnonKey;
 
   if (!url || !anonKey) {
     throw new Error('Missing PUBLIC_SUPABASE_URL or PUBLIC_SUPABASE_ANON_KEY environment variable.');
@@ -81,8 +91,9 @@ export function getServerClient(
   request: Request,
   cookies: APIContext['cookies'],
   responseHeaders?: Record<string, string>,
+  runtimeEnv?: SupabaseEnvironment,
 ) {
-  const { url, anonKey } = getSupabaseCredentials();
+  const { url, anonKey } = getSupabaseCredentials(runtimeEnv);
 
   return createServerClient<Database>(url, anonKey, {
     global: { fetch: fetchWithTimeout },

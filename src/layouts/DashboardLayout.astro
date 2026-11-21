@@ -1,4 +1,5 @@
 ---
+import { env } from 'cloudflare:workers';
 import '../styles/global.css';
 import Sidebar from '../components/Sidebar.astro';
 import TopHeader from '../components/TopHeader.astro';
@@ -22,6 +23,8 @@ const userName = typeof metadataName === 'string' && metadataName.trim()
   ? metadataName.trim()
   : userEmail || 'Account';
 const userInitial = userName.charAt(0).toUpperCase();
+const supabaseUrl = env.PUBLIC_SUPABASE_URL || import.meta.env.PUBLIC_SUPABASE_URL || '';
+const supabaseAnonKey = env.PUBLIC_SUPABASE_ANON_KEY || import.meta.env.PUBLIC_SUPABASE_ANON_KEY || '';
 const origin = Astro.site?.origin ?? 'https://rdelab.in';
 const canonicalURL = new URL(Astro.url.pathname, origin);
 const pageTitle = /\|\s*Rdelab(?:\s+Ecosystem|\s+Technologies)?$/i.test(title)
@@ -55,7 +58,11 @@ const imageURL = new URL('/og-image.png', origin);
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   </head>
-  <body class="bg-brand-bg text-brand-text font-sans antialiased flex h-[100dvh] overflow-hidden">
+  <body
+    class="bg-brand-bg text-brand-text font-sans antialiased flex h-[100dvh] overflow-hidden"
+    data-supabase-url={supabaseUrl}
+    data-supabase-anon-key={supabaseAnonKey}
+  >
     
     <Sidebar role={role} userName={userName} userEmail={userEmail} userInitial={userInitial} />
 

@@ -110,7 +110,7 @@ import PublicNav from '../components/PublicNav.astro';
           <div>
             <div class="flex justify-between items-center mb-1.5">
               <label class="block text-sm font-semibold text-gray-700">Password</label>
-              <a href="#" class="text-xs font-bold text-brand-primary hover:underline">Forgot?</a>
+              <a href="/forgot-password" class="text-xs font-bold text-brand-primary hover:underline">Forgot?</a>
             </div>
             <input name="password" type="password" autocomplete="current-password" required placeholder="••••••••" class="w-full bg-white border border-gray-300 rounded-xl px-4 py-3.5 text-sm focus:outline-none focus:border-brand-primary focus:ring-4 focus:ring-brand-primary/10 transition-all shadow-sm" />
           </div>
@@ -121,6 +121,7 @@ import PublicNav from '../components/PublicNav.astro';
           </button>
         </form>
         <p id="loginError" class="hidden mt-4 rounded-xl border border-red-100 bg-red-50 px-4 py-3 text-sm font-medium text-red-700" role="alert"></p>
+        <p id="loginSuccess" class="hidden mt-4 rounded-xl border border-emerald-100 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-700" role="status"></p>
 
         <p class="text-center text-sm text-gray-500 mt-8 font-medium">
           Don't have an account? <a href="/signup" class="text-brand-primary font-bold hover:underline ml-1">Sign up</a>
@@ -135,6 +136,7 @@ import PublicNav from '../components/PublicNav.astro';
 
     const loginForm = document.querySelector<HTMLFormElement>('#loginForm');
     const loginError = document.querySelector<HTMLParagraphElement>('#loginError');
+    const loginSuccess = document.querySelector<HTMLParagraphElement>('#loginSuccess');
     const submitButton = loginForm?.querySelector<HTMLButtonElement>('button[type="submit"]');
     const submitText = document.querySelector<HTMLSpanElement>('#loginSubmitText');
     let supabase: ReturnType<typeof getBrowserClient> | null = null;
@@ -156,6 +158,11 @@ import PublicNav from '../components/PublicNav.astro';
     }
 
     const callbackError = new URLSearchParams(window.location.search).get('authError');
+    if (new URLSearchParams(window.location.search).get('passwordReset') === 'success' && loginSuccess) {
+      loginSuccess.textContent = 'Your password has been updated. You can now log in.';
+      loginSuccess.classList.remove('hidden');
+    }
+
     if (callbackError) {
       showLoginError(
         callbackError === 'provider'
@@ -170,6 +177,7 @@ import PublicNav from '../components/PublicNav.astro';
 
       loginError.textContent = '';
       loginError.classList.add('hidden');
+      loginSuccess?.classList.add('hidden');
 
       const formData = new FormData(loginForm);
       const email = String(formData.get('email') ?? '').trim();

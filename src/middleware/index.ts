@@ -1,3 +1,4 @@
+import { env } from 'cloudflare:workers';
 import { defineMiddleware } from 'astro:middleware';
 import { getServerClient } from '../lib/supabase';
 
@@ -69,7 +70,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
   const authResponseHeaders: Record<string, string> = {};
   let supabase: ReturnType<typeof getServerClient>;
   try {
-    supabase = getServerClient(context.request, context.cookies, authResponseHeaders);
+    supabase = getServerClient(context.request, context.cookies, authResponseHeaders, env);
   } catch (error) {
     console.error('Unable to initialize Supabase:', error);
     if (isPublicContent) return withResponsePolicy(await next());

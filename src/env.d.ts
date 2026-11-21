@@ -5,6 +5,11 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Database } from './types/supabase';
 
 declare global {
+  interface Env {
+    PUBLIC_SUPABASE_URL: string;
+    PUBLIC_SUPABASE_ANON_KEY: string;
+  }
+
   interface ImportMetaEnv {
     readonly PUBLIC_ADSENSE_ENABLED?: string;
     readonly PUBLIC_ADSENSE_CLIENT_ID?: string;

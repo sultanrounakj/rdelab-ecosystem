@@ -1,4 +1,5 @@
 ---
+import { env } from 'cloudflare:workers';
 import '../styles/global.css';
 
 export interface Props {
@@ -15,6 +16,8 @@ const {
   noindex = false,
 } = Astro.props;
 
+const supabaseUrl = env.PUBLIC_SUPABASE_URL || import.meta.env.PUBLIC_SUPABASE_URL || '';
+const supabaseAnonKey = env.PUBLIC_SUPABASE_ANON_KEY || import.meta.env.PUBLIC_SUPABASE_ANON_KEY || '';
 const origin = Astro.site?.origin ?? 'https://rdelab.in';
 const canonicalURL = new URL(Astro.url.pathname, origin);
 const imageURL = new URL(image, origin);
@@ -81,7 +84,11 @@ const structuredData = JSON.stringify({
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   </head>
-  <body class="min-h-screen relative overflow-x-hidden">
+  <body
+    class="min-h-screen relative overflow-x-hidden"
+    data-supabase-url={supabaseUrl}
+    data-supabase-anon-key={supabaseAnonKey}
+  >
     <div class="fixed top-[-10%] left-[-10%] w-[40%] h-[40%] bg-brand-primary/10 rounded-full blur-[100px] pointer-events-none -z-10"></div>
     <div class="fixed bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-brand-secondary/10 rounded-full blur-[100px] pointer-events-none -z-10"></div>
     
