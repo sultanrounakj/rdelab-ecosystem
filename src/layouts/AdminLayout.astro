@@ -232,8 +232,9 @@ const navigation = [
             <div class="absolute right-0 top-full mt-2 w-64 rounded-2xl border border-white/10 bg-[#151b28] p-3 shadow-2xl">
               <p class="truncate px-2 py-1 text-xs font-bold text-white">{userName}</p>
               <p class="truncate px-2 pb-3 text-[11px] text-slate-400">{userEmail}</p>
-              <button id="adminLogoutButton" type="button" class="w-full rounded-lg border border-red-400/10 px-3 py-2 text-left text-xs font-bold text-red-300 transition hover:bg-red-400/10">Log out</button>
-              <p id="adminLogoutError" class="hidden px-2 pt-2 text-[11px] text-red-300" role="alert"></p>
+              <form method="post" action="/api/logout">
+                <button type="submit" class="w-full rounded-lg border border-red-400/10 px-3 py-2 text-left text-xs font-bold text-red-300 transition hover:bg-red-400/10">Log out</button>
+              </form>
             </div>
           </details>
         </div>
@@ -304,8 +305,6 @@ const navigation = [
     </aside>
 
     <script>
-      import { getBrowserClient } from '../lib/supabase';
-
       const sidebar = document.querySelector<HTMLElement>('#adminSidebar');
       const menuButton = document.querySelector<HTMLButtonElement>('#adminMenuButton');
       const sidebarBackdrop = document.querySelector<HTMLButtonElement>('#adminSidebarBackdrop');
@@ -374,27 +373,6 @@ const navigation = [
         }
       });
 
-      const logoutButton = document.querySelector<HTMLButtonElement>('#adminLogoutButton');
-      const logoutError = document.querySelector<HTMLParagraphElement>('#adminLogoutError');
-      logoutButton?.addEventListener('click', async () => {
-        if (!logoutButton || !logoutError) return;
-        logoutButton.disabled = true;
-        logoutButton.textContent = 'Logging out…';
-        logoutError.textContent = '';
-        logoutError.classList.add('hidden');
-
-        try {
-          const { error } = await getBrowserClient().auth.signOut();
-          if (error) throw error;
-          window.location.assign('/login');
-        } catch (error) {
-          console.error('Admin sign-out failed:', error);
-          logoutButton.disabled = false;
-          logoutButton.textContent = 'Log out';
-          logoutError.textContent = error instanceof Error ? error.message : 'Unable to log out. Please try again.';
-          logoutError.classList.remove('hidden');
-        }
-      });
     </script>
   </body>
 </html>

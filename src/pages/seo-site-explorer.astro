@@ -84,7 +84,9 @@ const explorerSchema = JSON.stringify({
         <div id="explorer-account-actions" hidden class="ml-auto flex shrink-0 items-center gap-2">
           <span id="explorer-account-avatar" class="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-indigo-500 to-orange-400 text-xs font-extrabold text-white" aria-hidden="true">A</span>
           <span id="explorer-account-name" class="hidden max-w-28 truncate text-xs font-bold text-slate-700 md:inline"></span>
-          <button id="explorer-sign-out" type="button" class="rounded-lg border border-slate-200 px-3 py-2 text-xs font-bold text-slate-600 transition hover:border-red-200 hover:text-red-600">Log Out</button>
+          <form method="post" action="/api/logout">
+            <button type="submit" class="rounded-lg border border-slate-200 px-3 py-2 text-xs font-bold text-slate-600 transition hover:border-red-200 hover:text-red-600">Log Out</button>
+          </form>
         </div>
       </div>
     </header>

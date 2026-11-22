@@ -25,35 +25,8 @@ const { role, userName, userEmail, userInitial } = Astro.props;
       <div class="w-9 h-9 rounded-full bg-gradient-to-tr from-brand-primary to-brand-secondary flex items-center justify-center text-white font-bold">{userInitial}</div>
       <span class="text-sm font-bold hidden sm:block max-w-40 truncate">{userName}</span>
     </div>
-    <button id="logoutButton" type="button" class="rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs font-bold text-gray-600 transition hover:border-red-200 hover:bg-red-50 hover:text-red-600 disabled:cursor-wait disabled:opacity-60">Log out</button>
-    <span id="logoutError" class="hidden max-w-48 text-xs text-red-600" role="alert"></span>
+    <form method="post" action="/api/logout">
+      <button type="submit" class="rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs font-bold text-gray-600 transition hover:border-red-200 hover:bg-red-50 hover:text-red-600">Log out</button>
+    </form>
   </div>
 </header>
-
-<script>
-  import { getBrowserClient } from '../lib/supabase';
-
-  const supabase = getBrowserClient();
-  const logoutButton = document.querySelector<HTMLButtonElement>('#logoutButton');
-  const logoutError = document.querySelector<HTMLSpanElement>('#logoutError');
-
-  logoutButton?.addEventListener('click', async () => {
-    if (!logoutButton || !logoutError) return;
-
-    logoutButton.disabled = true;
-    logoutButton.textContent = 'Logging out...';
-    logoutError.textContent = '';
-    logoutError.classList.add('hidden');
-
-    try {
-      const { error } = await supabase.auth.signOut();
-      if (error) throw error;
-      window.location.href = '/login';
-    } catch (error) {
-      logoutButton.disabled = false;
-      logoutButton.textContent = 'Log out';
-      logoutError.textContent = error instanceof Error ? error.message : 'Unable to log out. Please try again.';
-      logoutError.classList.remove('hidden');
-    }
-  });
-</script>

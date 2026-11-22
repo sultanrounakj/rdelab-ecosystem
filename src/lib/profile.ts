@@ -27,7 +27,7 @@ export async function getOrCreateProfileRole(client: ProfileClient, user: User):
       .select('role')
       .eq('id', user.id)
       .maybeSingle();
-    if (error) {
+    if (error && error.code !== 'PGRST116') {
       console.error('Profile lookup failed:', error);
       throw new ProfileLoadError();
     }

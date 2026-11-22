@@ -92,7 +92,6 @@ const guestActions = document.querySelector<HTMLElement>('#explorer-guest-action
 const accountActions = document.querySelector<HTMLElement>('#explorer-account-actions');
 const accountAvatar = document.querySelector<HTMLElement>('#explorer-account-avatar');
 const accountName = document.querySelector<HTMLElement>('#explorer-account-name');
-const signOutButton = document.querySelector<HTMLButtonElement>('#explorer-sign-out');
 
 let activeView = 'site.overview';
 let activeRange = '30d';
@@ -1596,26 +1595,6 @@ function initialize() {
   });
   document.querySelector<HTMLButtonElement>('#add-project')?.addEventListener('click', () => {
     document.querySelector<HTMLDialogElement>('#project-dialog')?.showModal();
-  });
-  signOutButton?.addEventListener('click', async () => {
-    if (!browserSupabase || !scanUserId) return;
-    signOutButton.disabled = true;
-    signOutButton.setAttribute('aria-busy', 'true');
-    try {
-      const { error } = await browserSupabase.auth.signOut();
-      if (error) {
-        console.error('SEO Site Explorer sign-out failed.', error);
-        setScanStatus('Could not sign out. Please try again.', true);
-        return;
-      }
-      setScanStatus('You have been signed out.', false);
-    } catch (error) {
-      console.error('SEO Site Explorer sign-out failed.', error);
-      setScanStatus('Could not sign out. Please try again.', true);
-    } finally {
-      signOutButton.disabled = false;
-      signOutButton.removeAttribute('aria-busy');
-    }
   });
   document.querySelector<HTMLButtonElement>('#close-project-dialog')?.addEventListener('click', () => {
     document.querySelector<HTMLDialogElement>('#project-dialog')?.close();
