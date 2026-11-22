@@ -1,6 +1,7 @@
 import { env } from 'cloudflare:workers';
 import { defineMiddleware } from 'astro:middleware';
 import { getDashboardPath } from '../lib/auth-role';
+import { getOrCreateProfileRole } from '../lib/profile';
 import { getServerClient } from '../lib/supabase';
 
 const PRIVATE_CACHE_CONTROL = 'private, no-store, max-age=0';
@@ -137,29 +138,17 @@ export const onRequest = defineMiddleware(async (context, next) => {
   context.locals.user = user;
 
   if (allowedRoles) {
+    let profileRole;
     try {
-      const { data: profile, error: roleError } = await supabase
-        .from('profiles')
-        .select('role')
-        .eq('id', user.id)
-        .maybeSingle();
-
-      if (roleError) {
-        console.error('Unable to verify dashboard role:', roleError);
-        return withAuthHeaders(authUnavailableResponse());
-      }
-
-      if (!profile?.role) {
-        return withAuthHeaders(context.redirect('/login?authError=profile'));
-      }
-
-      context.locals.userRole = profile.role;
-      if (!allowedRoles.includes(profile.role)) {
-        return withAuthHeaders(context.redirect(getDashboardPath(profile.role, user.user_metadata?.role)));
-      }
+      profileRole = await getOrCreateProfileRole(supabase, user);
     } catch (error) {
-      console.error('Unable to verify dashboard role:', error);
-      return withAuthHeaders(authUnavailableResponse());
+      console.error('Unable to load dashboard profile:', error);
+      return withAuthHeaders(context.redirect('/login?authError=profile'));
+    }
+
+    context.locals.userRole = profileRole;
+    if (!allowedRoles.includes(profileRole)) {
+      return withAuthHeaders(context.redirect(getDashboardPath(profileRole, user.user_metadata?.role)));
     }
   }
 

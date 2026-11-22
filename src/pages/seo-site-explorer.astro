@@ -73,11 +73,18 @@ const explorerSchema = JSON.stringify({
         <div class="hidden items-center gap-2 sm:flex">
           <label for="project-select" class="sr-only">Project</label>
           <select id="project-select" class="max-w-36 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700 outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100">
-            <option value="rdelab">Rdelab</option>
-            <option value="therounak">Therounak · Add domain</option>
-            <option value="iconi">Iconi · Add domain</option>
+            <option value="">No project selected</option>
           </select>
-          <button id="add-project" type="button" class="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-600 transition hover:border-indigo-300 hover:text-indigo-700">+ Project</button>
+          <button id="add-project" type="button" class="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-600 transition hover:border-indigo-300 hover:text-indigo-700">+ Add a project</button>
+        </div>
+        <nav id="explorer-guest-actions" aria-label="Account" class="ml-auto flex shrink-0 items-center gap-1.5">
+          <a href="/login" class="rounded-lg px-3 py-2 text-xs font-bold text-slate-600 transition hover:bg-slate-100 hover:text-indigo-700">Log In</a>
+          <a href="/signup" class="rounded-lg bg-indigo-600 px-3 py-2 text-xs font-bold text-white transition hover:bg-indigo-700">Sign Up</a>
+        </nav>
+        <div id="explorer-account-actions" hidden class="ml-auto flex shrink-0 items-center gap-2">
+          <span id="explorer-account-avatar" class="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-indigo-500 to-orange-400 text-xs font-extrabold text-white" aria-hidden="true">A</span>
+          <span id="explorer-account-name" class="hidden max-w-28 truncate text-xs font-bold text-slate-700 md:inline"></span>
+          <button id="explorer-sign-out" type="button" class="rounded-lg border border-slate-200 px-3 py-2 text-xs font-bold text-slate-600 transition hover:border-red-200 hover:text-red-600">Log Out</button>
         </div>
       </div>
     </header>
@@ -92,7 +99,7 @@ const explorerSchema = JSON.stringify({
               <option value="http">http://</option>
             </select>
             <label for="target-domain" class="sr-only">Target domain or URL</label>
-            <input id="target-domain" type="text" inputmode="url" autocomplete="url" value="rdelab.in" placeholder="Enter a domain or URL" class="min-w-0 flex-1 border border-slate-200 px-3 py-3 text-sm font-semibold text-slate-800 outline-none placeholder:font-normal placeholder:text-slate-400 focus:border-indigo-500" />
+            <input id="target-domain" type="text" inputmode="url" autocomplete="url" value="" placeholder="Enter a domain or URL" class="min-w-0 flex-1 border border-slate-200 px-3 py-3 text-sm font-semibold text-slate-800 outline-none placeholder:font-normal placeholder:text-slate-400 focus:border-indigo-500" />
             <label for="scope-select" class="sr-only">Target scope</label>
             <select id="scope-select" class="max-w-32 rounded-r-xl border border-l-0 border-slate-200 bg-slate-50 px-2 text-xs font-bold text-slate-600 outline-none focus:border-indigo-500">
               <option value="subdomains">Subdomains</option>
@@ -200,7 +207,7 @@ const explorerSchema = JSON.stringify({
       <main class="min-w-0 flex-1 px-4 py-6 sm:px-6 lg:px-8">
         <header class="mb-6 flex flex-col gap-3 border-b border-slate-200 pb-5 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p id="view-breadcrumb" class="text-[10px] font-extrabold uppercase tracking-[0.18em] text-indigo-600">Website SEO Checker · Rdelab</p>
+            <p id="view-breadcrumb" class="text-[10px] font-extrabold uppercase tracking-[0.18em] text-indigo-600">Site Explorer · No project selected</p>
             <h1 id="view-title" class="mt-2 text-2xl font-extrabold tracking-tight text-slate-900 md:text-3xl">Website SEO Checker &amp; Site Explorer</h1>
             <p id="view-description" class="mt-2 max-w-3xl text-sm leading-6 text-slate-500">Run a browser-based technical site audit or explore analytics and search data sources.</p>
           </div>
@@ -264,10 +271,10 @@ const explorerSchema = JSON.stringify({
     </div>
   </dialog>
 
-  <dialog id="project-dialog" class="w-[min(94vw,440px)] rounded-2xl border border-slate-200 p-0 shadow-2xl backdrop:bg-slate-900/40">
-    <form id="project-form" class="p-6">
+  <dialog id="project-dialog" aria-labelledby="project-dialog-title" class="fixed inset-0 z-50 m-0 h-full max-h-none w-full max-w-none border-0 bg-black/50 p-4 backdrop:bg-transparent">
+    <form id="project-form" class="max-h-[calc(100dvh-2rem)] w-[min(94vw,440px)] overflow-y-auto rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl">
       <div class="flex items-start justify-between gap-4">
-        <div><h2 class="text-lg font-extrabold text-slate-900">Add a project</h2><p class="mt-1 text-sm leading-6 text-slate-500">Save a project name and website in this browser.</p></div>
+        <div><h2 id="project-dialog-title" class="text-lg font-extrabold text-slate-900">Add a project</h2><p class="mt-1 text-sm leading-6 text-slate-500">Save a project name and website in this browser.</p></div>
         <button id="close-project-dialog" type="button" class="rounded-lg p-2 text-slate-400 hover:bg-slate-100 hover:text-slate-700" aria-label="Close dialog">×</button>
       </div>
       <label for="project-name" class="mt-5 block text-xs font-bold text-slate-700">Project name</label>
@@ -278,6 +285,18 @@ const explorerSchema = JSON.stringify({
       <div class="mt-6 flex justify-end gap-2"><button id="cancel-project" type="button" class="rounded-xl border border-slate-200 px-4 py-2.5 text-xs font-bold text-slate-600">Cancel</button><button type="submit" class="rounded-xl bg-indigo-600 px-4 py-2.5 text-xs font-bold text-white">Save project</button></div>
     </form>
   </dialog>
+
+  <style>
+    #project-dialog[open] {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #project-dialog::backdrop {
+      background: transparent;
+    }
+  </style>
 
   <script>
     import '../scripts/seo-site-explorer';

@@ -121,6 +121,13 @@ import PublicNav from '../components/PublicNav.astro';
           </button>
         </form>
         <p id="loginError" class="hidden mt-4 rounded-xl border border-red-100 bg-red-50 px-4 py-3 text-sm font-medium text-red-700" role="alert"></p>
+        <div id="profileRecovery" class="hidden mt-4 rounded-2xl border border-amber-200 bg-amber-50/80 p-4 shadow-sm" role="alert" aria-live="assertive">
+          <p class="text-sm font-bold text-amber-950">Your account is signed in, but its profile could not be loaded.</p>
+          <div class="mt-3 flex flex-wrap gap-2">
+            <button id="retryProfileLoading" type="button" class="rounded-lg bg-indigo-600 px-4 py-2.5 text-xs font-bold text-white transition hover:bg-indigo-700">Retry Loading Profile</button>
+            <button id="profileSignOut" type="button" class="rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-xs font-bold text-slate-700 transition hover:bg-slate-50">Sign Out</button>
+          </div>
+        </div>
         <p id="loginSuccess" class="hidden mt-4 rounded-xl border border-emerald-100 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-700" role="status"></p>
 
         <p class="text-center text-sm text-gray-500 mt-8 font-medium">
@@ -133,18 +140,28 @@ import PublicNav from '../components/PublicNav.astro';
   <script>
     import { getBrowserClient } from '../lib/supabase';
     import { getDashboardPath } from '../lib/auth-role';
+    import { getOrCreateProfileRole, ProfileLoadError } from '../lib/profile';
 
     const loginForm = document.querySelector<HTMLFormElement>('#loginForm');
     const loginError = document.querySelector<HTMLParagraphElement>('#loginError');
     const loginSuccess = document.querySelector<HTMLParagraphElement>('#loginSuccess');
+    const profileRecovery = document.querySelector<HTMLDivElement>('#profileRecovery');
+    const retryProfileButton = document.querySelector<HTMLButtonElement>('#retryProfileLoading');
+    const profileSignOutButton = document.querySelector<HTMLButtonElement>('#profileSignOut');
     const submitButton = loginForm?.querySelector<HTMLButtonElement>('button[type="submit"]');
     const submitText = document.querySelector<HTMLSpanElement>('#loginSubmitText');
     let supabase: ReturnType<typeof getBrowserClient> | null = null;
 
     function showLoginError(message: string) {
       if (!loginError) return;
+      profileRecovery?.classList.add('hidden');
       loginError.textContent = message;
       loginError.classList.remove('hidden');
+    }
+
+    function showProfileRecovery() {
+      loginError?.classList.add('hidden');
+      profileRecovery?.classList.remove('hidden');
     }
 
     function getAuthClient() {
@@ -157,6 +174,18 @@ import PublicNav from '../components/PublicNav.astro';
       }
     }
 
+    async function continueWithAuthenticatedUser(client: ReturnType<typeof getBrowserClient>) {
+      const { data, error } = await client.auth.getUser();
+      if (error) {
+        console.error('Signed-in user verification failed:', error);
+        throw new Error('We could not verify your signed-in account. Please try again.');
+      }
+      if (!data.user) throw new Error('Your session could not be found. Please sign in again.');
+
+      const profileRole = await getOrCreateProfileRole(client, data.user);
+      window.location.assign(getDashboardPath(profileRole, data.user.user_metadata?.role));
+    }
+
     const callbackError = new URLSearchParams(window.location.search).get('authError');
     if (new URLSearchParams(window.location.search).get('passwordReset') === 'success' && loginSuccess) {
       loginSuccess.textContent = 'Your password has been updated. You can now log in.';
@@ -164,12 +193,63 @@ import PublicNav from '../components/PublicNav.astro';
     }
 
     if (callbackError) {
-      showLoginError(
-        callbackError === 'provider'
-          ? 'Google or LinkedIn could not complete sign-in. Check that the provider is enabled in Supabase, then try again.'
-          : 'We could not finish sign-in. Please try again or contact support.',
-      );
+      if (callbackError === 'profile') {
+        showProfileRecovery();
+      } else {
+        showLoginError(
+          callbackError === 'provider'
+            ? 'Google or LinkedIn could not complete sign-in. Check that the provider is enabled in Supabase, then try again.'
+            : 'We could not finish sign-in. Please try again or contact support.',
+        );
+      }
     }
+
+    retryProfileButton?.addEventListener('click', async () => {
+      const client = getAuthClient();
+      if (!client || !retryProfileButton) return;
+      retryProfileButton.disabled = true;
+      retryProfileButton.setAttribute('aria-busy', 'true');
+      if (profileSignOutButton) profileSignOutButton.disabled = true;
+      try {
+        await continueWithAuthenticatedUser(client);
+      } catch (error) {
+        if (error instanceof ProfileLoadError) {
+          showProfileRecovery();
+        } else {
+          showLoginError(error instanceof Error ? error.message : 'Unable to load your profile. Please try again.');
+        }
+      } finally {
+        retryProfileButton.disabled = false;
+        retryProfileButton.removeAttribute('aria-busy');
+        if (profileSignOutButton) profileSignOutButton.disabled = false;
+      }
+    });
+
+    profileSignOutButton?.addEventListener('click', async () => {
+      const client = getAuthClient();
+      if (!client || !profileSignOutButton) return;
+      profileSignOutButton.disabled = true;
+      profileSignOutButton.setAttribute('aria-busy', 'true');
+      if (retryProfileButton) retryProfileButton.disabled = true;
+      try {
+        const { error } = await client.auth.signOut();
+        if (error) {
+          console.error('Sign-out after profile loading failure failed:', error);
+          throw new Error('Unable to sign out. Please try again.');
+        }
+        profileRecovery?.classList.add('hidden');
+        if (loginSuccess) {
+          loginSuccess.textContent = 'You have been signed out.';
+          loginSuccess.classList.remove('hidden');
+        }
+      } catch (error) {
+        showLoginError(error instanceof Error ? error.message : 'Unable to sign out. Please try again.');
+      } finally {
+        profileSignOutButton.disabled = false;
+        profileSignOutButton.removeAttribute('aria-busy');
+        if (retryProfileButton) retryProfileButton.disabled = false;
+      }
+    });
 
     loginForm?.addEventListener('submit', async (event) => {
       event.preventDefault();
@@ -178,6 +258,7 @@ import PublicNav from '../components/PublicNav.astro';
       loginError.textContent = '';
       loginError.classList.add('hidden');
       loginSuccess?.classList.add('hidden');
+      profileRecovery?.classList.add('hidden');
 
       const formData = new FormData(loginForm);
       const email = String(formData.get('email') ?? '').trim();
@@ -194,23 +275,15 @@ import PublicNav from '../components/PublicNav.astro';
         if (error) throw error;
 
         if (!data.user) {
-          loginError.textContent = 'We could not verify your account. Please try again.';
-          loginError.classList.remove('hidden');
+          throw new Error('We could not verify your account. Please try again.');
+        }
+
+        await continueWithAuthenticatedUser(supabase);
+      } catch (error) {
+        if (error instanceof ProfileLoadError) {
+          showProfileRecovery();
           return;
         }
-
-        const { data: profile, error: profileError } = await supabase
-          .from('profiles')
-          .select('role')
-          .eq('id', data.user.id)
-          .maybeSingle();
-
-        if (profileError) {
-          throw new Error('Your account is signed in, but its profile could not be loaded. Please try again.');
-        }
-
-        window.location.assign(getDashboardPath(profile?.role, data.user.user_metadata?.role));
-      } catch (error) {
         console.error('Password sign-in failed:', error);
         const message = error instanceof Error
           ? error.message
@@ -230,6 +303,7 @@ import PublicNav from '../components/PublicNav.astro';
         if (!supabase) return;
 
         loginError?.classList.add('hidden');
+        profileRecovery?.classList.add('hidden');
         button.disabled = true;
         button.setAttribute('aria-busy', 'true');
 

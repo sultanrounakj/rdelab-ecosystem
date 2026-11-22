@@ -1,5 +1,6 @@
 import type { APIRoute } from 'astro';
 import { getDashboardPath } from '../../lib/auth-role';
+import { getOrCreateProfileRole, ProfileLoadError } from '../../lib/profile';
 
 export const prerender = false;
 
@@ -40,19 +41,16 @@ export const GET: APIRoute = async ({ url, locals, redirect }) => {
 
     if (isPasswordRecovery) return redirect('/reset-password');
 
-    const { data: profile, error: profileError } = await supabase
-      .from('profiles')
-      .select('role')
-      .eq('id', data.user.id)
-      .maybeSingle();
-
-    if (profileError) {
-      console.error('OAuth profile lookup failed:', profileError);
-      return redirect('/login?authError=profile');
+    const { data: sessionData, error: sessionError } = await supabase.auth.getUser();
+    if (sessionError || !sessionData.user) {
+      if (sessionError) console.error('OAuth session verification failed:', sessionError);
+      return redirect('/login?authError=provider');
     }
 
-    return redirect(getDashboardPath(profile?.role, data.user.user_metadata?.role));
+    const profileRole = await getOrCreateProfileRole(supabase, sessionData.user);
+    return redirect(getDashboardPath(profileRole, sessionData.user.user_metadata?.role));
   } catch (error) {
+    if (error instanceof ProfileLoadError) return redirect('/login?authError=profile');
     console.error('OAuth callback failed:', error);
     return redirect(isPasswordRecovery ? '/forgot-password?error=link' : '/login?authError=provider');
   }

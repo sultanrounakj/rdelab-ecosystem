@@ -8,7 +8,7 @@ import {
   type WebsiteScanResult,
 } from '../lib/website-scanner';
 
-type Project = { id: string; name: string; domain: string; protocol: 'http' | 'https' };
+type Project = { id: string; name: string; domain: string; protocol: 'http' | 'https'; source: 'manual' };
 type SavedPreset = {
   id: string;
   name: string;
@@ -50,11 +50,6 @@ type Preferences = {
   keywords: string[];
 };
 
-const defaultProjects: Project[] = [
-  { id: 'rdelab', name: 'Rdelab', domain: 'rdelab.in', protocol: 'https' },
-  { id: 'therounak', name: 'Therounak', domain: '', protocol: 'https' },
-  { id: 'iconi', name: 'Iconi', domain: '', protocol: 'https' },
-];
 const projectStorageKey = 'rdelab.seo-explorer.projects';
 const preferenceStorageKey = 'rdelab.seo-explorer.preferences';
 const presetStorageKey = 'rdelab.seo-explorer.presets';
@@ -93,6 +88,11 @@ const secondarySidebar = document.querySelector<HTMLElement>('#secondary-sidebar
 const mobileSidebarToggle = document.querySelector<HTMLButtonElement>('#mobile-sidebar-toggle');
 const scanHistoryNav = document.querySelector<HTMLButtonElement>('#scan-history-nav');
 const scanAuthDialog = document.querySelector<HTMLDialogElement>('#scan-auth-dialog');
+const guestActions = document.querySelector<HTMLElement>('#explorer-guest-actions');
+const accountActions = document.querySelector<HTMLElement>('#explorer-account-actions');
+const accountAvatar = document.querySelector<HTMLElement>('#explorer-account-avatar');
+const accountName = document.querySelector<HTMLElement>('#explorer-account-name');
+const signOutButton = document.querySelector<HTMLButtonElement>('#explorer-sign-out');
 
 let activeView = 'site.overview';
 let activeRange = '30d';
@@ -111,7 +111,7 @@ let scanAuthError: string | null = null;
 let scanAuthPromise: Promise<void> | null = null;
 let scanHistoryRequest = 0;
 let projects = loadProjects();
-let activeProjectId = 'rdelab';
+let activeProjectId = '';
 let preferences = loadPreferences();
 let savedPresets = loadPresets();
 
@@ -145,6 +145,27 @@ function showScanSignupDialog() {
   scanAuthDialog.showModal();
 }
 
+function updateExplorerAccount(user: { email?: string; user_metadata?: Record<string, unknown> } | null) {
+  const isSignedIn = user !== null;
+  if (guestActions) guestActions.hidden = isSignedIn;
+  if (accountActions) accountActions.hidden = !isSignedIn;
+  if (!user) return;
+
+  const fullName = user.user_metadata?.full_name;
+  const displayName = typeof fullName === 'string' && fullName.trim()
+    ? fullName.trim()
+    : user.email?.split('@')[0] || 'Account';
+  if (accountName) accountName.textContent = displayName;
+  if (accountAvatar) accountAvatar.textContent = displayName.charAt(0).toUpperCase();
+}
+
+function isGuestAuthError(error: unknown) {
+  if (!isRecord(error)) return false;
+  return error.name === 'AuthSessionMissingError'
+    || error.status === 401
+    || (typeof error.message === 'string' && /auth session missing/i.test(error.message));
+}
+
 function updateScanAuthUi() {
   if (scanHistoryNav) scanHistoryNav.hidden = !scanAuthReady || !scanUserId;
 
@@ -164,20 +185,28 @@ function initializeScanAuth() {
   scanAuthPromise = (async () => {
     try {
       browserSupabase = getBrowserClient();
-      const { data, error } = await browserSupabase.auth.getUser();
-      if (error && error.status !== 401 && error.name !== 'AuthSessionMissingError') {
-        throw error;
-      }
-      scanUserId = data.user?.id ?? null;
       browserSupabase.auth.onAuthStateChange((_event, session) => {
         scanUserId = session?.user.id ?? null;
         scanAuthError = null;
         scanAuthReady = true;
+        updateExplorerAccount(session?.user ?? null);
         updateScanAuthUi();
       });
+      const { data, error } = await browserSupabase.auth.getUser();
+      if (error && !isGuestAuthError(error)) {
+        throw error;
+      }
+      scanUserId = data.user?.id ?? null;
+      updateExplorerAccount(data.user);
     } catch (error) {
-      console.error('SEO Site Explorer sign-in could not be verified.', error);
-      scanAuthError = 'Sign-in could not be verified. Refresh the page and try again.';
+      if (isGuestAuthError(error)) {
+        scanUserId = null;
+        scanAuthError = null;
+        updateExplorerAccount(null);
+      } else {
+        console.error('SEO Site Explorer sign-in could not be verified.', error);
+        scanAuthError = 'Sign-in could not be verified. Refresh the page and try again.';
+      }
     } finally {
       scanAuthReady = true;
       updateScanAuthUi();
@@ -302,12 +331,12 @@ async function loadScanHistory() {
 }
 
 function loadProjects(): Project[] {
-  const defaults = [...defaultProjects];
   try {
     const raw = localStorage.getItem(projectStorageKey);
-    if (!raw) return defaults;
+    if (!raw) return [];
     const parsed: unknown = JSON.parse(raw);
-    if (!Array.isArray(parsed)) return defaults;
+    if (!Array.isArray(parsed)) return [];
+    const savedProjects: Project[] = [];
     for (const item of parsed) {
       if (
         !isRecord(item)
@@ -315,21 +344,21 @@ function loadProjects(): Project[] {
         || typeof item.name !== 'string'
         || typeof item.domain !== 'string'
         || (item.protocol !== 'http' && item.protocol !== 'https')
+        || item.source !== 'manual'
       ) continue;
-      const savedProject: Project = {
+      savedProjects.push({
         id: item.id,
         name: item.name,
         domain: item.domain,
         protocol: item.protocol,
-      };
-      const existing = defaults.findIndex((project) => project.id === savedProject.id);
-      if (existing >= 0) defaults[existing] = savedProject;
-      else defaults.push(savedProject);
+        source: 'manual',
+      });
     }
+    return savedProjects;
   } catch (error) {
     console.error('Saved SEO projects could not be loaded.', error);
   }
-  return defaults;
+  return [];
 }
 
 function persistProjects() {
@@ -402,15 +431,18 @@ function persistPresets() {
 function updateProjectOptions() {
   if (!projectSelect) return;
   projectSelect.replaceChildren();
+  const placeholder = createElement('option', '', 'No project selected');
+  placeholder.value = '';
+  projectSelect.append(placeholder);
   for (const project of projects) {
     const option = createElement('option');
     option.value = project.id;
-    option.textContent = project.domain ? `${project.name} · ${project.domain}` : `${project.name} · Add domain`;
+    option.textContent = `${project.name} · ${project.domain}`;
     projectSelect.append(option);
   }
   projectSelect.value = projects.some((project) => project.id === activeProjectId)
     ? activeProjectId
-    : projects[0]?.id ?? '';
+    : '';
   activeProjectId = projectSelect.value;
 }
 
@@ -434,7 +466,9 @@ function queryStateFromUrl() {
   const requestedView = params.get('view');
   if (requestedView && viewMeta.has(requestedView)) activeView = requestedView;
   const requestedProject = params.get('project');
-  if (requestedProject && projects.some((project) => project.id === requestedProject)) activeProjectId = requestedProject;
+  activeProjectId = requestedProject && projects.some((project) => project.id === requestedProject)
+    ? requestedProject
+    : '';
 
   if (domainInput && params.has('target')) domainInput.value = params.get('target') ?? '';
   if (protocolSelect) {
@@ -636,7 +670,8 @@ function renderView() {
   const meta = currentMeta();
   const isDefault = activeView === 'site.overview';
   if (viewTitle) viewTitle.textContent = isDefault ? 'Website SEO Checker & Site Explorer' : meta.title;
-  if (viewBreadcrumb) viewBreadcrumb.textContent = `${meta.group} · Rdelab`;
+  const projectName = projects.find((project) => project.id === activeProjectId)?.name ?? 'No project selected';
+  if (viewBreadcrumb) viewBreadcrumb.textContent = `${meta.group} · ${projectName}`;
   if (viewDescription) {
     viewDescription.textContent = isDefault
       ? 'Inspect a live page for technical SEO signals or explore analytics and search data sources.'
@@ -1120,22 +1155,27 @@ function renderSettings() {
   keywordPanel.append(keywordList);
   viewOutput.append(keywordPanel);
 
-  const projectPanel = createPanel('Projects in this browser', 'Switch projects from the top bar or add a custom domain to your workspace.');
-  const projectList = createElement('div', 'mt-4 grid gap-2 sm:grid-cols-2');
-  for (const project of projects) {
-    const row = createElement('div', 'flex min-w-0 items-center justify-between gap-3 rounded-xl border border-slate-100 bg-slate-50/60 p-3');
-    const text = createElement('div', 'min-w-0');
-    text.append(createElement('p', 'truncate text-xs font-bold text-slate-700', project.name));
-    text.append(createElement('p', 'mt-1 truncate text-[10px] text-slate-400', project.domain || 'No domain linked'));
-    row.append(text);
-    if (!defaultProjects.some((item) => item.id === project.id)) {
+  const projectPanel = createPanel('Projects in this browser', 'Only projects you add here appear in the project switcher.');
+  if (!projects.length) {
+    projectPanel.append(renderNoData(
+      'No projects yet. Add a project to save one of your domains in this browser.',
+      'Add a project',
+      () => document.querySelector<HTMLDialogElement>('#project-dialog')?.showModal(),
+    ));
+  } else {
+    const projectList = createElement('div', 'mt-4 grid gap-2 sm:grid-cols-2');
+    for (const project of projects) {
+      const row = createElement('div', 'flex min-w-0 items-center justify-between gap-3 rounded-xl border border-slate-100 bg-slate-50/60 p-3');
+      const text = createElement('div', 'min-w-0');
+      text.append(createElement('p', 'truncate text-xs font-bold text-slate-700', project.name));
+      text.append(createElement('p', 'mt-1 truncate text-[10px] text-slate-400', project.domain));
+      row.append(text);
       row.append(makeButton('Remove', 'shrink-0 text-[10px] font-bold text-red-600 hover:underline', () => {
         projects = projects.filter((item) => item.id !== project.id);
         if (activeProjectId === project.id) {
-          const fallbackProject = defaultProjects[0];
-          activeProjectId = fallbackProject.id;
-          if (domainInput) domainInput.value = fallbackProject.domain;
-          if (protocolSelect) protocolSelect.value = fallbackProject.protocol;
+          activeProjectId = '';
+          if (domainInput) domainInput.value = '';
+          if (protocolSelect) protocolSelect.value = preferences.defaultProtocol;
         }
         clearInspectionState();
         persistProjects();
@@ -1143,10 +1183,10 @@ function renderSettings() {
         syncUrl();
         renderView();
       }));
+      projectList.append(row);
     }
-    projectList.append(row);
+    projectPanel.append(projectList);
   }
-  projectPanel.append(projectList);
   viewOutput.append(projectPanel);
 }
 
@@ -1197,34 +1237,6 @@ function normalizeDomain(value: string, fallbackProtocol: 'http' | 'https') {
     throw new Error('Enter a public HTTP or HTTPS URL without embedded credentials.');
   }
   return url;
-}
-
-function addOrUpdateProjectForDomain(url: URL) {
-  const domain = url.host;
-  const matching = projects.find((project) => project.domain.toLowerCase() === domain.toLowerCase());
-  if (matching) {
-    activeProjectId = matching.id;
-    updateProjectOptions();
-    return;
-  }
-  const selectedProject = projects.find((project) => project.id === activeProjectId);
-  if (selectedProject && !selectedProject.domain) {
-    selectedProject.domain = domain;
-    selectedProject.protocol = url.protocol === 'http:' ? 'http' : 'https';
-  } else {
-    const projectName = url.hostname.replace(/^www\./i, '').split('.')[0] || url.hostname;
-    const name = projectName.charAt(0).toUpperCase() + projectName.slice(1);
-    const id = `custom-${crypto.randomUUID()}`;
-    projects.push({
-      id,
-      name,
-      domain,
-      protocol: url.protocol === 'http:' ? 'http' : 'https',
-    });
-    activeProjectId = id;
-  }
-  persistProjects();
-  updateProjectOptions();
 }
 
 async function readHtmlResponse(response: Response) {
@@ -1316,7 +1328,6 @@ async function scanTarget() {
     if (!html.trim()) throw new Error('The target returned an empty response.');
     const sourceUrl = response.url || target.href;
     latestScan = inspectHtml(html, sourceUrl, response.status);
-    addOrUpdateProjectForDomain(target);
     syncUrl(true);
     try {
       await finishScanHistory(reservation.id, 'success');
@@ -1463,8 +1474,8 @@ function setMinifierMode(mode: string) {
 }
 
 function addProject(name: string, domain: string, protocol: 'http' | 'https') {
-  const id = `custom-${crypto.randomUUID()}`;
-  projects.push({ id, name, domain, protocol });
+  const id = `manual-${crypto.randomUUID()}`;
+  projects.push({ id, name, domain, protocol, source: 'manual' });
   activeProjectId = id;
   clearInspectionState();
   persistProjects();
@@ -1520,6 +1531,9 @@ function initialize() {
     if (project) {
       domainInput.value = project.domain;
       protocolSelect.value = project.protocol;
+    } else {
+      domainInput.value = '';
+      protocolSelect.value = preferences.defaultProtocol;
     }
     clearInspectionState();
     syncUrl();
@@ -1582,6 +1596,26 @@ function initialize() {
   });
   document.querySelector<HTMLButtonElement>('#add-project')?.addEventListener('click', () => {
     document.querySelector<HTMLDialogElement>('#project-dialog')?.showModal();
+  });
+  signOutButton?.addEventListener('click', async () => {
+    if (!browserSupabase || !scanUserId) return;
+    signOutButton.disabled = true;
+    signOutButton.setAttribute('aria-busy', 'true');
+    try {
+      const { error } = await browserSupabase.auth.signOut();
+      if (error) {
+        console.error('SEO Site Explorer sign-out failed.', error);
+        setScanStatus('Could not sign out. Please try again.', true);
+        return;
+      }
+      setScanStatus('You have been signed out.', false);
+    } catch (error) {
+      console.error('SEO Site Explorer sign-out failed.', error);
+      setScanStatus('Could not sign out. Please try again.', true);
+    } finally {
+      signOutButton.disabled = false;
+      signOutButton.removeAttribute('aria-busy');
+    }
   });
   document.querySelector<HTMLButtonElement>('#close-project-dialog')?.addEventListener('click', () => {
     document.querySelector<HTMLDialogElement>('#project-dialog')?.close();
