@@ -91,6 +91,7 @@ type InstitutionRow = {
   id: string;
   name: string;
   type: string;
+  location?: string | null;
   country: string | null;
   city: string | null;
   source: string | null;
@@ -183,6 +184,14 @@ type AgreementRow = {
   project: Json;
   pricing: Json;
   created_at: string;
+};
+
+type ScanHistoryRow = {
+  id: string;
+  user_id: string;
+  target_url: string;
+  created_at: string;
+  status: 'started' | 'success' | 'error';
 };
 
 export interface Database {
@@ -398,6 +407,7 @@ export interface Database {
         Omit<AgreementRow, 'created_at'> & { created_at?: string },
         Partial<AgreementRow>
       >;
+      scan_history: TableDefinition<ScanHistoryRow, never, never>;
     };
     Views: { [_ in never]: never };
     Functions: {
@@ -413,6 +423,14 @@ export interface Database {
           pricing: Json;
           created_at: string;
         }>;
+      };
+      reserve_seo_scan: {
+        Args: { p_target_url: string };
+        Returns: Array<{ scan_id: string; scans_remaining: number }>;
+      };
+      complete_seo_scan: {
+        Args: { p_scan_id: string; p_status: 'success' | 'error' };
+        Returns: boolean;
       };
     };
     Enums: { [_ in never]: never };

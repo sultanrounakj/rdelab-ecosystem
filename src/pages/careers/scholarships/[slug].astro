@@ -1,22 +1,55 @@
 ---
+import sanitizeHtml from 'sanitize-html';
 import Layout from '../../../layouts/Layout.astro';
 import PublicFooter from '../../../components/PublicFooter.astro';
 import PublicNav from '../../../components/PublicNav.astro';
 
 export const prerender = false;
 
-const scholarshipId = Astro.params.slug;
-const supabase = Astro.locals.supabase;
-let scholarship: {
+type Scholarship = {
   id: string;
   title: string;
   provider: string;
   country: string | null;
-  country_code: string | null;
-  amount: string;
-  deadline: string;
-  created_at: string;
-} | null = null;
+  amount: string | null;
+  deadline: string | null;
+  description: string | null;
+  eligibility: string | null;
+  benefits: string | null;
+};
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function optionalText(value: unknown) {
+  return typeof value === 'string' && value.trim() ? value.trim() : null;
+}
+
+function sanitizeRichText(value: string) {
+  return sanitizeHtml(value, {
+    allowedTags: [
+      'div', 'span', 'p', 'br', 'hr', 'strong', 'b', 'em', 'i', 'ul', 'ol', 'li',
+      'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'blockquote', 'a', 'code', 'pre',
+    ],
+    allowedAttributes: { a: ['href', 'target', 'rel'] },
+    transformTags: {
+      a: sanitizeHtml.simpleTransform('a', { rel: 'noopener noreferrer' }, true),
+    },
+  });
+}
+
+function plainText(value: string) {
+  return sanitizeHtml(value, { allowedTags: [], allowedAttributes: {} })
+    .replace(/&amp;/g, '&')
+    .replace(/&nbsp;/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+const scholarshipId = Astro.params.slug;
+const supabase = Astro.locals.supabase;
+let scholarship: Scholarship | null = null;
 let loadError: string | null = null;
 
 if (!scholarshipId || !/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(scholarshipId)) {
@@ -28,7 +61,7 @@ if (!scholarshipId || !/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(sch
 } else {
   const { data, error } = await supabase
     .from('scholarships')
-    .select('id, title, provider, country, country_code, amount, deadline, created_at')
+    .select('*')
     .eq('id', scholarshipId)
     .eq('status', 'published')
     .maybeSingle();
@@ -37,26 +70,59 @@ if (!scholarshipId || !/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(sch
     Astro.response.status = 503;
     loadError = 'This scholarship could not be loaded right now. Please try again soon.';
     console.error('Failed to load public scholarship detail:', error);
-  } else if (data) {
-    scholarship = data;
+  } else if (isRecord(data)) {
+    scholarship = {
+      id: typeof data.id === 'string' ? data.id : scholarshipId,
+      title: optionalText(data.title) ?? 'Scholarship opportunity',
+      provider: optionalText(data.provider) ?? 'Scholarship provider',
+      country: optionalText(data.country) ?? optionalText(data.country_code),
+      amount: optionalText(data.amount),
+      deadline: optionalText(data.deadline),
+      description: optionalText(data.description),
+      eligibility: optionalText(data.eligibility),
+      benefits: optionalText(data.benefits),
+    };
   } else {
     Astro.response.status = 404;
   }
 }
 
-const scholarshipCountry = scholarship?.country ?? scholarship?.country_code ?? null;
-const eligibility = 'Eligibility criteria are provided by the awarding organization. Review the official requirements before applying.';
+const scholarshipCountry = scholarship?.country ?? null;
+const detailFallback = 'Contact Provider for details';
+const descriptionHtml = scholarship?.description ? sanitizeRichText(scholarship.description) : '';
+const eligibilityHtml = scholarship?.eligibility ? sanitizeRichText(scholarship.eligibility) : '';
+const benefitsHtml = scholarship?.benefits ? sanitizeRichText(scholarship.benefits) : '';
+const schemaDescription = scholarship
+  ? [
+    `${scholarship.title} is offered by ${scholarship.provider}.`,
+    `Description: ${scholarship.description ? plainText(scholarship.description) : detailFallback}.`,
+    `Eligibility: ${scholarship.eligibility ? plainText(scholarship.eligibility) : detailFallback}.`,
+    `Benefits: ${scholarship.benefits ? plainText(scholarship.benefits) : detailFallback}.`,
+  ].join(' ')
+  : '';
+const deadlineDate = scholarship?.deadline?.slice(0, 10) ?? '';
+const parsedDeadline = /^\d{4}-\d{2}-\d{2}$/.test(deadlineDate)
+  ? new Date(`${deadlineDate}T00:00:00.000Z`)
+  : null;
+const schemaDeadline = parsedDeadline
+  && !Number.isNaN(parsedDeadline.getTime())
+  && parsedDeadline.toISOString().slice(0, 10) === deadlineDate
+  ? deadlineDate
+  : null;
+const formattedDeadline = schemaDeadline
+  ? new Date(`${schemaDeadline}T00:00:00`).toLocaleDateString('en', { year: 'numeric', month: 'long', day: 'numeric' })
+  : detailFallback;
 const scholarshipSchema = scholarship ? JSON.stringify({
   '@context': 'https://schema.org',
   '@type': 'Scholarship',
   name: scholarship.title,
-  description: `${scholarship.title} is offered by ${scholarship.provider}. ${eligibility}`,
+  description: schemaDescription,
   provider: {
     '@type': 'Organization',
     name: scholarship.provider,
   },
-  amount: scholarship.amount,
-  applicationDeadline: scholarship.deadline,
+  ...(scholarship.amount ? { amount: scholarship.amount } : {}),
+  ...(schemaDeadline ? { applicationDeadline: schemaDeadline } : {}),
   ...(scholarshipCountry ? { areaServed: scholarshipCountry } : {}),
   url: `https://rdelab.in/careers/scholarships/${encodeURIComponent(scholarship.id)}`,
 }).replace(/</g, '\\u003c') : '';
@@ -64,7 +130,7 @@ const scholarshipSchema = scholarship ? JSON.stringify({
 
 <Layout
   title={scholarship ? `${scholarship.title} | Scholarship` : 'Scholarship Opportunity'}
-  description={scholarship ? `${scholarship.title} from ${scholarship.provider}. Review award amount, deadline, and application details.` : 'Review this scholarship opportunity.'}
+  description={scholarship ? `${scholarship.title} from ${scholarship.provider}. Review eligibility, award amount, deadline, and benefits.` : 'Review this scholarship opportunity.'}
 >
   <PublicNav />
 
@@ -82,39 +148,77 @@ const scholarshipSchema = scholarship ? JSON.stringify({
 
       <section class="mx-auto grid max-w-7xl items-start gap-8 px-6 py-12 md:py-16 lg:grid-cols-[minmax(0,1fr)_360px]">
         <article class="rounded-3xl border border-gray-100 bg-white p-7 shadow-sm md:p-10">
-          <p class="text-xs font-extrabold uppercase tracking-[0.16em] text-brand-primary">Opportunity overview</p>
-          <h2 class="mt-3 text-2xl font-extrabold text-brand-text">Scholarship details</h2>
-          <dl class="mt-7 grid gap-4 sm:grid-cols-2">
-            <div class="rounded-2xl bg-indigo-50/70 p-5">
-              <dt class="text-[10px] font-extrabold uppercase tracking-wider text-indigo-500">Award amount</dt>
-              <dd class="mt-2 text-xl font-extrabold text-brand-text">{scholarship.amount}</dd>
+          <section aria-labelledby="scholarship-description-heading">
+            <p class="text-xs font-extrabold uppercase tracking-[0.16em] text-brand-primary">Opportunity overview</p>
+            <h2 id="scholarship-description-heading" class="mt-3 text-2xl font-extrabold text-brand-text">Description</h2>
+            <div class="scholarship-copy mt-4 text-base leading-7 text-gray-600 [&_a]:font-semibold [&_a]:text-brand-primary [&_a]:underline [&_blockquote]:border-l-4 [&_blockquote]:border-indigo-200 [&_blockquote]:pl-4 [&_h2]:mb-3 [&_h2]:mt-7 [&_h2]:text-xl [&_h2]:font-bold [&_h2]:text-brand-text [&_h3]:mb-2 [&_h3]:mt-6 [&_h3]:text-lg [&_h3]:font-bold [&_h3]:text-brand-text [&_li]:ml-5 [&_li]:list-disc [&_ol_li]:list-decimal [&_p]:mb-4 [&_ul]:mb-5">
+              {descriptionHtml ? <div set:html={descriptionHtml} /> : <p>{detailFallback}</p>}
             </div>
-            <div class="rounded-2xl bg-orange-50/70 p-5">
-              <dt class="text-[10px] font-extrabold uppercase tracking-wider text-orange-600">Application deadline</dt>
-              <dd class="mt-2 text-xl font-extrabold text-brand-text">{scholarship.deadline || 'Check provider details'}</dd>
-            </div>
-            <div class="rounded-2xl bg-gray-50 p-5 sm:col-span-2">
-              <dt class="text-[10px] font-extrabold uppercase tracking-wider text-gray-400">Country</dt>
-              <dd class="mt-2 text-sm font-bold text-brand-text">{scholarshipCountry ?? 'Not specified'}</dd>
-            </div>
-          </dl>
+          </section>
 
-          <div class="mt-9 border-t border-gray-100 pt-7">
-            <h2 class="text-xl font-extrabold text-brand-text">Eligibility</h2>
-            <p class="mt-3 leading-7 text-gray-600">{eligibility}</p>
-          </div>
-          <div class="mt-6 rounded-2xl border border-amber-100 bg-amber-50/70 p-5">
-            <p class="text-sm leading-6 text-amber-900">Confirm eligibility, required documents, award terms, and the final deadline directly with {scholarship.provider} before submitting an application.</p>
-          </div>
+          <section class="mt-9 border-t border-gray-100 pt-7" aria-labelledby="scholarship-eligibility-heading">
+            <h2 id="scholarship-eligibility-heading" class="text-xl font-extrabold text-brand-text">Eligibility</h2>
+            <div class="scholarship-copy mt-4 text-base leading-7 text-gray-600 [&_a]:font-semibold [&_a]:text-brand-primary [&_a]:underline [&_blockquote]:border-l-4 [&_blockquote]:border-indigo-200 [&_blockquote]:pl-4 [&_h2]:mb-3 [&_h2]:mt-7 [&_h2]:text-xl [&_h2]:font-bold [&_h2]:text-brand-text [&_h3]:mb-2 [&_h3]:mt-6 [&_h3]:text-lg [&_h3]:font-bold [&_h3]:text-brand-text [&_li]:ml-5 [&_li]:list-disc [&_ol_li]:list-decimal [&_p]:mb-4 [&_ul]:mb-5">
+              {eligibilityHtml ? <div set:html={eligibilityHtml} /> : <p>{detailFallback}</p>}
+            </div>
+          </section>
+
+          <section class="mt-9 border-t border-gray-100 pt-7" aria-labelledby="scholarship-benefits-heading">
+            <h2 id="scholarship-benefits-heading" class="text-xl font-extrabold text-brand-text">Benefits</h2>
+            <div class="scholarship-copy mt-4 text-base leading-7 text-gray-600 [&_a]:font-semibold [&_a]:text-brand-primary [&_a]:underline [&_blockquote]:border-l-4 [&_blockquote]:border-indigo-200 [&_blockquote]:pl-4 [&_h2]:mb-3 [&_h2]:mt-7 [&_h2]:text-xl [&_h2]:font-bold [&_h2]:text-brand-text [&_h3]:mb-2 [&_h3]:mt-6 [&_h3]:text-lg [&_h3]:font-bold [&_h3]:text-brand-text [&_li]:ml-5 [&_li]:list-disc [&_ol_li]:list-decimal [&_p]:mb-4 [&_ul]:mb-5">
+              {benefitsHtml ? <div set:html={benefitsHtml} /> : <p>{detailFallback}</p>}
+            </div>
+          </section>
+
+          <section class="mt-10 rounded-3xl border border-indigo-100 bg-gradient-to-br from-indigo-50 to-white p-6 md:p-7" aria-labelledby="ai-eligibility-heading">
+            <p class="text-xs font-extrabold uppercase tracking-[0.16em] text-brand-primary">Student-friendly guidance</p>
+            <h2 id="ai-eligibility-heading" class="mt-2 text-xl font-extrabold text-brand-text">✨ AI Eligibility Checker</h2>
+            <p class="mt-2 text-sm leading-6 text-gray-600">Get the listed requirements explained in plain language. This can clarify the wording, but the provider makes the final eligibility decision.</p>
+            <button
+              type="button"
+              data-scholarship-explainer
+              data-title={scholarship.title}
+              data-provider={scholarship.provider}
+              data-country={scholarshipCountry ?? ''}
+              data-amount={scholarship.amount ?? ''}
+              data-deadline={scholarship.deadline ?? ''}
+              data-description={scholarship.description ?? ''}
+              data-eligibility={scholarship.eligibility ?? ''}
+              data-benefits={scholarship.benefits ?? ''}
+              class="mt-5 inline-flex items-center justify-center gap-2 rounded-xl bg-brand-primary px-5 py-3.5 text-sm font-bold text-white shadow-md shadow-brand-primary/20 transition hover:bg-indigo-600 disabled:cursor-wait disabled:opacity-70"
+            >
+              Explain this scholarship to me
+            </button>
+            <p data-explainer-status class="mt-4 text-sm text-gray-600" role="status" aria-live="polite"></p>
+            <p data-explainer-error class="mt-4 hidden rounded-xl border border-red-100 bg-red-50 px-4 py-3 text-sm leading-6 text-red-700" role="alert"></p>
+            <div data-explainer-result class="mt-4 hidden rounded-2xl border border-gray-100 bg-white p-5 text-sm leading-7 text-gray-700 shadow-sm whitespace-pre-line"></div>
+          </section>
+
+          <p class="mt-6 rounded-2xl border border-amber-100 bg-amber-50/70 p-5 text-sm leading-6 text-amber-900">
+            Confirm eligibility, required documents, award terms, and the final deadline directly with {scholarship.provider} before submitting an application.
+          </p>
         </article>
 
         <aside class="lg:sticky lg:top-28">
           <div class="rounded-3xl border border-indigo-100 bg-white p-7 shadow-xl shadow-indigo-100/40">
-            <p class="text-xs font-extrabold uppercase tracking-[0.16em] text-brand-primary">Take the next step</p>
-            <h2 class="mt-3 text-2xl font-extrabold leading-tight text-brand-text">Ready to apply?</h2>
-            <p class="mt-3 text-sm leading-6 text-gray-500">Review the official requirements with the provider, then sign in to keep your opportunity organized.</p>
+            <p class="text-xs font-extrabold uppercase tracking-[0.16em] text-brand-primary">Scholarship snapshot</p>
+            <h2 class="mt-3 text-2xl font-extrabold leading-tight text-brand-text">Apply with confidence.</h2>
+            <dl class="mt-6 space-y-4">
+              <div class="rounded-2xl bg-indigo-50/70 p-4">
+                <dt class="text-[10px] font-extrabold uppercase tracking-wider text-indigo-500">Award amount</dt>
+                <dd class="mt-1 text-lg font-extrabold text-brand-text">{scholarship.amount ?? detailFallback}</dd>
+              </div>
+              <div class="rounded-2xl bg-orange-50/70 p-4">
+                <dt class="text-[10px] font-extrabold uppercase tracking-wider text-orange-600">Application deadline</dt>
+                <dd class="mt-1 text-sm font-bold text-brand-text">{formattedDeadline}</dd>
+              </div>
+              <div class="rounded-2xl bg-gray-50 p-4">
+                <dt class="text-[10px] font-extrabold uppercase tracking-wider text-gray-400">Country</dt>
+                <dd class="mt-1 text-sm font-bold text-brand-text">{scholarshipCountry ?? detailFallback}</dd>
+              </div>
+            </dl>
             <a href={`/login?scholarship=${encodeURIComponent(scholarship.id)}`} class="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-brand-primary px-5 py-4 font-bold text-white shadow-lg shadow-brand-primary/20 transition hover:-translate-y-0.5 hover:bg-indigo-600">
-              Apply for Scholarship
+              Apply Now
               <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path>
               </svg>
@@ -138,4 +242,75 @@ const scholarshipSchema = scholarship ? JSON.stringify({
   <PublicFooter />
 
   {scholarship && <script type="application/ld+json" set:html={scholarshipSchema} />}
+
+  <script>
+    const explainerButton = document.querySelector<HTMLButtonElement>('[data-scholarship-explainer]');
+    const explainerStatus = document.querySelector<HTMLElement>('[data-explainer-status]');
+    const explainerError = document.querySelector<HTMLElement>('[data-explainer-error]');
+    const explainerResult = document.querySelector<HTMLElement>('[data-explainer-result]');
+
+    explainerButton?.addEventListener('click', async () => {
+      if (!explainerStatus || !explainerError || !explainerResult) return;
+
+      explainerButton.disabled = true;
+      explainerButton.setAttribute('aria-busy', 'true');
+      explainerButton.textContent = 'Explaining eligibility...';
+      explainerStatus.textContent = 'Reviewing the scholarship details...';
+      explainerError.classList.add('hidden');
+      explainerError.textContent = '';
+      explainerResult.classList.add('hidden');
+      explainerResult.textContent = '';
+
+      try {
+        const response = await fetch('/api/scholarship-explainer', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            title: explainerButton.dataset.title ?? '',
+            provider: explainerButton.dataset.provider ?? '',
+            country: explainerButton.dataset.country ?? '',
+            amount: explainerButton.dataset.amount ?? '',
+            deadline: explainerButton.dataset.deadline ?? '',
+            description: explainerButton.dataset.description ?? '',
+            eligibility: explainerButton.dataset.eligibility ?? '',
+            benefits: explainerButton.dataset.benefits ?? '',
+          }),
+        });
+        const payload: unknown = await response.json();
+        if (!response.ok) {
+          const errorMessage = typeof payload === 'object'
+            && payload !== null
+            && 'error' in payload
+            && typeof payload.error === 'string'
+            ? payload.error
+            : 'The AI could not explain this scholarship. Please try again.';
+          throw new Error(errorMessage);
+        }
+
+        if (
+          typeof payload !== 'object'
+          || payload === null
+          || !('explanation' in payload)
+          || typeof payload.explanation !== 'string'
+          || !payload.explanation.trim()
+        ) {
+          throw new Error('The AI returned an unexpected explanation. Please try again.');
+        }
+
+        explainerResult.textContent = payload.explanation;
+        explainerResult.classList.remove('hidden');
+        explainerStatus.textContent = 'Explanation ready.';
+      } catch (error) {
+        explainerError.textContent = error instanceof Error
+          ? error.message
+          : 'The AI could not explain this scholarship. Please try again.';
+        explainerError.classList.remove('hidden');
+        explainerStatus.textContent = '';
+      } finally {
+        explainerButton.disabled = false;
+        explainerButton.removeAttribute('aria-busy');
+        explainerButton.textContent = 'Explain this scholarship to me';
+      }
+    });
+  </script>
 </Layout>

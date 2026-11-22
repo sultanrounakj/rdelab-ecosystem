@@ -40,4 +40,4 @@ These rules apply to every future page, component, and API route. A contribution
 - `/website-scanner` — Browser-based website markup diagnostics and HTML, CSS, and JavaScript minification.
 - `/genz` — Overview of Rdelab's Gen-Z community, wellness, and AI companion experience.
 
-The scanner fetches URLs directly from the visitor's browser using CORS and omits credentials. It does not expose a server-side URL proxy or API endpoint. When cross-origin access is blocked, visitors can paste HTML for local inspection. Pasted code is processed in the browser and is not submitted to Rdelab.
+The scanner fetches URLs directly from the visitor's browser using CORS, omits credentials, and bounds each request by time and response size. It does not expose a server-side URL proxy or API endpoint. When cross-origin access is blocked, show a clear error state; never upload target-page markup to Rdelab.

@@ -5,64 +5,123 @@ import PublicNav from '../../components/PublicNav.astro';
 
 export const prerender = true;
 
-const categories = [
-  { name: 'Engineering', icon: '⌘', description: 'Build speed and accuracy across core technical subjects.', href: '#engineering-exams', accent: 'from-indigo-500 to-blue-500' },
-  { name: 'Medical', icon: '+', description: 'Strengthen recall, reasoning, and exam-day confidence.', href: '#medical-exams', accent: 'from-rose-500 to-orange-400' },
-  { name: 'Business', icon: '↗', description: 'Practice the reasoning skills behind global business school entry.', href: '#business-exams', accent: 'from-emerald-500 to-teal-500' },
-  { name: 'Language', icon: '文', description: 'Prepare for the reading, writing, listening, and speaking tasks.', href: '#language-exams', accent: 'from-violet-500 to-fuchsia-500' },
-];
+const regions = ['All Regions', 'North America', 'Europe', 'Asia', 'Australia', 'Middle East'];
 
 const exams = [
   {
-    id: 'jee-main',
-    name: 'JEE Main Mock Test',
-    category: 'Engineering',
-    categoryId: 'engineering-exams',
-    duration: 'Timed practice',
-    format: 'Physics · Chemistry · Mathematics',
-    icon: '∑',
-    accent: 'from-indigo-500 to-blue-500',
-    description: 'Practice core concepts and question selection across the subjects that shape engineering entrance preparation.',
+    id: 'sat',
+    name: 'SAT',
+    region: 'North America',
+    category: 'University Admissions',
+    mark: 'SAT',
+    accent: 'from-indigo-600 via-blue-600 to-cyan-500',
+    description: 'Build confidence with practice for reading, writing, and mathematics in the college admissions test.',
   },
   {
-    id: 'neet',
-    name: 'NEET Mock Test',
+    id: 'toefl-ibt',
+    name: 'TOEFL iBT',
+    region: 'North America',
+    category: 'Language',
+    mark: 'TOEFL',
+    accent: 'from-sky-600 via-blue-600 to-indigo-600',
+    description: 'Practice academic English skills used in university study and international admissions.',
+  },
+  {
+    id: 'mcat',
+    name: 'MCAT',
+    region: 'North America',
     category: 'Medical',
-    categoryId: 'medical-exams',
-    duration: 'Timed practice',
-    format: 'Physics · Chemistry · Biology',
-    icon: '✚',
-    accent: 'from-rose-500 to-orange-400',
-    description: 'Review medical entrance topics with a structured practice session and a focus on accuracy under time pressure.',
+    mark: 'MCAT',
+    accent: 'from-rose-500 via-red-500 to-orange-400',
+    description: 'Review foundational sciences, critical analysis, and reasoning for medical school preparation.',
   },
   {
     id: 'gre',
-    name: 'GRE Quant & Verbal',
-    category: 'Business',
-    categoryId: 'business-exams',
-    duration: 'Timed practice',
-    format: 'Quantitative · Verbal reasoning',
-    icon: '↗',
-    accent: 'from-emerald-500 to-teal-500',
-    description: 'Sharpen quantitative and verbal reasoning with a balanced graduate admissions practice set.',
+    name: 'GRE General Test',
+    region: 'North America',
+    category: 'Graduate Admissions',
+    mark: 'GRE',
+    accent: 'from-violet-600 via-indigo-600 to-blue-500',
+    description: 'Strengthen verbal reasoning, quantitative reasoning, and analytical writing for graduate study.',
   },
   {
-    id: 'ielts',
-    name: 'IELTS Academic Practice',
+    id: 'ielts-academic',
+    name: 'IELTS Academic',
+    region: 'Europe',
     category: 'Language',
-    categoryId: 'language-exams',
-    duration: 'Section-based practice',
-    format: 'Listening · Reading · Writing · Speaking',
-    icon: '文',
-    accent: 'from-violet-500 to-fuchsia-500',
-    description: 'Get familiar with academic English tasks and practice expressing ideas clearly across all four skills.',
+    mark: 'IELTS',
+    accent: 'from-fuchsia-600 via-violet-600 to-indigo-500',
+    description: 'Prepare across listening, reading, writing, and speaking for academic English contexts.',
+  },
+  {
+    id: 'ucat',
+    name: 'UCAT',
+    region: 'Europe',
+    category: 'Medical',
+    mark: 'UCAT',
+    accent: 'from-red-500 via-rose-500 to-pink-500',
+    description: 'Practice decision-making, quantitative reasoning, and situational judgement for medical entry.',
+  },
+  {
+    id: 'jee-main',
+    name: 'JEE Main',
+    region: 'Asia',
+    category: 'Engineering',
+    mark: 'JEE',
+    accent: 'from-indigo-600 via-blue-600 to-cyan-500',
+    description: 'Revisit physics, chemistry, and mathematics concepts for engineering entrance preparation in India.',
+  },
+  {
+    id: 'neet-ug',
+    name: 'NEET-UG',
+    region: 'Asia',
+    category: 'Medical',
+    mark: 'NEET',
+    accent: 'from-rose-500 via-orange-500 to-amber-400',
+    description: 'Practice biology, physics, and chemistry for undergraduate medical entrance preparation in India.',
+  },
+  {
+    id: 'upsc-civil-services',
+    name: 'UPSC Civil Services',
+    region: 'Asia',
+    category: 'Public Service',
+    mark: 'UPSC',
+    accent: 'from-amber-500 via-orange-500 to-rose-500',
+    description: 'Build a structured routine for current affairs, general studies, and analytical practice.',
+  },
+  {
+    id: 'gate',
+    name: 'GATE',
+    region: 'Asia',
+    category: 'Engineering',
+    mark: 'GATE',
+    accent: 'from-cyan-600 via-teal-500 to-emerald-500',
+    description: 'Test engineering fundamentals and problem-solving with focused discipline-based practice.',
+  },
+  {
+    id: 'pte-academic',
+    name: 'PTE Academic',
+    region: 'Australia',
+    category: 'Language',
+    mark: 'PTE',
+    accent: 'from-emerald-600 via-teal-500 to-cyan-500',
+    description: 'Practice integrated speaking, writing, reading, and listening tasks for academic English.',
+  },
+  {
+    id: 'emsat-uae',
+    name: 'EmSAT UAE',
+    region: 'Middle East',
+    category: 'University Admissions',
+    mark: 'EmSAT',
+    accent: 'from-orange-500 via-amber-500 to-yellow-400',
+    description: 'Review subject and language skills for university readiness pathways in the United Arab Emirates.',
   },
 ];
 ---
 
 <Layout
   title="Global Exam Preparation"
-  description="Prepare for JEE, NEET, GRE, and IELTS with structured mock test practice and student-focused analytics."
+  description="Access AI-powered mock tests and practice sets for exams across 195+ countries, from SAT and IELTS to JEE, NEET, and more."
 >
   <PublicNav />
 
@@ -72,16 +131,16 @@ const exams = [
       <div class="mx-auto grid max-w-7xl items-center gap-12 px-6 py-14 md:py-20 lg:grid-cols-[1.05fr_0.95fr]">
         <div>
           <a href="/careers" class="inline-flex items-center gap-2 text-sm font-bold text-brand-primary hover:underline">← Career Hub</a>
-          <p class="mt-8 text-xs font-extrabold uppercase tracking-[0.18em] text-brand-secondary">Practice with purpose</p>
+          <p class="mt-8 text-xs font-extrabold uppercase tracking-[0.18em] text-brand-secondary">A world of possibilities</p>
           <h1 class="mt-4 text-5xl font-extrabold leading-[1.05] tracking-tight text-brand-text md:text-7xl">
             Prepare for<br />
             <span class="bg-gradient-to-r from-brand-primary to-brand-secondary bg-clip-text text-transparent">Global Exams.</span>
           </h1>
           <p class="mt-6 max-w-2xl text-lg leading-8 text-gray-600">
-            Practice with AI-powered mock tests and get real-time analytics.
+            Access AI-powered mock tests and practice sets for exams across 195+ countries.
           </p>
           <a href="#featured-exams" class="mt-8 inline-flex items-center gap-2 rounded-xl bg-brand-primary px-6 py-4 font-bold text-white shadow-xl shadow-brand-primary/25 transition hover:-translate-y-0.5 hover:bg-indigo-600">
-            Explore Mock Tests
+            Explore Exams
             <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
             </svg>
@@ -101,82 +160,97 @@ const exams = [
             class="aspect-[4/3] w-full rounded-3xl border border-white object-cover shadow-2xl"
           />
           <div class="absolute bottom-5 left-5 right-5 rounded-2xl border border-white/70 bg-white/90 p-4 shadow-lg backdrop-blur-xl sm:bottom-7 sm:left-7 sm:right-auto sm:min-w-64">
-            <p class="text-xs font-extrabold uppercase tracking-wider text-brand-primary">Every attempt is insight</p>
-            <p class="mt-1 text-sm font-semibold text-brand-text">Find your focus. Track your progress.</p>
+            <p class="text-xs font-extrabold uppercase tracking-wider text-brand-primary">Practice with a plan</p>
+            <p class="mt-1 text-sm font-semibold text-brand-text">Find your focus. Make your next move.</p>
           </div>
         </div>
       </div>
     </section>
 
-    <section class="border-y border-gray-100 bg-gray-50 py-16 md:py-20">
+    <section id="featured-exams" class="border-y border-gray-100 bg-gray-50 py-16 md:py-20">
       <div class="mx-auto max-w-7xl px-6">
-        <div class="mb-9 max-w-2xl">
-          <p class="text-xs font-extrabold uppercase tracking-[0.16em] text-brand-primary">Explore by goal</p>
-          <h2 class="mt-2 text-3xl font-extrabold tracking-tight text-brand-text md:text-4xl">Which exam are you preparing for?</h2>
-          <p class="mt-3 leading-7 text-gray-500">Choose a category to find a focused practice path for your next milestone.</p>
+        <div class="mb-8 max-w-3xl">
+          <p class="text-xs font-extrabold uppercase tracking-[0.16em] text-brand-primary">Find your next step</p>
+          <h2 class="mt-2 text-3xl font-extrabold tracking-tight text-brand-text md:text-4xl">Explore exams by region.</h2>
+          <p class="mt-3 leading-7 text-gray-500">Choose a region to discover relevant exam preparation paths. Availability and official requirements vary by exam provider.</p>
         </div>
-        <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {categories.map((category) => (
-            <a href={category.href} class="group rounded-3xl border border-gray-100 bg-white p-6 shadow-sm transition duration-300 hover:-translate-y-1 hover:border-indigo-100 hover:shadow-xl">
-              <span class:list={['flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br text-xl font-extrabold text-white shadow-lg', category.accent]} aria-hidden="true">{category.icon}</span>
-              <h3 class="mt-5 text-lg font-extrabold text-brand-text">{category.name}</h3>
-              <p class="mt-2 text-sm leading-6 text-gray-500">{category.description}</p>
-              <span class="mt-5 inline-flex items-center gap-2 text-sm font-bold text-brand-primary transition group-hover:gap-3">
-                View practice
-                <span aria-hidden="true">→</span>
-              </span>
-            </a>
+
+        <div class="mb-8 flex flex-wrap gap-2" role="group" aria-label="Filter exams by region">
+          {regions.map((region, index) => (
+            <button
+              type="button"
+              data-region-filter={region}
+              aria-pressed={index === 0 ? 'true' : 'false'}
+              class:list={[
+                'rounded-full border px-4 py-2.5 text-sm font-bold transition',
+                index === 0
+                  ? 'border-brand-primary bg-brand-primary text-white shadow-lg shadow-brand-primary/20'
+                  : 'border-gray-200 bg-white text-gray-600 hover:border-indigo-200 hover:text-brand-primary',
+              ]}
+            >
+              {region}
+            </button>
           ))}
         </div>
-      </div>
-    </section>
 
-    <section id="featured-exams" class="py-16 md:py-20">
-      <div class="mx-auto max-w-7xl px-6">
-        <div class="mb-9 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-          <div class="max-w-2xl">
-            <p class="text-xs font-extrabold uppercase tracking-[0.16em] text-brand-secondary">Featured practice</p>
-            <h2 class="mt-2 text-3xl font-extrabold tracking-tight text-brand-text md:text-4xl">Build confidence one mock at a time.</h2>
-          </div>
-          <p class="max-w-md text-sm leading-6 text-gray-500">Start with a focused practice set. Sign in to access available tests and keep your preparation organized.</p>
-        </div>
-
-        <div class="grid gap-5 md:grid-cols-2">
+        <div id="exam-grid" class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {exams.map((exam) => (
-            <article id={exam.categoryId} class="scroll-mt-28 rounded-3xl border border-gray-100 bg-white p-6 shadow-sm transition duration-300 hover:-translate-y-1 hover:border-indigo-100 hover:shadow-xl md:p-7">
-              <div class="flex items-start gap-4">
-                <span class:list={['flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br text-xl font-extrabold text-white shadow-lg', exam.accent]} aria-hidden="true">{exam.icon}</span>
-                <div class="min-w-0 flex-1">
-                  <p class="text-xs font-bold uppercase tracking-wider text-brand-primary">{exam.category}</p>
-                  <h3 class="mt-1 text-xl font-extrabold text-brand-text">{exam.name}</h3>
+            <article data-exam-card data-region={exam.region} class="group flex flex-col overflow-hidden rounded-3xl border border-gray-100 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:border-indigo-100 hover:shadow-xl">
+              <div class:list={['relative isolate flex h-40 items-center justify-between overflow-hidden bg-gradient-to-br p-6 text-white', exam.accent]}>
+                <div class="absolute -right-7 -top-10 -z-10 h-40 w-40 rounded-full border border-white/20"></div>
+                <div class="absolute -bottom-16 right-16 -z-10 h-36 w-36 rounded-full border border-white/20"></div>
+                <span class="text-3xl font-extrabold tracking-tight">{exam.mark}</span>
+                <span class="rounded-full border border-white/30 bg-white/15 px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-wider backdrop-blur">
+                  {exam.region}
+                </span>
+                <span class="absolute bottom-5 left-6 text-xs font-semibold text-white/80">AI-guided practice</span>
+              </div>
+
+              <div class="flex flex-1 flex-col p-6">
+                <div class="flex items-center justify-between gap-3">
+                  <span class="rounded-full bg-indigo-50 px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-wider text-brand-primary">{exam.category}</span>
+                  <span class="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-emerald-700">
+                    <span class="h-1.5 w-1.5 rounded-full bg-emerald-500" aria-hidden="true"></span>
+                    Practice path
+                  </span>
                 </div>
-                <span class="rounded-full bg-emerald-50 px-3 py-1 text-[10px] font-extrabold uppercase tracking-wider text-emerald-700">Practice</span>
+                <h3 class="mt-4 text-xl font-extrabold leading-snug text-brand-text">{exam.name}</h3>
+                <p class="mt-2 flex-1 text-sm leading-6 text-gray-500">{exam.description}</p>
+                <a href={`/login?exam=${encodeURIComponent(exam.id)}`} class="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-brand-primary px-5 py-3.5 text-sm font-bold text-white shadow-lg shadow-brand-primary/20 transition hover:-translate-y-0.5 hover:bg-indigo-600">
+                  Start AI Mock Test
+                  <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path>
+                  </svg>
+                </a>
               </div>
-              <p class="mt-4 text-sm leading-6 text-gray-600">{exam.description}</p>
-              <div class="mt-5 flex flex-wrap gap-2">
-                <span class="rounded-full bg-gray-50 px-3 py-1.5 text-xs font-semibold text-gray-600">{exam.duration}</span>
-                <span class="rounded-full bg-gray-50 px-3 py-1.5 text-xs font-semibold text-gray-600">{exam.format}</span>
-              </div>
-              <a href={`/login?exam=${encodeURIComponent(exam.id)}`} class="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-xl border border-indigo-100 bg-indigo-50 px-5 py-3.5 text-sm font-bold text-brand-primary transition hover:bg-brand-primary hover:text-white">
-                Start Test
-                <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path>
-                </svg>
-              </a>
             </article>
           ))}
         </div>
-        <p class="mt-6 text-xs leading-5 text-gray-400">Mock tests shown are sample practice paths. Exam structures and official requirements may change; confirm details with the exam provider.</p>
+
+        <p id="no-exams" class="mt-8 hidden rounded-2xl border border-dashed border-indigo-200 bg-white p-8 text-center text-sm text-gray-500">
+          No exam paths are listed for this region yet. Choose another region to keep exploring.
+        </p>
+        <p class="mt-6 text-xs leading-5 text-gray-400">Practice paths are for preparation and do not replace official exam materials. Confirm dates, eligibility, and test formats with the relevant exam provider.</p>
       </div>
     </section>
 
-    <section class="pb-16 md:pb-20">
+    <section class="py-16 md:py-20">
       <div class="mx-auto max-w-7xl px-6">
-        <div class="rounded-3xl border border-indigo-100 bg-gradient-to-r from-indigo-50 via-white to-orange-50 p-8 text-center shadow-sm md:p-12">
-          <p class="text-xs font-extrabold uppercase tracking-[0.16em] text-brand-primary">Your next attempt starts with a plan</p>
-          <h2 class="mt-3 text-2xl font-extrabold text-brand-text md:text-3xl">Ready to see where you stand?</h2>
-          <p class="mx-auto mt-3 max-w-2xl leading-7 text-gray-600">Sign in to begin a mock test and build a more consistent preparation routine.</p>
-          <a href="/login" class="mt-6 inline-flex rounded-xl bg-brand-primary px-6 py-3.5 font-bold text-white shadow-lg shadow-brand-primary/20 transition hover:-translate-y-0.5">Start Mock Test</a>
+        <div class="relative overflow-hidden rounded-3xl border border-indigo-100 bg-gradient-to-br from-white via-indigo-50 to-orange-50 p-8 shadow-xl shadow-indigo-100/40 md:p-12">
+          <div class="absolute -right-16 -top-20 h-56 w-56 rounded-full bg-brand-primary/10 blur-3xl"></div>
+          <div class="relative grid items-center gap-8 lg:grid-cols-[1fr_auto]">
+            <div class="max-w-3xl">
+              <p class="text-xs font-extrabold uppercase tracking-[0.16em] text-brand-primary">AI readiness support</p>
+              <h2 class="mt-3 text-3xl font-extrabold tracking-tight text-brand-text md:text-4xl">Not sure which exam to take? Ask our AI Counselor.</h2>
+              <p class="mt-4 leading-7 text-gray-600">Talk through your study goals and possible next steps with an AI Mate. Your counselor can help you explore options; confirm requirements with the official exam provider.</p>
+            </div>
+            <a href="/dashboard/student/ai-mates" class="inline-flex items-center justify-center gap-2 rounded-xl bg-brand-primary px-6 py-4 text-center font-bold text-white shadow-xl shadow-brand-primary/25 transition hover:-translate-y-0.5 hover:bg-indigo-600">
+              Ask the AI Counselor
+              <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path>
+              </svg>
+            </a>
+          </div>
         </div>
       </div>
     </section>
@@ -184,7 +258,7 @@ const exams = [
 
   <div class="fixed inset-x-0 bottom-0 z-30 border-t border-gray-200 bg-white/95 p-3 shadow-[0_-8px_24px_rgba(15,23,42,0.08)] backdrop-blur-xl md:inset-x-auto md:bottom-6 md:right-6 md:rounded-2xl md:border md:p-2">
     <a href="/login" class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-brand-primary px-6 py-3.5 text-sm font-bold text-white shadow-lg shadow-brand-primary/20 transition hover:-translate-y-0.5 hover:bg-indigo-600 md:w-auto">
-      Start Mock Test
+      Start AI Mock Test
       <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path>
       </svg>
@@ -193,3 +267,37 @@ const exams = [
 
   <PublicFooter />
 </Layout>
+
+<script>
+  const regionButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-region-filter]'));
+  const examCards = Array.from(document.querySelectorAll<HTMLElement>('[data-exam-card]'));
+  const noExams = document.querySelector<HTMLElement>('#no-exams');
+
+  regionButtons.forEach((button) => {
+    button.addEventListener('click', () => {
+      const region = button.dataset.regionFilter ?? 'All Regions';
+      let visibleCount = 0;
+
+      examCards.forEach((card) => {
+        const isVisible = region === 'All Regions' || card.dataset.region === region;
+        card.classList.toggle('hidden', !isVisible);
+        if (isVisible) visibleCount += 1;
+      });
+
+      regionButtons.forEach((filterButton) => {
+        const isActive = filterButton === button;
+        filterButton.setAttribute('aria-pressed', String(isActive));
+        filterButton.classList.toggle('border-brand-primary', isActive);
+        filterButton.classList.toggle('bg-brand-primary', isActive);
+        filterButton.classList.toggle('text-white', isActive);
+        filterButton.classList.toggle('shadow-lg', isActive);
+        filterButton.classList.toggle('shadow-brand-primary/20', isActive);
+        filterButton.classList.toggle('border-gray-200', !isActive);
+        filterButton.classList.toggle('bg-white', !isActive);
+        filterButton.classList.toggle('text-gray-600', !isActive);
+      });
+
+      noExams?.classList.toggle('hidden', visibleCount > 0);
+    });
+  });
+</script>

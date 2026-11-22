@@ -64,7 +64,11 @@ if (!jobId || !/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(jobId)) {
 
 const descriptionHtml = job
   ? sanitizeHtml(job.description, {
-    allowedTags: ['p', 'br', 'strong', 'b', 'em', 'i', 'ul', 'ol', 'li', 'h2', 'h3', 'h4', 'blockquote', 'a', 'code', 'pre'],
+    allowedTags: [
+      'div', 'span', 'p', 'br', 'hr', 'strong', 'b', 'em', 'i', 'ul', 'ol', 'li',
+      'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'blockquote', 'a', 'code', 'pre',
+      'table', 'thead', 'tbody', 'tfoot', 'tr', 'th', 'td',
+    ],
     allowedAttributes: { a: ['href', 'target', 'rel'] },
     transformTags: {
       a: sanitizeHtml.simpleTransform('a', { rel: 'noopener noreferrer' }, true),
@@ -143,9 +147,31 @@ const jobPostingSchema = job ? JSON.stringify({
           </div>
 
           <h2 class="mt-8 text-2xl font-extrabold text-brand-text">About this role</h2>
-          <div class="job-description mt-5 text-base leading-7 text-gray-600 [&_a]:font-semibold [&_a]:text-brand-primary [&_a]:underline [&_blockquote]:border-l-4 [&_blockquote]:border-indigo-200 [&_blockquote]:pl-4 [&_h2]:mb-3 [&_h2]:mt-8 [&_h2]:text-xl [&_h2]:font-bold [&_h2]:text-brand-text [&_h3]:mb-2 [&_h3]:mt-6 [&_h3]:text-lg [&_h3]:font-bold [&_h3]:text-brand-text [&_li]:ml-5 [&_li]:list-disc [&_ol_li]:list-decimal [&_p]:mb-4 [&_pre]:overflow-x-auto [&_pre]:rounded-xl [&_pre]:bg-gray-50 [&_pre]:p-4 [&_ul]:mb-5">
+          <div class="job-description mt-5 text-base leading-7 text-gray-600 [&_a]:font-semibold [&_a]:text-brand-primary [&_a]:underline [&_blockquote]:border-l-4 [&_blockquote]:border-indigo-200 [&_blockquote]:pl-4 [&_h1]:mb-4 [&_h1]:mt-8 [&_h1]:text-2xl [&_h1]:font-extrabold [&_h1]:text-brand-text [&_h2]:mb-3 [&_h2]:mt-8 [&_h2]:text-xl [&_h2]:font-bold [&_h2]:text-brand-text [&_h3]:mb-2 [&_h3]:mt-6 [&_h3]:text-lg [&_h3]:font-bold [&_h3]:text-brand-text [&_h4]:mb-2 [&_h4]:mt-5 [&_h4]:font-bold [&_h4]:text-brand-text [&_h5]:mb-2 [&_h5]:mt-4 [&_h5]:font-bold [&_h5]:text-brand-text [&_h6]:mb-2 [&_h6]:mt-4 [&_h6]:font-bold [&_h6]:text-brand-text [&_hr]:my-6 [&_li]:ml-5 [&_li]:list-disc [&_ol]:mb-5 [&_ol_li]:list-decimal [&_p]:mb-4 [&_pre]:overflow-x-auto [&_pre]:rounded-xl [&_pre]:bg-gray-50 [&_pre]:p-4 [&_table]:my-6 [&_table]:w-full [&_table]:border-collapse [&_td]:border [&_td]:border-gray-200 [&_td]:px-3 [&_td]:py-2 [&_th]:border [&_th]:border-gray-200 [&_th]:bg-gray-50 [&_th]:px-3 [&_th]:py-2 [&_th]:text-left [&_th]:font-bold [&_ul]:mb-5">
             <div set:html={descriptionHtml} />
           </div>
+
+          <section class="mt-10 rounded-2xl border border-indigo-100 bg-indigo-50/50 p-5 md:p-6" aria-labelledby="ai-summary-heading">
+            <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <h2 id="ai-summary-heading" class="text-lg font-extrabold text-brand-text">Get the key takeaways</h2>
+                <p class="mt-1 text-sm leading-6 text-gray-500">Generate a concise AI summary of the responsibilities, skills, and opportunity.</p>
+              </div>
+              <button
+                type="button"
+                data-ai-summary-button
+                data-job-description={job.description}
+                class="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-brand-primary px-5 py-3 text-sm font-bold text-white shadow-md shadow-brand-primary/20 transition hover:bg-indigo-600 disabled:cursor-wait disabled:opacity-70"
+              >
+                ✨ Generate AI Summary
+              </button>
+            </div>
+            <p data-ai-summary-status class="mt-4 text-sm text-gray-600" role="status" aria-live="polite"></p>
+            <p data-ai-summary-error class="mt-4 hidden rounded-xl border border-red-100 bg-red-50 px-4 py-3 text-sm leading-6 text-red-700" role="alert"></p>
+            <div data-ai-summary-panel class="mt-4 hidden rounded-2xl border border-gray-100 bg-white p-5 shadow-sm">
+              <ul data-ai-summary-list class="space-y-4"></ul>
+            </div>
+          </section>
         </article>
 
         <aside class="lg:sticky lg:top-28">
@@ -178,4 +204,91 @@ const jobPostingSchema = job ? JSON.stringify({
   <PublicFooter />
 
   {job && <script type="application/ld+json" set:html={jobPostingSchema} />}
+
+  <script>
+    const summaryButton = document.querySelector<HTMLButtonElement>('[data-ai-summary-button]');
+    const summaryStatus = document.querySelector<HTMLElement>('[data-ai-summary-status]');
+    const summaryError = document.querySelector<HTMLElement>('[data-ai-summary-error]');
+    const summaryPanel = document.querySelector<HTMLElement>('[data-ai-summary-panel]');
+    const summaryList = document.querySelector<HTMLUListElement>('[data-ai-summary-list]');
+
+    summaryButton?.addEventListener('click', async () => {
+      const description = summaryButton.dataset.jobDescription;
+      if (!description || !summaryStatus || !summaryError || !summaryPanel || !summaryList) return;
+
+      summaryButton.disabled = true;
+      summaryButton.setAttribute('aria-busy', 'true');
+      summaryButton.textContent = 'Generating summary...';
+      summaryStatus.textContent = 'Reviewing the job details...';
+      summaryError.classList.add('hidden');
+      summaryError.textContent = '';
+      summaryPanel.classList.add('hidden');
+      summaryList.replaceChildren();
+
+      try {
+        const response = await fetch('/api/ai-summary', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ description }),
+        });
+        const payload: unknown = await response.json();
+        if (!response.ok) {
+          const errorMessage = typeof payload === 'object'
+            && payload !== null
+            && 'error' in payload
+            && typeof payload.error === 'string'
+            ? payload.error
+            : 'The AI summary could not be generated. Please try again.';
+          throw new Error(errorMessage);
+        }
+
+        if (
+          typeof payload !== 'object'
+          || payload === null
+          || !('bullets' in payload)
+          || !Array.isArray(payload.bullets)
+          || payload.bullets.length !== 3
+        ) {
+          throw new Error('The AI returned an unexpected summary. Please try again.');
+        }
+
+        for (const bullet of payload.bullets) {
+          if (
+            typeof bullet !== 'object'
+            || bullet === null
+            || !('label' in bullet)
+            || typeof bullet.label !== 'string'
+            || !('text' in bullet)
+            || typeof bullet.text !== 'string'
+          ) {
+            throw new Error('The AI returned an unexpected summary. Please try again.');
+          }
+
+          const item = document.createElement('li');
+          const label = document.createElement('h3');
+          const text = document.createElement('p');
+          item.className = 'border-b border-gray-100 pb-4 last:border-0 last:pb-0';
+          label.className = 'font-bold text-brand-text';
+          label.textContent = bullet.label;
+          text.className = 'mt-1 text-sm leading-6 text-gray-600';
+          text.textContent = bullet.text;
+          item.append(label, text);
+          summaryList.append(item);
+        }
+
+        summaryPanel.classList.remove('hidden');
+        summaryStatus.textContent = 'Your summary is ready.';
+      } catch (error) {
+        summaryError.textContent = error instanceof Error
+          ? error.message
+          : 'The AI summary could not be generated. Please try again.';
+        summaryError.classList.remove('hidden');
+        summaryStatus.textContent = '';
+      } finally {
+        summaryButton.disabled = false;
+        summaryButton.removeAttribute('aria-busy');
+        summaryButton.textContent = '✨ Generate AI Summary';
+      }
+    });
+  </script>
 </Layout>

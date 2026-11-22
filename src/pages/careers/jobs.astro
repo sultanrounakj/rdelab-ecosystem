@@ -1,9 +1,60 @@
 ---
+import sanitizeHtml from 'sanitize-html';
 import Layout from '../../layouts/Layout.astro';
 import PublicFooter from '../../components/PublicFooter.astro';
 import PublicNav from '../../components/PublicNav.astro';
 
 export const prerender = false;
+
+const namedHtmlEntities: Record<string, string> = {
+  amp: '&',
+  apos: '\'',
+  bull: '•',
+  copy: '©',
+  gt: '>',
+  hellip: '…',
+  ldquo: '“',
+  lsquo: '‘',
+  lt: '<',
+  mdash: '—',
+  nbsp: ' ',
+  ndash: '–',
+  quot: '"',
+  rdquo: '”',
+  reg: '®',
+  rsquo: '’',
+  trade: '™',
+};
+
+function decodeHtmlEntities(value: string) {
+  return value.replace(/&(#x[\da-f]+|#\d+|[a-z][a-z0-9]+);/gi, (entity, reference: string) => {
+    if (reference.startsWith('#')) {
+      const codePoint = reference[1]?.toLowerCase() === 'x'
+        ? Number.parseInt(reference.slice(2), 16)
+        : Number.parseInt(reference.slice(1), 10);
+      return Number.isInteger(codePoint) && codePoint >= 0 && codePoint <= 0x10ffff
+        ? String.fromCodePoint(codePoint)
+        : entity;
+    }
+
+    return namedHtmlEntities[reference.toLowerCase()] ?? entity;
+  });
+}
+
+function getJobExcerpt(description: string, maxLength = 150) {
+  const spacedDescription = description
+    .replace(/<\s*br\b[^>]*>/gi, ' ')
+    .replace(/<\/(?:p|h[1-6]|li|div|section|article|blockquote|tr|td|th)\s*>/gi, ' ');
+  const plainText = decodeHtmlEntities(sanitizeHtml(spacedDescription, {
+    allowedTags: [],
+    allowedAttributes: {},
+  })).replace(/\s+/g, ' ').trim();
+  const characters = Array.from(plainText);
+
+  return characters.length > maxLength
+    ? `${characters.slice(0, Math.max(0, maxLength - 1)).join('').trimEnd()}…`
+    : plainText;
+}
 
 type JobListing = {
   id: string;
@@ -103,9 +154,9 @@ if (!supabase) {
               >
                 <div class="flex items-start gap-4">
                   <div class="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-primary to-indigo-400 text-white shadow-lg shadow-brand-primary/20">
-                    <svg class="h-7 w-7" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" d="M3 8h18v12H3zM8 8V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v3M3 13h18m-11 0v2h4v-2"></path>
-                    </svg>
+                    <span class="text-xl font-extrabold" aria-label={`${job.company} logo placeholder`}>
+                      {job.company?.trim().charAt(0).toUpperCase() || 'C'}
+                    </span>
                   </div>
                   <div class="min-w-0 flex-1">
                     <p class="text-xs font-bold uppercase tracking-wider text-brand-primary">Open position</p>
@@ -116,7 +167,7 @@ if (!supabase) {
                   </div>
                   <span class="hidden rounded-full bg-indigo-50 px-3 py-1 text-[10px] font-bold text-brand-primary sm:inline-flex">Hiring</span>
                 </div>
-                <p class="mt-5 line-clamp-2 text-sm leading-6 text-gray-500">{job.description}</p>
+                <p class="mt-5 line-clamp-2 text-sm leading-6 text-gray-500">{getJobExcerpt(job.description)}</p>
                 <div class="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-gray-100 pt-5">
                   <div>
                     <p class="flex items-center gap-2 text-sm text-gray-500">
