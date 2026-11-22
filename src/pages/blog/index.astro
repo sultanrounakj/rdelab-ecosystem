@@ -23,7 +23,26 @@ if (!supabase) {
   }
 }
 
-const categories = ['All', ...new Set(articles.map((article) => article.category))];
+const categories = ['All Stories', 'Engineering', 'SaaS & Finance', 'Global Markets', 'Perspectives', 'Case Studies'];
+const categoryMap = new Map([
+  ['engineering', 'Engineering'],
+  ['technology', 'Engineering'],
+  ['software', 'Engineering'],
+  ['ai & technology', 'Engineering'],
+  ['saas', 'SaaS & Finance'],
+  ['finance', 'SaaS & Finance'],
+  ['saas & finance', 'SaaS & Finance'],
+  ['global markets', 'Global Markets'],
+  ['markets', 'Global Markets'],
+  ['share market', 'Global Markets'],
+  ['perspectives', 'Perspectives'],
+  ['opinion', 'Perspectives'],
+  ['opinions', 'Perspectives'],
+  ['commentary', 'Perspectives'],
+  ['case study', 'Case Studies'],
+  ['case studies', 'Case Studies'],
+]);
+const getFilterCategory = (category: string) => categoryMap.get(category.trim().toLowerCase()) ?? 'Perspectives';
 ---
 
 <Layout
@@ -73,7 +92,7 @@ const categories = ['All', ...new Set(articles.map((article) => article.category
 
         <div id="article-grid" class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {articles.map((article, index) => (
-            <article data-article-card data-category={article.category} class="group overflow-hidden rounded-3xl border border-gray-100 bg-white shadow-sm transition duration-500 hover:-translate-y-1 hover:shadow-xl">
+            <article data-article-card             data-category={getFilterCategory(article.category)} class="group overflow-hidden rounded-3xl border border-gray-100 bg-white shadow-sm transition duration-500 hover:-translate-y-1 hover:shadow-xl">
               <a href={`/blog/${article.slug}`} class="relative block h-56 overflow-hidden" aria-label={`Read ${article.title}`}>
                 <img
                   src={article.image}
@@ -83,7 +102,7 @@ const categories = ['All', ...new Set(articles.map((article) => article.category
                   class="h-full w-full object-cover transition duration-700 group-hover:scale-105"
                 />
                 <div class="absolute inset-0 bg-gradient-to-t from-brand-text/30 to-transparent"></div>
-                <span class="absolute left-5 top-5 rounded-full border border-white/60 bg-white/90 px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-wider text-brand-primary shadow-sm backdrop-blur-xl">{article.category}</span>
+                <span class="absolute left-5 top-5 rounded-full border border-white/60 bg-white/90 px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-wider text-brand-primary shadow-sm backdrop-blur-xl">{getFilterCategory(article.category)}</span>
               </a>
               <div class="flex min-h-[300px] flex-col p-6 md:p-7">
                 <div class="flex items-center justify-between gap-3 text-xs text-gray-400">
@@ -148,17 +167,13 @@ const categories = ['All', ...new Set(articles.map((article) => article.category
 
     filterButtons.forEach((button) => {
       button.addEventListener('click', () => {
-        const category = button.dataset.categoryFilter ?? 'All';
+        const category = button.dataset.categoryFilter ?? 'All Stories';
         let visibleCount = 0;
 
         articleCards.forEach((card) => {
-          const isVisible = category === 'All' || card.dataset.category === category;
+          const isVisible = category === 'All Stories' || card.dataset.category === category;
           card.classList.toggle('hidden', !isVisible);
           if (isVisible) visibleCount += 1;
-        });
-
-        resetArticleFilters?.addEventListener('click', () => {
-          filterButtons.find((button) => button.dataset.categoryFilter === 'All')?.click();
         });
 
         filterButtons.forEach((filterButton) => {
@@ -176,6 +191,10 @@ const categories = ['All', ...new Set(articles.map((article) => article.category
 
         emptyState?.classList.toggle('hidden', visibleCount > 0);
       });
+    });
+
+    resetArticleFilters?.addEventListener('click', () => {
+      filterButtons.find((button) => button.dataset.categoryFilter === 'All Stories')?.click();
     });
 
     const newsletterForm = document.querySelector<HTMLFormElement>('#newsletter-form');

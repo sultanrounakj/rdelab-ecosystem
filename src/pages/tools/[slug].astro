@@ -1,4 +1,5 @@
 ---
+import { Image } from 'astro:assets';
 import Layout from '../../layouts/Layout.astro';
 import PublicFooter from '../../components/PublicFooter.astro';
 import PublicNav from '../../components/PublicNav.astro';
@@ -42,7 +43,7 @@ const { tool } = Astro.props;
         </div>
         <div class="relative">
           <div class="absolute -inset-3 -z-10 rounded-[2rem] bg-gradient-to-br from-brand-primary/25 to-brand-secondary/25 blur-xl"></div>
-          <img
+          <Image
             src={tool.heroImage}
             alt={tool.imageAlt}
             loading="eager"
@@ -50,6 +51,7 @@ const { tool } = Astro.props;
             decoding="async"
             width="1200"
             height="900"
+            format="webp"
             class="aspect-[4/3] h-[320px] w-full rounded-3xl border border-white object-cover shadow-2xl sm:h-[400px] md:h-[480px]"
           />
           <div class="absolute inset-4 flex items-end justify-end sm:inset-7">

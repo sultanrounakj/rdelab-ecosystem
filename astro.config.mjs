@@ -5,15 +5,22 @@ import tailwindcss from '@tailwindcss/vite';
 import cloudflare from '@astrojs/cloudflare';
 import preact from '@astrojs/preact';
 
+const nonIndexablePath = /^\/(?:admin|dashboard|social|workspace|login|signup|forgot-password|reset-password|thank-you)(?:\/|$)|^\/agreement(?:\/|$|-)/;
+
 export default defineConfig({
   site: 'https://rdelab.in',
   output: 'server',
   adapter: cloudflare(),
   trailingSlash: 'never',
+  image: {
+    remotePatterns: [
+      { protocol: 'https', hostname: 'images.unsplash.com' },
+    ],
+  },
   integrations: [
     preact(),
     sitemap({
-      filter: (page) => !new URL(page).pathname.startsWith('/dashboard/'),
+      filter: (page) => !nonIndexablePath.test(new URL(page).pathname),
     }),
   ],
   vite: {

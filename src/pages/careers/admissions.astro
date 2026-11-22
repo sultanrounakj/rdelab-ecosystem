@@ -3,89 +3,195 @@ import Layout from '../../layouts/Layout.astro';
 import PublicFooter from '../../components/PublicFooter.astro';
 import PublicNav from '../../components/PublicNav.astro';
 
-export const prerender = true;
+export const prerender = false;
 
-const universities = [
-  { name: 'Massachusetts Institute of Technology', shortName: 'MIT', location: 'Cambridge, United States', programs: ['Computer Science', 'Artificial Intelligence', 'Data Systems'], initials: 'MIT', color: 'from-indigo-500 to-blue-500' },
-  { name: 'University of Oxford', shortName: 'Oxford', location: 'Oxford, United Kingdom', programs: ['Computer Science', 'Data Science', 'Engineering Science'], initials: 'OX', color: 'from-violet-500 to-indigo-500' },
-  { name: 'Indian Institute of Technology Bombay', shortName: 'IIT Bombay', location: 'Mumbai, India', programs: ['Computer Science & Engineering', 'Electrical Engineering', 'Design'], initials: 'IIT', color: 'from-orange-400 to-rose-500' },
-  { name: 'National University of Singapore', shortName: 'NUS', location: 'Singapore', programs: ['Computer Science', 'Information Systems', 'Business Analytics'], initials: 'NUS', color: 'from-emerald-500 to-teal-500' },
-  { name: 'University of Toronto', shortName: 'U of T', location: 'Toronto, Canada', programs: ['Computer Science', 'Software Engineering', 'Statistics'], initials: 'UT', color: 'from-sky-500 to-blue-600' },
-  { name: 'Imperial College London', shortName: 'Imperial', location: 'London, United Kingdom', programs: ['Computing', 'Artificial Intelligence', 'Data Science'], initials: 'IC', color: 'from-pink-500 to-orange-400' },
-];
+const supabase = Astro.locals.supabase;
+let institutions: {
+  id: string;
+  name: string;
+  type: string;
+  country: string | null;
+  city: string | null;
+}[] = [];
+let loadError: string | null = null;
+
+if (!supabase) {
+  loadError = 'Verified institutions are temporarily unavailable. Please try again soon.';
+  console.error('Unable to load verified institutions: Supabase client is unavailable.');
+} else {
+  const { data, error } = await supabase
+    .from('institutions')
+    .select('id, name, type, country, city')
+    .eq('is_verified', true)
+    .order('name', { ascending: true });
+
+  if (error) {
+    console.error('Failed to load verified institutions:', error);
+    loadError = 'Verified institutions are temporarily unavailable. Please try again soon.';
+  } else {
+    institutions = data;
+  }
+}
 ---
 
 <Layout
-  title="University Admissions"
-  description="Explore sample university and program pathways across computer science, engineering, AI, data, and business."
+  title="Global University Admissions"
+  description="Explore verified universities and study destinations, then get personal guidance for your next admissions step."
 >
   <PublicNav />
 
   <main class="pt-20">
-    <section class="relative overflow-hidden">
+    <section class="relative overflow-hidden bg-white">
       <div class="absolute inset-0 -z-10 bg-[radial-gradient(circle_at_78%_18%,rgba(99,102,241,0.16),transparent_30%),radial-gradient(circle_at_12%_82%,rgba(251,146,60,0.12),transparent_26%)]"></div>
-      <div class="mx-auto max-w-7xl px-6 py-16 md:py-20">
-        <a href="/careers" class="inline-flex items-center gap-2 text-sm font-bold text-brand-primary hover:underline">← Career Hub</a>
-        <p class="mt-8 text-xs font-bold uppercase tracking-[0.18em] text-brand-secondary">Find your place to learn</p>
-        <h1 class="mt-3 text-5xl font-extrabold tracking-tight text-brand-text md:text-6xl">University Admissions.</h1>
-        <p class="mt-5 max-w-2xl text-lg leading-8 text-gray-600">Explore globally recognized universities and discover programs that align with your interests and ambitions.</p>
+      <div class="mx-auto grid max-w-7xl items-center gap-12 px-6 py-14 md:py-20 lg:grid-cols-[1.05fr_0.95fr]">
+        <div>
+          <a href="/careers" class="inline-flex items-center gap-2 text-sm font-bold text-brand-primary hover:underline">← Career Hub</a>
+          <p class="mt-8 text-xs font-extrabold uppercase tracking-[0.18em] text-brand-secondary">Find your place to learn</p>
+          <h1 class="mt-4 text-5xl font-extrabold leading-[1.05] tracking-tight text-brand-text md:text-7xl">
+            Your next chapter<br />
+            <span class="bg-gradient-to-r from-brand-primary to-brand-secondary bg-clip-text text-transparent">starts here.</span>
+          </h1>
+          <p class="mt-6 max-w-xl text-lg leading-8 text-gray-600">
+            Discover verified study destinations around the world. Get clarity on where to apply, what to ask, and how to move forward.
+          </p>
+          <div class="mt-8 flex flex-wrap items-center gap-4">
+            <a href="#verified-institutions" class="inline-flex items-center gap-2 rounded-xl bg-brand-primary px-6 py-4 font-bold text-white shadow-xl shadow-brand-primary/25 transition hover:-translate-y-0.5 hover:bg-indigo-600">
+              Explore Universities
+              <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+              </svg>
+            </a>
+            <span class="text-sm font-semibold text-gray-500">Guidance for your goals, not a one-size-fits-all plan.</span>
+          </div>
+        </div>
+
+        <div class="relative">
+          <div class="absolute -inset-3 -z-10 rounded-[2rem] bg-gradient-to-br from-brand-primary/25 to-brand-secondary/25 blur-xl"></div>
+          <img
+            src="https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=1400&q=85"
+            alt="Historic university campus surrounded by green lawns"
+            loading="eager"
+            fetchpriority="high"
+            decoding="async"
+            width="1400"
+            height="1000"
+            class="aspect-[4/3] w-full rounded-3xl border border-white object-cover shadow-2xl"
+          />
+          <div class="absolute bottom-5 left-5 right-5 rounded-2xl border border-white/70 bg-white/90 p-4 shadow-lg backdrop-blur-xl sm:bottom-7 sm:left-7 sm:right-auto sm:min-w-64">
+            <p class="text-xs font-extrabold uppercase tracking-wider text-brand-primary">Make your shortlist yours</p>
+            <p class="mt-1 text-sm font-semibold text-brand-text">Compare destinations that fit your ambitions.</p>
+          </div>
+        </div>
       </div>
     </section>
 
-    <section class="border-y border-gray-100 bg-white/70 py-16 md:py-20">
+    <section id="verified-institutions" class="border-y border-gray-100 bg-gray-50 py-16 md:py-20">
       <div class="mx-auto max-w-7xl px-6">
-        <div class="mb-8 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <p class="text-xs font-bold uppercase tracking-[0.16em] text-brand-primary">Explore study destinations</p>
-            <h2 class="mt-2 text-2xl font-extrabold text-brand-text md:text-3xl">Universities and programs to consider.</h2>
+        <div class="mb-9 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+          <div class="max-w-2xl">
+            <p class="text-xs font-extrabold uppercase tracking-[0.16em] text-brand-primary">Verified institutions</p>
+            <h2 class="mt-2 text-3xl font-extrabold tracking-tight text-brand-text md:text-4xl">Explore places to make your mark.</h2>
+            <p class="mt-3 leading-7 text-gray-500">Browse institutions reviewed for inclusion in the Rdelab directory.</p>
           </div>
-          <span class="w-fit rounded-full border border-indigo-100 bg-indigo-50 px-3 py-1.5 text-xs font-bold text-brand-primary">Sample directory</span>
+          {!loadError && (
+            <span class="w-fit rounded-full border border-indigo-100 bg-white px-4 py-2 text-xs font-bold text-brand-primary shadow-sm">
+              {institutions.length} verified {institutions.length === 1 ? 'institution' : 'institutions'}
+            </span>
+          )}
         </div>
 
-        <div class="grid gap-5 md:grid-cols-2">
-          {universities.map((university) => (
-            <article class="rounded-3xl border border-gray-100 bg-white p-6 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl md:p-7">
-              <div class="flex items-start gap-4">
-                <div class:list={['flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br text-xs font-extrabold text-white shadow-lg', university.color]}>{university.initials}</div>
-                <div class="min-w-0 flex-1">
-                  <p class="text-xs font-bold uppercase tracking-wider text-brand-primary">{university.shortName}</p>
-                  <h2 class="mt-1 text-lg font-extrabold leading-snug text-brand-text">{university.name}</h2>
-                  <p class="mt-1 text-sm text-gray-500">{university.location}</p>
-                </div>
-              </div>
-              <div class="mt-5 border-t border-gray-100 pt-4">
-                <h3 class="text-xs font-bold uppercase tracking-wider text-gray-400">Popular program areas</h3>
-                <div class="mt-3 flex flex-wrap gap-2">
-                  {university.programs.map((program) => (
-                    <span class="rounded-full bg-gray-50 px-3 py-1.5 text-xs font-semibold text-gray-600">{program}</span>
-                  ))}
-                </div>
-              </div>
-              <div class="mt-5 flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between">
-                <p class="text-xs text-gray-400">Admissions vary by program and intake.</p>
-                <a href="/login" class="inline-flex w-full shrink-0 items-center justify-center gap-2 rounded-xl bg-brand-primary px-4 py-2.5 text-sm font-bold text-white transition hover:bg-indigo-600 sm:w-auto">
-                  Apply for Admission <span aria-hidden="true">→</span>
-                </a>
-              </div>
-            </article>
-          ))}
-        </div>
-        <p class="mt-6 text-xs leading-5 text-gray-400">Program names are examples for discovery. Check each university’s official admissions site for current requirements and deadlines.</p>
+        {loadError ? (
+          <div class="rounded-3xl border border-amber-100 bg-white p-10 text-center shadow-sm">
+            <span class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-amber-50 text-2xl font-bold text-amber-600" aria-hidden="true">!</span>
+            <h3 class="mt-5 text-xl font-extrabold text-brand-text">We couldn’t load the directory</h3>
+            <p class="mt-2 text-sm leading-6 text-gray-500">{loadError}</p>
+          </div>
+        ) : institutions.length > 0 ? (
+          <div class="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+            {institutions.map((institution, index) => {
+              const initials = institution.name
+                .split(/\s+/)
+                .filter(Boolean)
+                .slice(0, 2)
+                .map((word) => word[0])
+                .join('')
+                .toUpperCase();
+              const location = [institution.city, institution.country].filter(Boolean).join(', ') || 'Location not listed';
+              const accents = [
+                'from-indigo-500 to-blue-500',
+                'from-violet-500 to-indigo-500',
+                'from-orange-400 to-rose-500',
+                'from-emerald-500 to-teal-500',
+                'from-sky-500 to-blue-600',
+                'from-pink-500 to-orange-400',
+              ];
+
+              return (
+                <article class="group rounded-3xl border border-gray-100 bg-white p-6 shadow-sm transition duration-300 hover:-translate-y-1 hover:border-indigo-100 hover:shadow-xl md:p-7">
+                  <div class="flex items-start gap-4">
+                    <div class:list={[
+                      'flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br text-sm font-extrabold text-white shadow-lg',
+                      accents[index % accents.length],
+                    ]}>
+                      {initials || 'U'}
+                    </div>
+                    <div class="min-w-0 flex-1">
+                      <p class="text-xs font-bold uppercase tracking-wider text-brand-primary">{institution.type}</p>
+                      <h3 class="mt-1 text-lg font-extrabold leading-snug text-brand-text">{institution.name}</h3>
+                      <p class="mt-2 flex items-center gap-2 text-sm text-gray-500">
+                        <svg class="h-4 w-4 shrink-0 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 21s7-4.5 7-11a7 7 0 10-14 0c0 6.5 7 11 7 11z"></path>
+                          <circle cx="12" cy="10" r="2" stroke-width="1.8"></circle>
+                        </svg>
+                        {location}
+                      </p>
+                    </div>
+                  </div>
+                  <div class="mt-6 border-t border-gray-100 pt-5">
+                    <a href={`/login?institution=${encodeURIComponent(institution.id)}`} class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-brand-primary px-5 py-3.5 text-sm font-bold text-white shadow-lg shadow-brand-primary/15 transition hover:-translate-y-0.5 hover:bg-indigo-600">
+                      View Programs
+                      <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path>
+                      </svg>
+                    </a>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        ) : (
+          <div class="rounded-3xl border border-dashed border-indigo-200 bg-white px-6 py-14 text-center shadow-sm">
+            <span class="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-indigo-50 text-brand-primary" aria-hidden="true">
+              <svg class="h-8 w-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" d="M3 21h18M5 21V7l7-4 7 4v14M9 10h.01M15 10h.01M9 14h.01M15 14h.01M10 21v-3h4v3"></path>
+              </svg>
+            </span>
+            <h3 class="mt-5 text-xl font-extrabold text-brand-text">No verified institutions yet.</h3>
+            <p class="mt-2 text-sm leading-6 text-gray-500">Check back soon as more study destinations are reviewed and added.</p>
+          </div>
+        )}
       </div>
     </section>
 
-    <section class="py-16">
+    <section class="py-16 md:py-20">
       <div class="mx-auto max-w-7xl px-6">
-        <div class="rounded-3xl border border-indigo-100 bg-gradient-to-r from-indigo-50 via-white to-orange-50 p-8 md:flex md:items-center md:justify-between md:gap-8 md:p-10">
-          <div>
-            <p class="text-xs font-bold uppercase tracking-[0.16em] text-brand-primary">Plan with clarity</p>
-            <h2 class="mt-2 text-2xl font-extrabold text-brand-text">Ready to map your next step?</h2>
-            <p class="mt-2 max-w-2xl text-sm leading-6 text-gray-600">Keep your study goals, exam preparation, and applications organized in one student workspace.</p>
+        <div class="relative overflow-hidden rounded-3xl bg-gradient-to-r from-brand-primary to-indigo-700 p-8 text-white shadow-xl shadow-brand-primary/20 md:p-12">
+          <div class="absolute -right-16 -top-20 h-56 w-56 rounded-full bg-white/10 blur-3xl"></div>
+          <div class="relative mx-auto max-w-3xl text-center">
+            <p class="text-xs font-extrabold uppercase tracking-[0.18em] text-indigo-100">One conversation can bring clarity</p>
+            <h2 class="mt-3 text-3xl font-extrabold tracking-tight md:text-4xl">Let’s make your next step feel possible.</h2>
+            <p class="mx-auto mt-4 max-w-2xl leading-7 text-indigo-100">Talk through your goals, shortlist, and questions with our team. Start with a free counseling session.</p>
+            <a href="/contact" class="mt-7 inline-flex items-center gap-2 rounded-xl bg-white px-7 py-4 font-bold text-brand-primary shadow-lg transition hover:-translate-y-0.5">
+              Book a Free Counseling Session
+              <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path>
+              </svg>
+            </a>
           </div>
-          <a href="/login" class="mt-6 inline-flex shrink-0 rounded-xl bg-brand-primary px-6 py-3 font-bold text-white shadow-lg shadow-brand-primary/20 transition hover:-translate-y-0.5 md:mt-0">Sign in to continue</a>
         </div>
       </div>
     </section>
   </main>
+
   <PublicFooter />
 </Layout>

@@ -282,7 +282,7 @@ export const services: Service[] = [
   },
   {
     slug: 'account-based-marketing',
-    title: 'Account-Based Marketing',
+    title: 'Account Based Marketing',
     description: 'Focus marketing and sales effort on the accounts with the strongest fit, using coordinated messaging tailored to their needs and buying journeys.',
     heroImage: 'https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&w=1400&q=85',
     imageAlt: 'Marketing and sales partners planning account-based outreach',

@@ -1,0 +1,253 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import PublicFooter from '../../components/PublicFooter.astro';
+import PublicNav from '../../components/PublicNav.astro';
+
+export const prerender = true;
+
+export function getStaticPaths() {
+  const verticals = [
+  {
+    slug: 'education',
+    title: 'Education',
+    description: 'Discover schools, universities, learning platforms, and education services shaping the way people learn and grow.',
+    heroImage: 'https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=1600&q=85',
+    imageAlt: 'University campus framed by trees and green lawns',
+    features: ['Schools, colleges, and universities', 'Online learning and professional development', 'Admissions, tutoring, and student support'],
+  },
+  {
+    slug: 'healthcare',
+    title: 'Healthcare',
+    description: 'Find care providers, health services, and wellness organizations to help make your next healthcare decision clearer.',
+    heroImage: 'https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&w=1600&q=85',
+    imageAlt: 'Healthcare professional reviewing a digital medical display',
+    features: ['Hospitals, clinics, and specialist practices', 'Diagnostics, telehealth, and care services', 'Wellness and preventive health providers'],
+  },
+  {
+    slug: 'legal',
+    title: 'Legal',
+    description: 'Explore legal practices and professional services across business, family, property, and everyday legal needs.',
+    heroImage: 'https://images.unsplash.com/photo-1589829545856-d10d557cf95f?auto=format&fit=crop&w=1600&q=85',
+    imageAlt: 'Legal books and a judge’s gavel in a law office',
+    features: ['Business, contract, and corporate law', 'Family, property, and dispute resolution', 'Legal research and advisory services'],
+  },
+  {
+    slug: 'finance',
+    title: 'Finance',
+    description: 'Navigate financial services and expertise for individuals, growing businesses, and organizations planning for what comes next.',
+    heroImage: 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=1600&q=85',
+    imageAlt: 'Financial analytics displayed on a laptop screen',
+    features: ['Banking, lending, and payment services', 'Accounting, tax, and financial advisory', 'Insurance and investment providers'],
+  },
+  {
+    slug: 'real-estate',
+    title: 'Real Estate',
+    description: 'Explore the people and services that help you find, manage, and invest in residential and commercial property.',
+    heroImage: 'https://images.unsplash.com/photo-1560518883-ce09059eeffa?auto=format&fit=crop&w=1600&q=85',
+    imageAlt: 'Modern home representing real estate services',
+    features: ['Residential and commercial property', 'Real estate agents and property managers', 'Valuation, development, and investment services'],
+  },
+  {
+    slug: 'technology',
+    title: 'Technology',
+    description: 'Connect with technology companies building digital products, infrastructure, and solutions for a changing world.',
+    heroImage: 'https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=1600&q=85',
+    imageAlt: 'Modern computer hardware and circuit board',
+    features: ['Software, cloud, and AI companies', 'IT consulting and managed services', 'Hardware, cybersecurity, and infrastructure'],
+  },
+  {
+    slug: 'retail-ecommerce',
+    title: 'Retail & E-commerce',
+    description: 'Browse retailers, online stores, and commerce partners serving customers across digital and in-person channels.',
+    heroImage: 'https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=1600&q=85',
+    imageAlt: 'Customer completing a digital retail payment',
+    features: ['Retail brands and online marketplaces', 'Payments, fulfillment, and commerce platforms', 'Customer experience and retail operations'],
+  },
+  {
+    slug: 'hospitality-travel',
+    title: 'Hospitality & Travel',
+    description: 'Discover hospitality and travel organizations creating thoughtful stays, memorable journeys, and better guest experiences.',
+    heroImage: 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=1600&q=85',
+    imageAlt: 'Welcoming restaurant interior prepared for guests',
+    features: ['Hotels, restaurants, and guest services', 'Travel planners, tours, and experiences', 'Event venues and hospitality technology'],
+  },
+  {
+    slug: 'manufacturing',
+    title: 'Manufacturing',
+    description: 'Find manufacturers and industrial partners combining skilled production with modern processes and technology.',
+    heroImage: 'https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=1600&q=85',
+    imageAlt: 'Engineer working with advanced manufacturing equipment',
+    features: ['Industrial and precision manufacturing', 'Automation, equipment, and production systems', 'Quality, materials, and supply partners'],
+  },
+  {
+    slug: 'logistics',
+    title: 'Logistics & Supply Chain',
+    description: 'Explore the teams and tools moving products efficiently, from sourcing and warehousing to final delivery.',
+    heroImage: 'https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=1600&q=85',
+    imageAlt: 'Warehouse operations with organized inventory',
+    features: ['Freight, shipping, and last-mile delivery', 'Warehousing and inventory operations', 'Supply chain planning and technology'],
+  },
+  {
+    slug: 'professional-services',
+    title: 'Professional Services',
+    description: 'Find expert partners for the specialized advice, creative work, and operational support that help organizations move forward.',
+    heroImage: 'https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=1600&q=85',
+    imageAlt: 'Professional team collaborating around a table',
+    features: ['Consulting, strategy, and research', 'Design, marketing, and communications', 'Recruitment and business operations'],
+  },
+  {
+    slug: 'nonprofits-community',
+    title: 'Nonprofits & Community',
+    description: 'Connect with mission-driven organizations, community initiatives, and social enterprises creating lasting impact.',
+    heroImage: 'https://images.unsplash.com/photo-1531206715517-5c0ba140b2b8?auto=format&fit=crop&w=1600&q=85',
+    imageAlt: 'Community volunteers working together on a shared project',
+    features: ['Nonprofits, foundations, and charities', 'Community programs and social initiatives', 'Volunteer, funding, and impact partners'],
+  },
+  ];
+
+  return verticals.map((vertical) => ({
+    params: { slug: vertical.slug },
+    props: { vertical },
+  }));
+}
+
+const { vertical } = Astro.props;
+---
+
+<Layout title={`${vertical.title} Directory`} description={vertical.description}>
+  <PublicNav />
+
+  <main class="pt-20">
+    <section class="relative overflow-hidden bg-white">
+      <div class="absolute inset-0 -z-10 bg-[radial-gradient(circle_at_78%_18%,rgba(99,102,241,0.16),transparent_30%),radial-gradient(circle_at_12%_82%,rgba(251,146,60,0.12),transparent_26%)]"></div>
+      <div class="mx-auto grid max-w-7xl items-center gap-12 px-6 py-14 md:py-20 lg:grid-cols-[1.05fr_0.95fr]">
+        <div>
+          <a href="/directory" class="inline-flex items-center gap-2 text-sm font-bold text-brand-primary transition hover:gap-3">
+            <svg class="h-4 w-4 rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+            </svg>
+            All verticals
+          </a>
+          <p class="mt-8 text-xs font-extrabold uppercase tracking-[0.18em] text-brand-secondary">Rdelab global directory</p>
+          <h1 class="mt-4 text-5xl font-extrabold leading-[1.05] tracking-tight text-brand-text md:text-7xl">
+            {vertical.title}<br />
+            <span class="bg-gradient-to-r from-brand-primary to-brand-secondary bg-clip-text text-transparent">Directory.</span>
+          </h1>
+          <p class="mt-6 max-w-2xl text-lg leading-8 text-gray-600">{vertical.description}</p>
+          <a href="#whats-included" class="mt-8 inline-flex items-center gap-2 rounded-xl bg-brand-primary px-6 py-4 font-bold text-white shadow-xl shadow-brand-primary/25 transition hover:-translate-y-0.5 hover:bg-indigo-600">
+            Explore this vertical
+            <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+            </svg>
+          </a>
+        </div>
+
+        <div class="relative">
+          <div class="absolute -inset-3 -z-10 rounded-[2rem] bg-gradient-to-br from-brand-primary/25 to-brand-secondary/25 blur-xl"></div>
+          <img
+            src={vertical.heroImage}
+            alt={vertical.imageAlt}
+            loading="eager"
+            fetchpriority="high"
+            decoding="async"
+            width="1600"
+            height="1200"
+            class="aspect-[4/3] w-full rounded-3xl border border-white object-cover shadow-2xl"
+          />
+          <div class="absolute bottom-5 left-5 right-5 rounded-2xl border border-white/70 bg-white/90 p-4 shadow-lg backdrop-blur-xl sm:bottom-7 sm:left-7 sm:right-auto sm:min-w-64">
+            <p class="text-xs font-extrabold uppercase tracking-wider text-brand-primary">Explore with confidence</p>
+            <p class="mt-1 text-sm font-semibold text-brand-text">A clearer way to find the right fit.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="whats-included" class="border-y border-gray-100 bg-gray-50 py-16 md:py-20">
+      <div class="mx-auto max-w-7xl px-6">
+        <div class="mb-9 max-w-2xl">
+          <p class="text-xs font-extrabold uppercase tracking-[0.16em] text-brand-primary">Explore the landscape</p>
+          <h2 class="mt-2 text-3xl font-extrabold tracking-tight text-brand-text md:text-4xl">What’s included in the {vertical.title} directory?</h2>
+          <p class="mt-3 leading-7 text-gray-500">A practical starting point for discovering organizations, providers, and services across this vertical.</p>
+        </div>
+        <ul class="grid gap-5 md:grid-cols-3">
+          {vertical.features.map((feature, index) => (
+            <li class="rounded-3xl border border-gray-100 bg-white p-6 shadow-sm transition duration-300 hover:-translate-y-1 hover:border-indigo-100 hover:shadow-xl md:p-7">
+              <span class="flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-50 text-brand-primary">
+                <span class="text-sm font-extrabold">0{index + 1}</span>
+              </span>
+              <h3 class="mt-5 text-lg font-extrabold leading-snug text-brand-text">{feature}</h3>
+              <p class="mt-2 text-sm leading-6 text-gray-500">Explore relevant organizations and services, with more directory listings added over time.</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+
+    <section class="py-16 md:py-20">
+      <div class="mx-auto max-w-7xl px-6">
+        <div class="overflow-hidden rounded-3xl border border-indigo-100 bg-gradient-to-br from-white via-indigo-50/60 to-orange-50/70 p-6 shadow-sm md:p-10">
+          <div class="grid gap-8 lg:grid-cols-[0.8fr_1.2fr] lg:items-center">
+            <div>
+              <p class="text-xs font-extrabold uppercase tracking-[0.16em] text-brand-primary">Global Search</p>
+              <h2 class="mt-3 text-3xl font-extrabold tracking-tight text-brand-text md:text-4xl">A world of options, one search away.</h2>
+              <p class="mt-4 leading-7 text-gray-600">Search across locations and specialties to find organizations that match what you need.</p>
+            </div>
+            <div class="rounded-2xl border border-gray-100 bg-white p-4 shadow-xl shadow-indigo-950/5 md:p-5">
+              <form aria-label={`Preview global ${vertical.title.toLowerCase()} directory search`} class="grid gap-3 md:grid-cols-[1fr_1fr_auto]">
+                <label class="block">
+                  <span class="mb-2 block text-xs font-bold text-gray-500">Category</span>
+                  <input type="text" value={vertical.title} readonly class="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-sm font-semibold text-brand-text outline-none" />
+                </label>
+                <label class="block">
+                  <span class="mb-2 block text-xs font-bold text-gray-500">Country or city</span>
+                  <input type="text" placeholder="e.g. Singapore" disabled class="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-500 outline-none placeholder:text-gray-400 disabled:cursor-not-allowed" />
+                </label>
+                <div class="flex items-end">
+                  <button type="button" disabled class="inline-flex w-full cursor-not-allowed items-center justify-center gap-2 rounded-xl bg-brand-primary px-5 py-3 text-sm font-bold text-white opacity-70 md:w-auto">
+                    Search
+                    <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                      <circle cx="11" cy="11" r="7" stroke-width="2"></circle>
+                      <path stroke-linecap="round" stroke-width="2" d="m20 20-4-4"></path>
+                    </svg>
+                  </button>
+                </div>
+              </form>
+              <p class="mt-4 text-xs leading-5 text-gray-400">Global search is a preview. Search across all countries and providers will be available as directory coverage expands.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="pb-16 md:pb-20">
+      <div class="mx-auto max-w-7xl px-6">
+        <div class="rounded-3xl bg-gradient-to-r from-brand-primary to-indigo-700 p-8 text-center text-white shadow-xl shadow-brand-primary/20 md:p-12">
+          <h2 class="text-2xl font-extrabold md:text-3xl">Looking for a specific organization?</h2>
+          <p class="mx-auto mt-3 max-w-2xl leading-7 text-indigo-100">Browse all current listings in the Rdelab directory and discover providers across our growing network.</p>
+          <a href="/directory" class="mt-6 inline-flex rounded-xl bg-white px-6 py-3.5 font-bold text-brand-primary shadow-lg transition hover:-translate-y-0.5">View all directory listings</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script type="application/ld+json" set:html={JSON.stringify({
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: `${vertical.title} Directory`,
+    description: vertical.description,
+    about: {
+      '@type': 'Thing',
+      name: vertical.title,
+    },
+    mainEntity: {
+      '@type': 'ItemList',
+      itemListElement: vertical.features.map((feature, index) => ({
+        '@type': 'ListItem',
+        position: index + 1,
+        name: feature,
+      })),
+    },
+  })} />
+
+  <PublicFooter />
+</Layout>

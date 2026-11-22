@@ -74,7 +74,7 @@ import Logo from './Logo.astro';
           </a>
           <a href="/services/account-based-marketing" class="flex items-start gap-3 rounded-xl p-3 transition hover:bg-gray-50">
             <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-orange-50 text-lg">◎</span>
-            <span><span class="block text-sm font-bold text-brand-text">Account-Based Marketing</span><span class="mt-0.5 block text-[11px] text-gray-500">Reach high-value accounts</span></span>
+            <span><span class="block text-sm font-bold text-brand-text">Account Based Marketing</span><span class="mt-0.5 block text-[11px] text-gray-500">Reach high-value accounts</span></span>
           </a>
           <a href="/services/email-marketing" class="flex items-start gap-3 rounded-xl p-3 transition hover:bg-gray-50">
             <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-emerald-50 text-lg">✉</span>
@@ -154,26 +154,64 @@ import Logo from './Logo.astro';
 
       <!-- 6. Blog -->
       <div class="relative group shrink-0">
-        <button class="whitespace-nowrap rounded-lg px-1.5 py-2 transition flex items-center gap-1 hover:bg-gray-50 hover:text-brand-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary/40">
+        <button aria-haspopup="true" aria-controls="blog-mega-menu" class="whitespace-nowrap rounded-lg px-1.5 py-2 transition flex items-center gap-1 hover:bg-gray-50 hover:text-brand-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary/40">
           Blog <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
         </button>
-        <div class="invisible absolute left-auto right-0 top-full mt-2 grid w-[500px] grid-cols-2 gap-2 rounded-2xl border border-gray-100 bg-white p-4 opacity-0 shadow-2xl shadow-indigo-950/10 transition-all duration-200 group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">
-          <a href="/blog" class="flex items-start gap-3 rounded-xl p-3 transition hover:bg-gray-50">
-            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-indigo-50 text-lg">⌘</span>
-            <span><span class="block text-sm font-bold text-brand-text">Engineering</span><span class="mt-0.5 block text-[11px] text-gray-500">Ideas on software and AI</span></span>
-          </a>
-          <a href="/blog" class="flex items-start gap-3 rounded-xl p-3 transition hover:bg-gray-50">
-            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-orange-50 text-lg">₹</span>
-            <span><span class="block text-sm font-bold text-brand-text">Finance</span><span class="mt-0.5 block text-[11px] text-gray-500">Signals, systems, and strategy</span></span>
-          </a>
-          <a href="/blog" class="flex items-start gap-3 rounded-xl p-3 transition hover:bg-gray-50">
-            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-emerald-50 text-lg">↗</span>
-            <span><span class="block text-sm font-bold text-brand-text">Share Market</span><span class="mt-0.5 block text-[11px] text-gray-500">Perspectives on global markets</span></span>
-          </a>
-          <a href="/blog" class="flex items-start gap-3 rounded-xl p-3 transition hover:bg-gray-50">
-            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-violet-50 text-lg">◈</span>
-            <span><span class="block text-sm font-bold text-brand-text">Case Studies</span><span class="mt-0.5 block text-[11px] text-gray-500">Lessons from real product work</span></span>
-          </a>
+        <div id="blog-mega-menu" class="invisible fixed left-1/2 top-20 z-[60] w-[min(1100px,calc(100vw-2rem))] -translate-x-1/2 overflow-hidden rounded-3xl border border-gray-100 bg-white opacity-0 shadow-2xl shadow-indigo-950/15 transition-all duration-200 group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">
+          <div class="grid grid-cols-4 divide-x divide-gray-100 px-2 py-4">
+            <section aria-labelledby="blog-engineering-heading" class="px-4 py-3">
+              <div class="flex items-center gap-3">
+                <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-50 text-lg text-brand-primary" aria-hidden="true">⌘</span>
+                <h3 id="blog-engineering-heading" class="text-sm font-extrabold text-brand-text">Engineering</h3>
+              </div>
+              <ul class="mt-4 space-y-1">
+                <li><a href="/blog" class="block rounded-xl p-3 transition hover:bg-indigo-50/70"><span class="block text-sm font-bold text-brand-text">Software Architecture</span><span class="mt-1 block text-xs leading-5 text-gray-500">Patterns for systems built to evolve.</span></a></li>
+                <li><a href="/blog" class="block rounded-xl p-3 transition hover:bg-indigo-50/70"><span class="block text-sm font-bold text-brand-text">Scaling & Performance</span><span class="mt-1 block text-xs leading-5 text-gray-500">Make products faster and more resilient.</span></a></li>
+              </ul>
+            </section>
+
+            <section aria-labelledby="blog-finance-heading" class="px-4 py-3">
+              <div class="flex items-center gap-3">
+                <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-orange-50 text-lg text-brand-secondary" aria-hidden="true">₹</span>
+                <h3 id="blog-finance-heading" class="text-sm font-extrabold text-brand-text">Finance</h3>
+              </div>
+              <ul class="mt-4 space-y-1">
+                <li><a href="/blog" class="block rounded-xl p-3 transition hover:bg-orange-50/70"><span class="block text-sm font-bold text-brand-text">SaaS Economics</span><span class="mt-1 block text-xs leading-5 text-gray-500">Understand the metrics behind durable growth.</span></a></li>
+                <li><a href="/blog" class="block rounded-xl p-3 transition hover:bg-orange-50/70"><span class="block text-sm font-bold text-brand-text">Pricing Strategy</span><span class="mt-1 block text-xs leading-5 text-gray-500">Connect pricing to customer value.</span></a></li>
+              </ul>
+            </section>
+
+            <section aria-labelledby="blog-market-heading" class="px-4 py-3">
+              <div class="flex items-center gap-3">
+                <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-50 text-lg text-emerald-700" aria-hidden="true">↗</span>
+                <h3 id="blog-market-heading" class="text-sm font-extrabold text-brand-text">Share Market <span class="text-amber-500" aria-label="Featured">★</span></h3>
+              </div>
+              <ul class="mt-4 space-y-1">
+                <li><a href="/blog" class="block rounded-xl p-3 transition hover:bg-emerald-50/70"><span class="block text-sm font-bold text-brand-text">Global Commentary</span><span class="mt-1 block text-xs leading-5 text-gray-500">Perspective on markets and global signals.</span></a></li>
+                <li><a href="/blog" class="block rounded-xl p-3 transition hover:bg-emerald-50/70"><span class="block text-sm font-bold text-brand-text">IPO Watch</span><span class="mt-1 block text-xs leading-5 text-gray-500">Companies, listings, and investor context.</span></a></li>
+                <li><a href="/market" class="block rounded-xl p-3 transition hover:bg-emerald-50/70"><span class="flex items-center justify-between text-sm font-bold text-brand-text">Opinions <span aria-hidden="true">→</span></span><span class="mt-1 block text-xs leading-5 text-gray-500">Explore independent market perspectives.</span></a></li>
+              </ul>
+            </section>
+
+            <section aria-labelledby="blog-cases-heading" class="px-4 py-3">
+              <div class="flex items-center gap-3">
+                <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-violet-50 text-lg text-violet-700" aria-hidden="true">◈</span>
+                <h3 id="blog-cases-heading" class="text-sm font-extrabold text-brand-text">Case Studies</h3>
+              </div>
+              <ul class="mt-4 space-y-1">
+                <li><a href="/blog" class="block rounded-xl p-3 transition hover:bg-violet-50/70"><span class="block text-sm font-bold text-brand-text">FinTech Builds</span><span class="mt-1 block text-xs leading-5 text-gray-500">Product delivery across financial services.</span></a></li>
+                <li><a href="/blog" class="block rounded-xl p-3 transition hover:bg-violet-50/70"><span class="block text-sm font-bold text-brand-text">E-Commerce Scale-ups</span><span class="mt-1 block text-xs leading-5 text-gray-500">The systems behind growing commerce.</span></a></li>
+              </ul>
+            </section>
+          </div>
+
+          <div class="flex flex-col gap-3 border-t border-gray-100 bg-gray-50/80 px-6 py-4 sm:flex-row sm:items-center sm:justify-between">
+            <p class="text-xs font-medium text-gray-500">Ideas, analysis, and lessons from the teams building what’s next.</p>
+            <div class="flex items-center gap-3">
+              <a href="/blog" class="inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-bold text-brand-primary transition hover:bg-indigo-50">View All Posts <span aria-hidden="true">→</span></a>
+              <a href="/contact" class="inline-flex items-center gap-2 rounded-xl bg-brand-primary px-4 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-indigo-600">Get in Touch <span aria-hidden="true">→</span></a>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -248,7 +286,7 @@ import Logo from './Logo.astro';
           <h2 id="mobile-lead-gen-links" class="mb-3 px-1 text-xs font-extrabold uppercase tracking-wider text-gray-400">Lead Generation</h2>
           <div class="grid grid-cols-2 gap-2">
             <a href="/services/lead-generation" class="flex min-h-16 items-center gap-2 rounded-xl border border-gray-100 bg-white p-2.5 text-xs font-semibold text-brand-text shadow-sm transition hover:border-indigo-100 hover:bg-indigo-50/50"><span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-indigo-50 text-sm">◎</span>B2B Lead Generation</a>
-            <a href="/services/account-based-marketing" class="flex min-h-16 items-center gap-2 rounded-xl border border-gray-100 bg-white p-2.5 text-xs font-semibold text-brand-text shadow-sm transition hover:border-indigo-100 hover:bg-indigo-50/50"><span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-orange-50 text-sm">◉</span>Account-Based Marketing</a>
+            <a href="/services/account-based-marketing" class="flex min-h-16 items-center gap-2 rounded-xl border border-gray-100 bg-white p-2.5 text-xs font-semibold text-brand-text shadow-sm transition hover:border-indigo-100 hover:bg-indigo-50/50"><span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-orange-50 text-sm">◉</span>Account Based Marketing</a>
             <a href="/services/email-marketing" class="flex min-h-16 items-center gap-2 rounded-xl border border-gray-100 bg-white p-2.5 text-xs font-semibold text-brand-text shadow-sm transition hover:border-indigo-100 hover:bg-indigo-50/50"><span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-emerald-50 text-sm">✉</span>Email Marketing</a>
             <a href="/services/content-syndication" class="flex min-h-16 items-center gap-2 rounded-xl border border-gray-100 bg-white p-2.5 text-xs font-semibold text-brand-text shadow-sm transition hover:border-indigo-100 hover:bg-indigo-50/50"><span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-violet-50 text-sm">◈</span>Content Syndication</a>
             <a href="/services/technology-martech" class="flex min-h-16 items-center gap-2 rounded-xl border border-gray-100 bg-white p-2.5 text-xs font-semibold text-brand-text shadow-sm transition hover:border-indigo-100 hover:bg-indigo-50/50"><span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-cyan-50 text-sm">⌘</span>Technology & MarTech</a>

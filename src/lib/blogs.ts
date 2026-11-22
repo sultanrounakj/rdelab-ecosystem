@@ -27,8 +27,32 @@ export type BlogPost = {
   authorInitials: string;
 };
 
-const fallbackImage = 'https://images.unsplash.com/photo-1677442136019-21780ecad995?auto=format&fit=crop&w=1400&q=85';
+const fallbackImages = [
+  'https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&w=1400&q=85',
+  'https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=1400&q=85',
+  'https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=1400&q=85',
+  'https://images.unsplash.com/photo-1677442136019-21780ecad995?auto=format&fit=crop&w=1400&q=85',
+  'https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=1400&q=85',
+  'https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=1400&q=85',
+  'https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?auto=format&fit=crop&w=1400&q=85',
+  'https://images.unsplash.com/photo-1526304640581-d334cdbbf45e?auto=format&fit=crop&w=1400&q=85',
+  'https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?auto=format&fit=crop&w=1400&q=85',
+  'https://images.unsplash.com/photo-1550751827-4bd374c3f58b?auto=format&fit=crop&w=1400&q=85',
+  'https://images.unsplash.com/photo-1432888622747-4eb9a8efeb07?auto=format&fit=crop&w=1400&q=85',
+  'https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=1400&q=85',
+  'https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=1400&q=85',
+  'https://images.unsplash.com/photo-1553877522-43269d4ea984?auto=format&fit=crop&w=1400&q=85',
+  'https://images.unsplash.com/photo-1556761175-b413da4baf72?auto=format&fit=crop&w=1400&q=85',
+];
 const adminBlogColumns = 'id, title, slug, content, category, status, created_at';
+
+function getFallbackImage(seed: string) {
+  let hash = 0;
+  for (let index = 0; index < seed.length; index += 1) {
+    hash = (Math.imul(hash, 31) + seed.charCodeAt(index)) | 0;
+  }
+  return fallbackImages[(hash >>> 0) % fallbackImages.length];
+}
 
 export async function fetchAdminBlogPage(
   supabase: SupabaseClient<Database>,
@@ -80,9 +104,13 @@ export function normalizeBlogPost(row: BlogRow): BlogPost {
     : title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'untitled-article');
   const content = row.content?.trim() || '';
   const embeddedImage = content.match(/<img\b[^>]*\bsrc=["']([^"']+)["']/i)?.[1]?.trim();
-  const image = embeddedImage && (/^https?:\/\//i.test(embeddedImage) || /^\/(?!\/)/.test(embeddedImage))
-    ? embeddedImage
-    : fallbackImage;
+  const storedImage = [row.image_url, row.cover_image_url, row.cover_image, row.image]
+    .find((value) => typeof value === 'string' && value.trim())?.trim();
+  const imageCandidate = storedImage || embeddedImage;
+  const imageSeed = slug || id || title;
+  const image = imageCandidate && (/^https?:\/\//i.test(imageCandidate) || /^\/(?!\/)/.test(imageCandidate))
+    ? imageCandidate
+    : getFallbackImage(imageSeed);
   const plainText = content
     .replace(/<[^>]*>/g, ' ')
     .replace(/[#>*_`~]/g, ' ')

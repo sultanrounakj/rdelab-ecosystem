@@ -1,4 +1,5 @@
 ---
+import { Image } from 'astro:assets';
 import Layout from '../../layouts/Layout.astro';
 import PublicFooter from '../../components/PublicFooter.astro';
 import PublicNav from '../../components/PublicNav.astro';
@@ -79,14 +80,15 @@ if (!article) {
         </header>
 
         <div class="mx-auto max-w-7xl px-6">
-          <img
+          <Image
             src={article.image}
             alt={article.imageAlt}
             loading="eager"
             fetchpriority="high"
             decoding="async"
-            width="1200"
-            height="675"
+            width={1200}
+            height={675}
+            format="webp"
             class="aspect-video h-[280px] w-full rounded-3xl object-cover shadow-xl sm:h-[380px] md:h-[520px]"
           />
         </div>
@@ -121,7 +123,7 @@ if (!article) {
               {relatedArticles.map((related) => (
                 <article class="group overflow-hidden rounded-3xl border border-gray-100 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-xl">
                   <a href={`/blog/${related.slug}`} class="grid h-full sm:grid-cols-[180px_1fr]">
-                    <img src={related.image} alt={related.imageAlt} loading="lazy" decoding="async" width="640" height="480" class="aspect-[4/3] h-48 w-full object-cover sm:h-full" />
+                    <Image src={related.image} alt={related.imageAlt} loading="lazy" decoding="async" width={640} height={480} format="webp" class="aspect-[4/3] h-48 w-full object-cover sm:h-full" />
                     <div class="flex flex-col p-5">
                       <span class="text-[10px] font-extrabold uppercase tracking-wider text-brand-primary">{related.category}</span>
                       <h3 class="mt-2 text-lg font-extrabold leading-snug text-brand-text group-hover:text-brand-primary">{related.title}</h3>

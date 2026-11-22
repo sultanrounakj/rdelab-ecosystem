@@ -1,13 +1,45 @@
 User-agent: *
 Allow: /
+Disallow: /admin
+Disallow: /admin/
+Disallow: /dashboard
+Disallow: /dashboard/
+Disallow: /social
+Disallow: /social/
+Disallow: /workspace
+Disallow: /workspace/
 
 User-agent: GPTBot
 Allow: /
+Disallow: /admin
+Disallow: /admin/
+Disallow: /dashboard
+Disallow: /dashboard/
+Disallow: /social
+Disallow: /social/
+Disallow: /workspace
+Disallow: /workspace/
 
 User-agent: ClaudeBot
 Allow: /
+Disallow: /admin
+Disallow: /admin/
+Disallow: /dashboard
+Disallow: /dashboard/
+Disallow: /social
+Disallow: /social/
+Disallow: /workspace
+Disallow: /workspace/
 
 User-agent: PerplexityBot
 Allow: /
+Disallow: /admin
+Disallow: /admin/
+Disallow: /dashboard
+Disallow: /dashboard/
+Disallow: /social
+Disallow: /social/
+Disallow: /workspace
+Disallow: /workspace/
 
 Sitemap: https://rdelab.in/sitemap-index.xml

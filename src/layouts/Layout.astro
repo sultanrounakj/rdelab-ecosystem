@@ -21,6 +21,8 @@ const supabaseAnonKey = env.PUBLIC_SUPABASE_ANON_KEY || import.meta.env.PUBLIC_S
 const origin = Astro.site?.origin ?? 'https://rdelab.in';
 const canonicalURL = new URL(Astro.url.pathname, origin);
 const imageURL = new URL(image, origin);
+const isPrivatePage = /^\/(?:admin|dashboard)(?:\/|$)/.test(Astro.url.pathname);
+const robotsContent = noindex || isPrivatePage ? 'noindex, nofollow' : 'index, follow';
 const organizationURL = new URL('/', origin);
 const logoURL = new URL('/favicon.svg', origin);
 const pageTitle = /\|\s*Rdelab(?:\s+Ecosystem|\s+Technologies)?$/i.test(title)
@@ -62,7 +64,7 @@ const structuredData = JSON.stringify({
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonicalURL} />
-    <meta name="robots" content={noindex ? 'noindex, nofollow' : 'index, follow'} />
+    <meta name="robots" content={robotsContent} />
 
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Rdelab Ecosystem" />
