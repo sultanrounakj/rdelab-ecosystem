@@ -37,6 +37,10 @@ import PublicFooter from '../components/PublicFooter.astro';
             View Our Work
           </a>
         </div>
+        <a href="/seo-site-explorer" class="mt-5 inline-flex items-center gap-2 text-sm font-bold text-brand-primary transition hover:text-indigo-700">
+          Need a quick website health check? Explore SEO Site Explorer
+          <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14m-7-7 7 7-7 7"/></svg>
+        </a>
       </div>
 
       <!-- Hero Image: Modern Indian Woman in Tech/AI -->
@@ -109,13 +113,14 @@ import PublicFooter from '../components/PublicFooter.astro';
           <p class="text-gray-500 text-lg">Production-ready tools built by our engineers to scale your business.</p>
         </div>
         
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <div class="grid grid-cols-1 gap-8 md:grid-cols-2 xl:grid-cols-4">
           {[
-            { title: 'AI Voice Agent', desc: 'Human-like AI phone agents that qualify leads automatically.', img: 'https://images.unsplash.com/photo-1589254065878-42c9da997008?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80' },
-            { title: 'Smart Receptionist', desc: '24/7 automated booking and query resolution via WhatsApp.', img: 'https://images.unsplash.com/photo-1519389950473-47ba0277781c?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80' },
-            { title: 'Lead Extractor', desc: 'AI-powered B2B data extraction and targeted email scraping.', img: 'https://images.unsplash.com/photo-1553877522-43269d4ea984?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80' },
+            { title: 'AI Voice Agent', desc: 'Human-like AI phone agents that qualify leads automatically.', img: 'https://images.unsplash.com/photo-1589254065878-42c9da997008?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80', href: '/tools' },
+            { title: 'Smart Receptionist', desc: '24/7 automated booking and query resolution via WhatsApp.', img: 'https://images.unsplash.com/photo-1519389950473-47ba0277781c?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80', href: '/tools' },
+            { title: 'Lead Extractor', desc: 'AI-powered B2B data extraction and targeted email scraping.', img: 'https://images.unsplash.com/photo-1553877522-43269d4ea984?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80', href: '/tools' },
+            { title: 'SEO Site Explorer', desc: 'Review a page’s status, title, meta description, canonical, headings, and link structure in one focused workspace.', img: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80', href: '/seo-site-explorer' },
           ].map(prod => (
-            <a href="/tools" class="bg-white rounded-3xl overflow-hidden border border-gray-100 shadow-sm hover:shadow-xl hover:-translate-y-2 transition-all duration-300 group">
+            <a href={prod.href} class="bg-white rounded-3xl overflow-hidden border border-gray-100 shadow-sm hover:shadow-xl hover:-translate-y-2 transition-all duration-300 group">
               <div class="relative aspect-[16/10] h-48 overflow-hidden bg-gray-100">
                 <img src={prod.img} alt={prod.title} loading="lazy" decoding="async" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" />
                 <div class="absolute top-4 right-4 bg-white/90 backdrop-blur-sm px-3 py-1 text-[10px] font-bold text-green-600 uppercase rounded-full border border-green-200">Live</div>
@@ -123,7 +128,7 @@ import PublicFooter from '../components/PublicFooter.astro';
               <div class="p-8">
                 <h3 class="text-xl font-bold text-brand-text mb-3">{prod.title}</h3>
                 <p class="text-sm text-gray-500 mb-6">{prod.desc}</p>
-                <span class="text-sm font-bold text-brand-primary flex items-center gap-1 group-hover:gap-2 transition-all">Explore Tool <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg></span>
+                <span class="text-sm font-bold text-brand-primary flex items-center gap-1 group-hover:gap-2 transition-all">{prod.title === 'SEO Site Explorer' ? 'Open SEO Explorer' : 'Explore Tool'} <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg></span>
               </div>
             </a>
           ))}
