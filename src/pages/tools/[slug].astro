@@ -2,78 +2,12 @@
 import Layout from '../../layouts/Layout.astro';
 import PublicFooter from '../../components/PublicFooter.astro';
 import PublicNav from '../../components/PublicNav.astro';
+import { allTools } from '../../data/tools';
 
 export const prerender = true;
 
 export function getStaticPaths() {
-  const tools = [
-    {
-      slug: 'resume-builder',
-      title: 'AI Resume Builder',
-      description: 'Turn your experience into a clear, compelling resume with guided writing, role-specific suggestions, and polished templates.',
-      image: 'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=1400&q=85',
-      imageAlt: 'Professional working on a resume with a digital workspace',
-      category: 'Career tools',
-      pricing: 'Free · Pro $9/mo',
-      pricingNote: 'Start for free, then upgrade for advanced guidance and templates.',
-      priceAmount: '9',
-      features: [
-        { icon: '✦', title: 'Guided resume writing', description: 'Get structured prompts to turn responsibilities into concise, outcome-focused experience.' },
-        { icon: '◎', title: 'Role-specific tailoring', description: 'Adapt your summary and skills to the opportunity you are targeting.' },
-        { icon: '▤', title: 'Clean, modern templates', description: 'Choose a readable layout designed to work across devices and application systems.' },
-      ],
-    },
-    {
-      slug: 'content-repurposer',
-      title: 'Content Repurposer',
-      description: 'Turn one strong idea into a consistent set of channel-ready drafts for social, email, and short-form video.',
-      image: 'https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=1400&q=85',
-      imageAlt: 'Creative team workspace for planning content across channels',
-      category: 'Content operations',
-      pricing: '$19/mo',
-      pricingNote: 'A practical toolkit for teams publishing every week.',
-      priceAmount: '19',
-      features: [
-        { icon: '✂', title: 'One source, many formats', description: 'Reshape long-form material into briefs, captions, email drafts, and video outlines.' },
-        { icon: '◉', title: 'Brand voice guidance', description: 'Keep tone, terminology, and audience context consistent across each draft.' },
-        { icon: '▦', title: 'Channel-aware structure', description: 'Adapt length and format to the needs of each publishing destination.' },
-      ],
-    },
-    {
-      slug: 'fitness-ai',
-      title: 'Fitness & Diet AI',
-      description: 'Make everyday wellness feel more achievable with guided activity, thoughtful progress check-ins, and practical nutrition support.',
-      image: 'https://images.unsplash.com/photo-1517836357463-d25dfeac3438?auto=format&fit=crop&w=1400&q=85',
-      imageAlt: 'Athlete training in a modern fitness studio',
-      category: 'Health & wellness',
-      pricing: '$9/mo',
-      pricingNote: 'Personal wellness guidance, built around your routine.',
-      priceAmount: '9',
-      features: [
-        { icon: '↗', title: 'Adaptive activity plans', description: 'Build a manageable movement routine around your goals and available time.' },
-        { icon: '◉', title: 'Progress check-ins', description: 'Track consistency and reflect on how your habits are working for you.' },
-        { icon: '✦', title: 'Meal insights', description: 'Explore balanced meal ideas and practical nutrition guidance, including familiar foods.' },
-      ],
-    },
-    {
-      slug: 'invoice-ocr',
-      title: 'Invoice OCR',
-      description: 'Extract key fields from invoices and receipts so finance teams can reduce repetitive entry and move documents through review faster.',
-      image: 'https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?auto=format&fit=crop&w=1400&q=85',
-      imageAlt: 'Invoices and financial documents prepared for digital processing',
-      category: 'Document intelligence',
-      pricing: '$39/mo',
-      pricingNote: 'Automate everyday document intake for a growing team.',
-      priceAmount: '39',
-      features: [
-        { icon: '▤', title: 'Field extraction', description: 'Capture supplier, invoice number, date, tax, and total from common formats.' },
-        { icon: '✓', title: 'Review-ready results', description: 'Make extracted fields easy to check and correct before they move forward.' },
-        { icon: '⌁', title: 'Organized document flow', description: 'Keep source files and extracted data together for a clearer review process.' },
-      ],
-    },
-  ];
-
-  return tools.map((tool) => ({
+  return allTools.map((tool) => ({
     params: { slug: tool.slug },
     props: { tool },
   }));
@@ -99,7 +33,7 @@ const { tool } = Astro.props;
           <p class="mt-8 text-xs font-bold uppercase tracking-[0.18em] text-brand-secondary">{tool.category}</p>
           <h1 class="mt-4 text-4xl font-extrabold leading-tight tracking-tight text-brand-text md:text-6xl">{tool.title}</h1>
           <p class="mt-6 max-w-2xl text-lg leading-8 text-gray-600">{tool.description}</p>
-          <a href="/login" class="mt-8 inline-flex items-center gap-3 rounded-xl bg-brand-primary px-7 py-4 font-bold text-white shadow-xl shadow-brand-primary/25 transition hover:-translate-y-1 hover:bg-indigo-600">
+          <a href={`/login?tool=${tool.slug}`} class="mt-8 inline-flex items-center gap-3 rounded-xl bg-brand-primary px-7 py-4 font-bold text-white shadow-xl shadow-brand-primary/25 transition hover:-translate-y-1 hover:bg-indigo-600">
             Launch App / Login
             <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path>
@@ -109,7 +43,7 @@ const { tool } = Astro.props;
         <div class="relative">
           <div class="absolute -inset-3 -z-10 rounded-[2rem] bg-gradient-to-br from-brand-primary/25 to-brand-secondary/25 blur-xl"></div>
           <img
-            src={tool.image}
+            src={tool.heroImage}
             alt={tool.imageAlt}
             loading="eager"
             fetchpriority="high"
@@ -118,9 +52,31 @@ const { tool } = Astro.props;
             height="900"
             class="aspect-[4/3] h-[320px] w-full rounded-3xl border border-white object-cover shadow-2xl sm:h-[400px] md:h-[480px]"
           />
-          <div class="absolute bottom-5 left-5 rounded-2xl border border-white/70 bg-white/85 px-4 py-3 shadow-lg backdrop-blur-xl">
-            <p class="text-xs font-bold uppercase tracking-wider text-brand-primary">Rdelab AI product studio</p>
-            <p class="mt-1 text-sm font-semibold text-brand-text">Thoughtful tools for real work</p>
+          <div class="absolute inset-4 flex items-end justify-end sm:inset-7">
+            <div class="w-full max-w-sm rounded-2xl border border-white/80 bg-white/95 p-5 shadow-2xl shadow-slate-900/20 backdrop-blur-xl sm:p-6">
+              <div class="flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                  <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-50 text-sm font-extrabold text-brand-primary">{tool.icon}</span>
+                  <div>
+                    <p class="text-[10px] font-extrabold uppercase tracking-[0.16em] text-gray-400">Workspace preview</p>
+                    <p class="mt-1 text-sm font-extrabold text-brand-text">{tool.title}</p>
+                  </div>
+                </div>
+                <span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wider text-emerald-700">
+                  <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
+                  Live
+                </span>
+              </div>
+              <div class="mt-5 rounded-xl border border-gray-100 bg-gray-50 p-4">
+                <p class="text-[10px] font-bold uppercase tracking-[0.14em] text-brand-secondary">Workflow highlight</p>
+                <p class="mt-2 text-sm font-semibold leading-5 text-brand-text">{tool.features[0]}</p>
+                <div class="mt-4 flex items-center gap-2">
+                  <span class="block h-1.5 flex-1 rounded-full bg-indigo-100"><span class="block h-1.5 w-3/4 rounded-full bg-brand-primary"></span></span>
+                  <span class="text-[10px] font-bold text-gray-500">Ready to review</span>
+                </div>
+              </div>
+              <p class="mt-4 text-xs leading-5 text-gray-500">Designed for a clear next step, with your team in control.</p>
+            </div>
           </div>
         </div>
       </div>
@@ -129,41 +85,119 @@ const { tool } = Astro.props;
     <section class="border-y border-gray-100 bg-white/70 py-20 md:py-24">
       <div class="mx-auto max-w-7xl px-6">
         <div class="mb-12 max-w-2xl">
-          <p class="mb-3 text-sm font-bold uppercase tracking-[0.18em] text-brand-primary">A simpler way to get moving</p>
-          <h2 class="text-3xl font-extrabold tracking-tight text-brand-text md:text-5xl">What you can do with {tool.title}</h2>
+          <p class="mb-3 text-sm font-bold uppercase tracking-[0.18em] text-brand-primary">Thoughtful automation. Human control.</p>
+          <h2 class="text-3xl font-extrabold tracking-tight text-brand-text md:text-5xl">What {tool.title} helps you do</h2>
+          <p class="mt-4 leading-7 text-gray-500">Four focused capabilities designed to make the workflow clearer without taking important decisions away from your team.</p>
         </div>
-        <div class="grid gap-5 md:grid-cols-2">
+        <ul class="grid gap-5 md:grid-cols-2">
           {tool.features.map((feature, index) => (
-            <article class="flex gap-4 rounded-2xl border border-gray-100 bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:shadow-xl">
-              <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-indigo-50 text-xl font-extrabold text-brand-primary">{feature.icon}</span>
+            <li class="flex gap-4 rounded-2xl border border-gray-100 bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:border-indigo-100 hover:shadow-xl">
+              <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-emerald-50 text-emerald-700">
+                <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="m5 12 4 4L19 6"></path>
+                </svg>
+              </span>
               <div>
-                <h3 class="text-lg font-extrabold text-brand-text">{feature.title}</h3>
-                <p class="mt-2 text-sm leading-6 text-gray-500">{feature.description}</p>
+                <p class="text-xs font-extrabold uppercase tracking-[0.15em] text-brand-secondary">Capability {String(index + 1).padStart(2, '0')}</p>
+                <p class="mt-2 font-semibold leading-7 text-brand-text">{feature}</p>
               </div>
-            </article>
+            </li>
           ))}
+        </ul>
+      </div>
+    </section>
+
+    <section class="bg-gray-50 py-20 md:py-24">
+      <div class="mx-auto max-w-7xl px-6">
+        <div class="mb-12 max-w-2xl">
+          <p class="mb-3 text-sm font-bold uppercase tracking-[0.18em] text-brand-secondary">Built for practical outcomes</p>
+          <h2 class="text-3xl font-extrabold tracking-tight text-brand-text md:text-5xl">Ways teams use {tool.title}</h2>
+        </div>
+        <ul class="grid gap-5 md:grid-cols-3">
+          {tool.useCases.map((useCase, index) => (
+            <li class="rounded-3xl border border-gray-100 bg-white p-7 shadow-sm transition hover:-translate-y-1 hover:shadow-xl">
+              <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-50 text-sm font-extrabold text-brand-primary">0{index + 1}</span>
+              <p class="mt-5 text-lg font-bold leading-7 text-brand-text">{useCase}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+
+    <section class="border-y border-gray-100 bg-white py-20 md:py-24">
+      <div class="mx-auto max-w-7xl px-6">
+        <div class="relative overflow-hidden rounded-3xl border border-indigo-100 bg-gradient-to-br from-indigo-50 via-white to-orange-50 p-8 shadow-xl shadow-indigo-100/30 md:p-12">
+          <div class="absolute -right-16 -top-20 h-56 w-56 rounded-full bg-brand-primary/10 blur-3xl"></div>
+          <div class="relative grid items-center gap-8 lg:grid-cols-[1fr_auto]">
+            <div class="max-w-2xl">
+              <p class="text-xs font-extrabold uppercase tracking-[0.18em] text-brand-primary">Straightforward pricing</p>
+              <h2 class="mt-3 text-3xl font-extrabold tracking-tight text-brand-text">Start with {tool.pricing}.</h2>
+              <p class="mt-3 leading-7 text-gray-600">{tool.pricingNote} Sign in to explore the tool and find the right next step for your workflow.</p>
+            </div>
+            <div class="rounded-2xl border border-white bg-white/80 p-6 shadow-lg backdrop-blur">
+              <p class="text-xs font-bold uppercase tracking-wider text-gray-500">Current plan</p>
+              <p class="mt-2 text-3xl font-extrabold text-brand-text">{tool.pricing}</p>
+              <a href={`/login?tool=${tool.slug}`} class="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-brand-primary px-6 py-3.5 font-bold text-white shadow-lg shadow-brand-primary/20 transition hover:-translate-y-0.5 hover:bg-indigo-600">
+                Get Started
+                <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path>
+                </svg>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="bg-gray-50 py-20 md:py-24">
+      <div class="mx-auto max-w-7xl px-6">
+        <div class="mb-10 max-w-3xl">
+          <p class="mb-3 text-sm font-bold uppercase tracking-[0.18em] text-brand-primary">A clearer way to evaluate your options</p>
+          <h2 class="text-3xl font-extrabold tracking-tight text-brand-text md:text-5xl">{tool.title} vs. traditional methods and competitors</h2>
+          <p class="mt-4 leading-7 text-gray-500">Compare common workflow differences. Competitor capabilities vary by provider, plan, and configuration; this is not a feature-by-feature assessment of a named vendor.</p>
+        </div>
+        <div class="overflow-x-auto rounded-3xl border border-gray-200 bg-white shadow-sm">
+          <table class="w-full min-w-[760px] border-collapse text-left">
+            <caption class="sr-only">A general workflow comparison for {tool.title}</caption>
+            <thead>
+              <tr class="border-b border-gray-200 bg-slate-50">
+                <th scope="col" class="px-6 py-5 text-xs font-extrabold uppercase tracking-wider text-gray-500">Capability</th>
+                <th scope="col" class="px-6 py-5 text-sm font-extrabold text-brand-primary">{tool.title}</th>
+                <th scope="col" class="px-6 py-5 text-sm font-extrabold text-brand-text">Traditional Methods</th>
+                <th scope="col" class="px-6 py-5 text-sm font-extrabold text-brand-text">Competitors</th>
+              </tr>
+            </thead>
+            <tbody>
+              {tool.comparison.map((row) => (
+                <tr class="border-b border-gray-100 last:border-0">
+                  <th scope="row" class="whitespace-nowrap px-6 py-5 text-sm font-bold text-brand-text">{row.capability}</th>
+                  <td class="px-6 py-5 text-sm leading-6 text-gray-700">{row.thisTool}</td>
+                  <td class="px-6 py-5 text-sm leading-6 text-gray-600">{row.traditional}</td>
+                  <td class="px-6 py-5 text-sm leading-6 text-gray-600">{row.competitors}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
       </div>
     </section>
 
     <section class="py-20 md:py-24">
-      <div class="mx-auto max-w-7xl px-6">
-        <div class="relative overflow-hidden rounded-3xl border border-indigo-100 bg-gradient-to-r from-indigo-50 via-white to-orange-50 p-8 shadow-xl shadow-indigo-100/30 md:flex md:items-center md:justify-between md:gap-10 md:p-12">
-          <div class="absolute -right-16 -top-20 h-56 w-56 rounded-full bg-brand-primary/10 blur-3xl"></div>
-          <div class="relative max-w-2xl">
-            <p class="text-xs font-bold uppercase tracking-[0.18em] text-brand-primary">Straightforward pricing</p>
-            <h2 class="mt-3 text-3xl font-extrabold tracking-tight text-brand-text">Start with {tool.pricing}.</h2>
-            <p class="mt-3 leading-7 text-gray-600">{tool.pricingNote} Sign in to explore the tool and find the right next step for your workflow.</p>
-          </div>
-          <div class="relative mt-8 flex shrink-0 flex-col items-start gap-3 md:mt-0 md:items-end">
-            <span class="text-4xl font-extrabold tracking-tight text-brand-text">{tool.pricing}</span>
-            <a href="/login" class="inline-flex items-center gap-2 rounded-xl bg-brand-primary px-6 py-3.5 font-bold text-white shadow-lg shadow-brand-primary/20 transition hover:-translate-y-0.5 hover:bg-indigo-600">
-              Get Started
-              <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path>
-              </svg>
-            </a>
-          </div>
+      <div class="mx-auto max-w-4xl px-6">
+        <div class="mb-10 text-center">
+          <p class="mb-3 text-sm font-bold uppercase tracking-[0.18em] text-brand-secondary">Helpful answers</p>
+          <h2 class="text-3xl font-extrabold tracking-tight text-brand-text md:text-5xl">Frequently asked questions about {tool.title}</h2>
+        </div>
+        <div class="space-y-4">
+          {tool.faqs.map((faq) => (
+            <details class="group rounded-2xl border border-gray-100 bg-white p-6 shadow-sm">
+              <summary class="cursor-pointer list-none pr-6 text-lg font-bold text-brand-text marker:content-none">
+                {faq.question}
+                <span class="float-right text-brand-primary transition group-open:rotate-45" aria-hidden="true">+</span>
+              </summary>
+              <p class="mt-4 leading-7 text-gray-600">{faq.answer}</p>
+            </details>
+          ))}
         </div>
       </div>
     </section>
@@ -177,16 +211,26 @@ const { tool } = Astro.props;
     name: tool.title,
     description: tool.description,
     applicationCategory: 'BusinessApplication',
-    image: tool.image,
+    image: tool.heroImage,
     offers: {
       '@type': 'Offer',
       price: tool.priceAmount,
       priceCurrency: 'USD',
+      availability: 'https://schema.org/InStock',
     },
     provider: {
       '@type': 'Organization',
       name: 'Rdelab',
       url: 'https://rdelab.in',
     },
+  })} />
+  <script type="application/ld+json" set:html={JSON.stringify({
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: tool.faqs.map((faq) => ({
+      '@type': 'Question',
+      name: faq.question,
+      acceptedAnswer: { '@type': 'Answer', text: faq.answer },
+    })),
   })} />
 </Layout>

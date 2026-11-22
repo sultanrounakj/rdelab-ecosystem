@@ -2,81 +2,12 @@
 import Layout from '../layouts/Layout.astro';
 import PublicFooter from '../components/PublicFooter.astro';
 import PublicNav from '../components/PublicNav.astro';
-
-const tools = [
-  {
-    name: 'AI Voice Agent',
-    description: 'Handle inbound conversations, qualify prospects, and book the next step with a natural-sounding voice agent available around the clock.',
-    image: 'https://images.unsplash.com/photo-1677442136019-21780ecad995?auto=format&fit=crop&w=1200&q=85',
-    alt: 'Abstract AI technology visual for an intelligent voice agent',
-    category: 'Voice automation',
-    slug: 'ai-voice-agent',
-    icon: 'VA',
-  },
-  {
-    name: 'AI Receptionist',
-    description: 'Welcome every caller, answer common questions, and route requests to the right person—without leaving customers waiting.',
-    image: 'https://images.unsplash.com/photo-1556761175-b413da4baf72?auto=format&fit=crop&w=1000&q=85',
-    alt: 'Smart office team using an AI-powered receptionist workflow',
-    category: 'Customer experience',
-    slug: 'ai-receptionist',
-    icon: 'AR',
-  },
-  {
-    name: 'B2B Lead Extractor',
-    description: 'Turn carefully defined market criteria into organized prospect research, so sales teams can spend more time on relevant conversations.',
-    image: 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=1000&q=85',
-    alt: 'Futuristic business intelligence dashboard for B2B prospecting',
-    category: 'Sales intelligence',
-    slug: 'b2b-lead-extractor',
-    icon: 'LE',
-  },
-  {
-    name: 'AI Resume Builder',
-    description: 'Shape your experience into a clear, role-focused resume with guided writing, structured templates, and practical improvement prompts.',
-    image: 'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=1000&q=85',
-    alt: 'Modern digital workspace for building a professional resume',
-    category: 'Career tools',
-    slug: 'resume-builder',
-    icon: 'RB',
-    hasDetail: true,
-  },
-  {
-    name: 'Fitness & Diet AI',
-    description: 'Build sustainable routines with guided workouts, wellness check-ins, and culturally aware nutrition support.',
-    image: 'https://images.unsplash.com/photo-1517836357463-d25dfeac3438?auto=format&fit=crop&w=1000&q=85',
-    alt: 'Modern fitness training space for an AI wellness companion',
-    category: 'Health & wellness',
-    slug: 'fitness-ai',
-    icon: 'FA',
-    hasDetail: true,
-  },
-  {
-    name: 'Content Repurposer',
-    description: 'Adapt a long-form idea into channel-ready drafts for social, email, and short-form video while keeping your brand voice consistent.',
-    image: 'https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=1000&q=85',
-    alt: 'Creative smart-office workspace for AI content production',
-    category: 'Content operations',
-    slug: 'content-repurposer',
-    icon: 'CR',
-    hasDetail: true,
-  },
-  {
-    name: 'Invoice OCR',
-    description: 'Extract key fields from invoices and receipts, reduce manual data entry, and move finance documents into your existing workflow.',
-    image: 'https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?auto=format&fit=crop&w=1000&q=85',
-    alt: 'Digital finance documents ready for AI-powered invoice OCR',
-    category: 'Document intelligence',
-    slug: 'invoice-ocr',
-    icon: 'IO',
-    hasDetail: true,
-  },
-];
+import { allTools } from '../data/tools';
 ---
 
 <Layout
   title="AI Tools & SaaS Products"
-  description="Explore Rdelab's production-ready AI tools for voice automation, receptionist workflows, B2B prospecting, resumes, content, and invoice OCR."
+  description="Explore Rdelab's production-ready AI tools for voice automation, B2B prospecting, career support, content, and finance operations."
 >
   <PublicNav />
 
@@ -119,7 +50,7 @@ const tools = [
         </div>
 
         <div class="grid auto-rows-fr gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {tools.map((tool, index) => (
+          {allTools.map((tool, index) => (
             <article class:list={[
               'group flex flex-col overflow-hidden rounded-3xl border border-gray-100 bg-white shadow-sm transition duration-500 hover:-translate-y-2 hover:shadow-xl',
               index === 0 || index === 5 ? 'lg:col-span-2 lg:flex-row' : '',
@@ -129,8 +60,8 @@ const tools = [
                 index === 0 || index === 5 ? 'h-56 lg:aspect-auto lg:h-auto lg:min-h-[330px] lg:w-1/2' : 'h-52',
               ]}>
                 <img
-                  src={tool.image}
-                  alt={tool.alt}
+                  src={tool.heroImage}
+                  alt={tool.imageAlt}
                   loading="lazy"
                   decoding="async"
                   class="h-full w-full object-cover transition duration-700 group-hover:scale-105"
@@ -149,18 +80,25 @@ const tools = [
                 index === 0 || index === 5 ? 'lg:justify-center lg:p-9' : '',
               ]}>
                 <p class="text-xs font-bold uppercase tracking-[0.15em] text-brand-secondary">{tool.category}</p>
-                <h3 class="mt-3 text-2xl font-extrabold tracking-tight text-brand-text">{tool.name}</h3>
+                <h3 class="mt-3 text-2xl font-extrabold tracking-tight text-brand-text">
+                  <a class="rounded-sm outline-none transition hover:text-brand-primary focus-visible:ring-2 focus-visible:ring-brand-primary" href={`/tools/${tool.slug}`}>
+                    {tool.title}
+                  </a>
+                </h3>
                 <p class="mt-3 flex-1 text-sm leading-6 text-gray-500">{tool.description}</p>
-                <a
-                  href={tool.hasDetail ? `/tools/${tool.slug}` : `/login?tool=${tool.slug}`}
-                  class="mt-7 inline-flex w-fit items-center gap-2 rounded-xl bg-brand-primary px-5 py-3 text-sm font-bold text-white shadow-lg shadow-brand-primary/20 transition hover:-translate-y-0.5 hover:bg-indigo-600"
-                  aria-label={`Launch ${tool.name}`}
-                >
-                  {tool.hasDetail ? 'Explore Tool' : 'Launch App'}
-                  <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 17L17 7M7 7h10v10"></path>
-                  </svg>
-                </a>
+                <div class="mt-7 flex flex-wrap items-center gap-4">
+                  <a
+                    href={`/login?tool=${tool.slug}`}
+                    class="inline-flex w-fit items-center gap-2 rounded-xl bg-brand-primary px-5 py-3 text-sm font-bold text-white shadow-lg shadow-brand-primary/20 transition hover:-translate-y-0.5 hover:bg-indigo-600"
+                    aria-label={`Launch ${tool.title}`}
+                  >
+                    Launch App
+                    <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 17L17 7M7 7h10v10"></path>
+                    </svg>
+                  </a>
+                  <a href={`/tools/${tool.slug}`} class="text-sm font-bold text-brand-primary hover:underline">Product details</a>
+                </div>
               </div>
             </article>
           ))}
@@ -214,17 +152,19 @@ const tools = [
     '@context': 'https://schema.org',
     '@type': 'ItemList',
     name: 'Rdelab AI Tools',
-    numberOfItems: tools.length,
-    itemListElement: tools.map((tool, index) => ({
+    numberOfItems: allTools.length,
+    itemListElement: allTools.map((tool, index) => ({
       '@type': 'ListItem',
       position: index + 1,
       item: {
         '@type': 'SoftwareApplication',
-        name: tool.name,
+        name: tool.title,
         description: tool.description,
         applicationCategory: 'BusinessApplication',
         offers: {
           '@type': 'Offer',
+          price: tool.priceAmount,
+          priceCurrency: 'USD',
           availability: 'https://schema.org/InStock',
         },
       },

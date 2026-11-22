@@ -27,27 +27,27 @@ type Institution = {
   id: string;
   name: string;
   type: string;
-  location: string;
-  source: string;
-  status: string;
+  country: string | null;
+  city: string | null;
+  source: string | null;
+  is_verified: boolean;
 };
 
 type Scholarship = {
   id: string;
   title: string;
   provider: string;
-  amount: string;
-  country_code: string | null;
-  deadline: string;
-  source: string | null;
+  country: string | null;
   status: string;
+  created_at: string;
 };
 
 type B2BClient = {
   id: string;
-  full_name: string | null;
-  email: string | null;
-  country_code: string | null;
+  company_name: string;
+  email: string;
+  subscription_tier: string;
+  status: string;
   created_at: string;
 };
 
@@ -64,7 +64,7 @@ try {
     const fetchInstitutionsPage = async (targetPage: number) => {
       let query = supabase
         .from('institutions')
-        .select('id, name, type, location, source, status', { count: 'exact' });
+        .select('id, name, type, country, city, source, is_verified', { count: 'exact' });
       if (searchQuery) query = query.ilike('name', `%${searchQuery}%`);
       return query
         .order('name', { ascending: true })
@@ -84,7 +84,7 @@ try {
   } else if (activeView === 'scholarships') {
     const { data, error } = await supabase
       .from('scholarships')
-      .select('id, title, provider, amount, country_code, deadline, source, status')
+      .select('id, title, provider, country, status, created_at')
       .eq('status', 'pending')
       .order('created_at', { ascending: false });
 
@@ -92,9 +92,8 @@ try {
     scholarships = data;
   } else {
     const { data, error } = await supabase
-      .from('profiles')
-      .select('id, full_name, email, country_code, created_at')
-      .or('role.eq.client,role.eq.b2b')
+      .from('b2b_clients')
+      .select('id, company_name, email, subscription_tier, status, created_at')
       .order('created_at', { ascending: false });
 
     if (error) throw error;
@@ -106,8 +105,8 @@ try {
     clientQueryFailed = true;
   } else {
     loadError = activeView === 'institutions'
-      ? 'Institutions could not be loaded. Confirm the admin directory migration is applied, then refresh.'
-      : 'Pending scholarships could not be loaded. Confirm the scholarship status migration and admin permissions are in place.';
+      ? 'Institutions could not be loaded. Verify the institutions table and admin read policy, then refresh.'
+      : 'Pending scholarships could not be loaded. Verify the scholarships table and admin read policy, then refresh.';
   }
 }
 
@@ -190,21 +189,21 @@ function getInstitutionPageHref(targetPage: number) {
               <thead><tr class="border-b border-white/[0.07] bg-white/[0.02] text-[10px] font-bold uppercase tracking-[0.14em] text-slate-500">
                 <th scope="col" class="px-5 py-3.5">Name</th>
                 <th scope="col" class="px-4 py-3.5">Type</th>
-                <th scope="col" class="px-4 py-3.5">Location</th>
+                <th scope="col" class="px-4 py-3.5">City / Country</th>
                 <th scope="col" class="px-4 py-3.5">Source</th>
-                <th scope="col" class="px-5 py-3.5">Status</th>
+                <th scope="col" class="px-5 py-3.5">Verification</th>
               </tr></thead>
               <tbody class="divide-y divide-white/[0.06]">
                 {institutions.map((institution) => (
                   <tr data-institution-row={institution.id} class="transition hover:bg-white/[0.035]">
                     <th scope="row" class="px-5 py-4 text-sm font-bold text-slate-100">{institution.name}</th>
                     <td class="px-4 py-4 text-xs text-slate-300">{institution.type || '—'}</td>
-                    <td class="px-4 py-4 text-xs text-slate-400">{institution.location || '—'}</td>
+                    <td class="px-4 py-4 text-xs text-slate-400">{[institution.city, institution.country].filter(Boolean).join(', ') || '—'}</td>
                     <td class="px-4 py-4 text-xs text-slate-400">{institution.source || '—'}</td>
                     <td class="px-5 py-4">
                       <div class="flex items-center gap-2">
-                        <span data-institution-status class="rounded-lg border border-white/[0.08] bg-white/[0.03] px-2.5 py-1 text-[10px] font-bold text-slate-300">{institution.status}</span>
-                        {institution.status.toLowerCase() === 'pending' && (
+                        <span data-institution-status class="rounded-lg border border-white/[0.08] bg-white/[0.03] px-2.5 py-1 text-[10px] font-bold text-slate-300">{institution.is_verified ? 'Verified' : 'Pending'}</span>
+                        {!institution.is_verified && (
                           <button type="button" data-approve-institution={institution.id} class="rounded-lg border border-emerald-400/20 bg-emerald-400/[0.07] px-2.5 py-1 text-[10px] font-bold text-emerald-300 transition hover:bg-emerald-400/15 disabled:cursor-wait disabled:opacity-60">Approve</button>
                         )}
                       </div>
@@ -241,10 +240,9 @@ function getInstitutionPageHref(targetPage: number) {
               <thead><tr class="border-b border-white/[0.07] bg-white/[0.02] text-[10px] font-bold uppercase tracking-[0.14em] text-slate-500">
                 <th scope="col" class="px-5 py-3.5">Scholarship</th>
                 <th scope="col" class="px-4 py-3.5">Provider</th>
-                <th scope="col" class="px-4 py-3.5">Award</th>
                 <th scope="col" class="px-4 py-3.5">Country</th>
-                <th scope="col" class="px-4 py-3.5">Source</th>
-                <th scope="col" class="px-4 py-3.5">Deadline</th>
+                <th scope="col" class="px-4 py-3.5">Status</th>
+                <th scope="col" class="px-4 py-3.5">Created</th>
                 <th scope="col" class="px-5 py-3.5 text-right">Action</th>
               </tr></thead>
               <tbody class="divide-y divide-white/[0.06]">
@@ -252,10 +250,9 @@ function getInstitutionPageHref(targetPage: number) {
                   <tr data-scholarship-row={scholarship.id} class="transition hover:bg-white/[0.025]">
                     <th scope="row" class="max-w-xs px-5 py-4 text-sm font-bold text-slate-100">{scholarship.title}</th>
                     <td class="px-4 py-4 text-xs text-slate-300">{scholarship.provider}</td>
-                    <td class="px-4 py-4 text-xs text-slate-300">{scholarship.amount}</td>
-                    <td class="px-4 py-4 text-xs text-slate-400">{scholarship.country_code || '—'}</td>
-                    <td class="px-4 py-4 text-xs text-slate-400">{scholarship.source || '—'}</td>
-                    <td class="whitespace-nowrap px-4 py-4 text-xs text-slate-400">{scholarship.deadline || '—'}</td>
+                    <td class="px-4 py-4 text-xs text-slate-400">{scholarship.country || '—'}</td>
+                    <td class="px-4 py-4 text-xs text-slate-300">{scholarship.status}</td>
+                    <td class="whitespace-nowrap px-4 py-4 text-xs text-slate-400">{formatDate(scholarship.created_at)}</td>
                     <td class="px-5 py-4 text-right">
                       <button type="button" data-publish-scholarship={scholarship.id} class="rounded-lg border border-emerald-400/20 bg-emerald-400/[0.07] px-3 py-1.5 text-[11px] font-bold text-emerald-300 transition hover:bg-emerald-400/15 disabled:cursor-wait disabled:opacity-60">
                         Publish
@@ -290,15 +287,17 @@ function getInstitutionPageHref(targetPage: number) {
               <thead><tr class="border-b border-white/[0.07] bg-white/[0.02] text-[10px] font-bold uppercase tracking-[0.14em] text-slate-500">
                 <th scope="col" class="px-5 py-3.5">Client</th>
                 <th scope="col" class="px-4 py-3.5">Email</th>
-                <th scope="col" class="px-4 py-3.5">Country</th>
+                <th scope="col" class="px-4 py-3.5">Subscription</th>
+                <th scope="col" class="px-4 py-3.5">Status</th>
                 <th scope="col" class="px-5 py-3.5">Joined</th>
               </tr></thead>
               <tbody class="divide-y divide-white/[0.06]">
                 {clients.map((client) => (
                   <tr class="transition hover:bg-white/[0.025]">
-                    <th scope="row" class="px-5 py-4 text-sm font-bold text-slate-100">{client.full_name?.trim() || 'Unnamed account'}</th>
-                    <td class="px-4 py-4 text-xs text-slate-300">{client.email || '—'}</td>
-                    <td class="px-4 py-4 text-xs text-slate-400">{client.country_code || '—'}</td>
+                    <th scope="row" class="px-5 py-4 text-sm font-bold text-slate-100">{client.company_name}</th>
+                    <td class="px-4 py-4 text-xs text-slate-300">{client.email}</td>
+                    <td class="px-4 py-4 text-xs text-slate-400">{client.subscription_tier}</td>
+                    <td class="px-4 py-4 text-xs text-slate-300">{client.status}</td>
                     <td class="whitespace-nowrap px-5 py-4 text-xs text-slate-400">{formatDate(client.created_at)}</td>
                   </tr>
                 ))}
@@ -328,20 +327,20 @@ function getInstitutionPageHref(targetPage: number) {
           try {
             const { data, error } = await getBrowserClient()
               .from('institutions')
-              .update({ status: 'approved' })
+              .update({ is_verified: true })
               .eq('id', institutionId)
-              .eq('status', 'pending')
-              .select('id')
+              .eq('is_verified', false)
+              .select('id, is_verified')
               .maybeSingle();
 
             if (error) throw error;
-            if (!data) throw new Error('This institution is no longer pending. Refresh to see the latest status.');
+            if (!data) throw new Error('This institution is already verified. Refresh to see the latest status.');
 
             const row = button.closest('[data-institution-row]');
             const statusBadge = row?.querySelector<HTMLElement>('[data-institution-status]');
-            if (statusBadge) statusBadge.textContent = 'approved';
+            if (statusBadge) statusBadge.textContent = 'Verified';
             button.remove();
-            status.textContent = 'Institution approved.';
+            status.textContent = 'Institution verified.';
             status.className = 'mx-5 mt-4 rounded-lg border border-emerald-400/20 bg-emerald-400/[0.07] px-3 py-2 text-xs text-emerald-200';
           } catch (error) {
             console.error('Failed to approve institution:', error);

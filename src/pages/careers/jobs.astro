@@ -3,21 +3,60 @@ import Layout from '../../layouts/Layout.astro';
 import PublicFooter from '../../components/PublicFooter.astro';
 import PublicNav from '../../components/PublicNav.astro';
 
-export const prerender = true;
+export const prerender = false;
 
-const jobs = [
-  { title: 'Senior React Developer', company: 'Tech Collective', location: 'Remote · Global', salary: '$110k-$145k / yr', type: 'Full-time', category: 'Engineering', accent: 'from-indigo-500 to-blue-500', remote: true },
-  { title: 'Data Analyst', company: 'Northstar Systems', location: 'Bengaluru, India', salary: 'INR 12-18 LPA', type: 'Full-time', category: 'Data & Analytics', accent: 'from-orange-400 to-rose-500', remote: false },
-  { title: 'Product Designer', company: 'FutureMade', location: 'Remote · India', salary: 'INR 14-20 LPA', type: 'Full-time', category: 'Design', accent: 'from-violet-500 to-indigo-500', remote: true },
-  { title: 'AI Research Associate', company: 'Mosaic Intelligence', location: 'Remote · Global', salary: '$50-$75 / hr', type: 'Contract', category: 'AI & Research', accent: 'from-emerald-500 to-teal-500', remote: true },
-  { title: 'Cloud Platform Engineer', company: 'Orbit Cloud', location: 'Hyderabad, India', salary: 'INR 18-28 LPA', type: 'Full-time', category: 'Cloud & DevOps', accent: 'from-cyan-500 to-blue-600', remote: false },
-  { title: 'Growth Marketing Associate', company: 'BrightPath', location: 'Remote · India', salary: 'INR 8-12 LPA', type: 'Full-time', category: 'Marketing', accent: 'from-amber-400 to-orange-500', remote: true },
-];
+type JobListing = {
+  id: string;
+  title: string;
+  company: string;
+  location: string;
+  description: string;
+};
+
+const supabase = Astro.locals.supabase;
+let jobs: JobListing[] = [];
+let loadError: string | null = null;
+
+if (!supabase) {
+  loadError = 'Job opportunities are temporarily unavailable. Please try again soon.';
+  console.error('Unable to load public job listings: Supabase client is unavailable.');
+} else {
+  const result = await supabase
+    .from('jobs')
+    .select('id, title, company, location, description')
+    .order('created_at', { ascending: false });
+
+  if (result.error && (result.error.code === '42703' || result.error.code === 'PGRST204')
+    && result.error.message.toLowerCase().includes('company')) {
+    const legacyResult = await supabase
+      .from('jobs')
+      .select('id, title, company_name, location, description')
+      .order('created_at', { ascending: false });
+
+    if (legacyResult.error) {
+      console.error('Failed to load public job listings:', legacyResult.error);
+      loadError = 'Job opportunities are temporarily unavailable. Please try again soon.';
+    } else {
+      jobs = legacyResult.data.map((job) => ({
+        id: job.id,
+        title: job.title,
+        company: job.company_name ?? 'Company not listed',
+        location: job.location,
+        description: job.description,
+      }));
+    }
+  } else if (result.error) {
+    console.error('Failed to load public job listings:', result.error);
+    loadError = 'Job opportunities are temporarily unavailable. Please try again soon.';
+  } else {
+    jobs = result.data;
+  }
+}
 ---
 
 <Layout
   title="Global Tech Jobs"
-  description="Explore illustrative global technology and product job listings across engineering, data, design, cloud, AI, and marketing."
+  description="Explore current technology and product job opportunities across engineering, data, design, cloud, AI, and marketing."
 >
   <PublicNav />
 
@@ -28,88 +67,97 @@ const jobs = [
         <a href="/careers" class="inline-flex items-center gap-2 text-sm font-bold text-brand-primary hover:underline">← Career Hub</a>
         <p class="mt-8 text-xs font-bold uppercase tracking-[0.18em] text-brand-secondary">Opportunities without borders</p>
         <h1 class="mt-3 text-5xl font-extrabold tracking-tight text-brand-text md:text-6xl">Global Tech Jobs.</h1>
-        <p class="mt-5 max-w-2xl text-lg leading-8 text-gray-600">Find a role where your skills can make a difference. Explore illustrative listings across engineering, data, design, and growth.</p>
+        <p class="mt-5 max-w-2xl text-lg leading-8 text-gray-600">Find your next opportunity. Explore current roles across engineering, data, design, cloud, AI, and growth.</p>
       </div>
     </section>
 
-    <section class="border-y border-gray-100 bg-white/70 py-12 md:py-16">
+    <section class="border-y border-gray-100 bg-gray-50 py-12 md:py-16">
       <div class="mx-auto max-w-7xl px-6">
         <div class="rounded-3xl border border-white bg-white p-5 shadow-xl shadow-indigo-100/30 md:p-7">
-          <div class="flex flex-col gap-5 lg:flex-row lg:items-center">
-            <label class="relative flex-1">
-              <span class="sr-only">Search jobs</span>
-              <svg class="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                <circle cx="11" cy="11" r="7" stroke-width="1.8"></circle>
-                <path stroke-linecap="round" stroke-width="1.8" d="M20 20l-4-4"></path>
-              </svg>
-              <input id="job-search" type="search" placeholder="Search role, company, or location" class="w-full rounded-xl border border-gray-200 bg-gray-50/70 py-3.5 pl-12 pr-4 text-sm outline-none transition placeholder:text-gray-400 focus:border-brand-primary focus:bg-white focus:ring-4 focus:ring-brand-primary/10" />
-            </label>
-            <div class="flex flex-wrap items-center gap-3">
-              <label class="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm font-semibold text-gray-600 hover:border-indigo-200">
-                <input id="remote-filter" type="checkbox" class="rounded border-gray-300 text-brand-primary focus:ring-brand-primary" />
-                Remote
-              </label>
-              <label class="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm font-semibold text-gray-600 hover:border-indigo-200">
-                <input id="full-time-filter" type="checkbox" class="rounded border-gray-300 text-brand-primary focus:ring-brand-primary" />
-                Full-time
-              </label>
-            </div>
+          <label class="relative block">
+            <span class="sr-only">Search jobs</span>
+            <svg class="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="11" cy="11" r="7" stroke-width="1.8"></circle>
+              <path stroke-linecap="round" stroke-width="1.8" d="M20 20l-4-4"></path>
+            </svg>
+            <input id="job-search" type="search" placeholder="Search role, company, or location" class="w-full rounded-xl border border-gray-200 bg-gray-50/70 py-3.5 pl-12 pr-4 text-sm outline-none transition placeholder:text-gray-400 focus:border-brand-primary focus:bg-white focus:ring-4 focus:ring-brand-primary/10" />
+          </label>
+          <p id="job-result-count" class="mt-4 text-xs font-medium text-gray-400" aria-live="polite">
+            {jobs.length} {jobs.length === 1 ? 'opportunity' : 'opportunities'}
+          </p>
+        </div>
+
+        {loadError ? (
+          <div class="mt-8 rounded-3xl border border-amber-100 bg-white p-10 text-center shadow-sm">
+            <span class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-amber-50 text-2xl text-amber-600" aria-hidden="true">!</span>
+            <h2 class="mt-5 text-xl font-extrabold text-brand-text">We couldn’t load job listings</h2>
+            <p class="mt-2 text-sm leading-6 text-gray-500">{loadError}</p>
           </div>
-          <p id="job-result-count" class="mt-4 text-xs font-medium text-gray-400" aria-live="polite">6 sample roles</p>
-        </div>
-
-        <div id="job-list" class="mt-8 grid gap-5 md:grid-cols-2">
-          {jobs.map((job) => (
-            <article
-              data-job-card
-              data-search={`${job.title} ${job.company} ${job.location} ${job.category}`.toLowerCase()}
-              data-remote={job.remote}
-              data-type={job.type.toLowerCase()}
-              class="rounded-3xl border border-gray-100 bg-white p-6 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl md:p-7"
-            >
-              <div class="flex items-start gap-4">
-                <div class:list={['flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br text-white shadow-lg', job.accent]}>
-                  <svg class="h-7 w-7" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-label={`${job.company} logo`}>
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" d="M3 8h18v12H3zM8 8V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v3M3 13h18m-11 0v2h4v-2"></path>
-                  </svg>
+        ) : jobs.length > 0 ? (
+          <div id="job-list" class="mt-8 grid gap-5 md:grid-cols-2">
+            {jobs.map((job) => (
+              <article
+                data-job-card
+                data-search={`${job.title} ${job.company} ${job.location} ${job.description}`.toLowerCase()}
+                class="rounded-3xl border border-gray-100 bg-white p-6 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl md:p-7"
+              >
+                <div class="flex items-start gap-4">
+                  <div class="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-primary to-indigo-400 text-white shadow-lg shadow-brand-primary/20">
+                    <svg class="h-7 w-7" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" d="M3 8h18v12H3zM8 8V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v3M3 13h18m-11 0v2h4v-2"></path>
+                    </svg>
+                  </div>
+                  <div class="min-w-0 flex-1">
+                    <p class="text-xs font-bold uppercase tracking-wider text-brand-primary">Open position</p>
+                    <h2 class="mt-1 text-xl font-extrabold text-brand-text">
+                      <a class="hover:text-brand-primary" href={`/careers/jobs/${encodeURIComponent(job.id)}`}>{job.title}</a>
+                    </h2>
+                    <p class="mt-1 text-sm font-semibold text-gray-500">{job.company}</p>
+                  </div>
+                  <span class="hidden rounded-full bg-indigo-50 px-3 py-1 text-[10px] font-bold text-brand-primary sm:inline-flex">Hiring</span>
                 </div>
-                <div class="min-w-0 flex-1">
-                  <p class="text-xs font-bold uppercase tracking-wider text-brand-primary">{job.category}</p>
-                  <h2 class="mt-1 text-xl font-extrabold text-brand-text">{job.title}</h2>
-                  <p class="mt-1 text-sm font-semibold text-gray-500">{job.company}</p>
+                <p class="mt-5 line-clamp-2 text-sm leading-6 text-gray-500">{job.description}</p>
+                <div class="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-gray-100 pt-5">
+                  <div>
+                    <p class="flex items-center gap-2 text-sm text-gray-500">
+                      <svg class="h-4 w-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 21s7-4.5 7-11a7 7 0 10-14 0c0 6.5 7 11 7 11z"></path>
+                        <circle cx="12" cy="10" r="2" stroke-width="1.8"></circle>
+                      </svg>
+                      {job.location}
+                    </p>
+                    <p class="mt-2 text-xs font-medium text-gray-400">Salary not listed</p>
+                  </div>
+                  <a href={`/careers/jobs/${encodeURIComponent(job.id)}`} class="inline-flex shrink-0 items-center gap-2 rounded-xl bg-brand-primary px-4 py-2.5 text-sm font-bold text-white shadow-md shadow-brand-primary/20 transition hover:bg-indigo-600">
+                    View Job
+                    <span aria-hidden="true">→</span>
+                  </a>
                 </div>
-                <span class="hidden rounded-full bg-indigo-50 px-3 py-1 text-[10px] font-bold text-brand-primary sm:inline-flex">{job.type}</span>
-              </div>
-              <div class="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-gray-100 pt-5">
-                <p class="flex items-center gap-2 text-sm text-gray-500">
-                  <svg class="h-4 w-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 21s7-4.5 7-11a7 7 0 10-14 0c0 6.5 7 11 7 11z"></path>
-                    <circle cx="12" cy="10" r="2" stroke-width="1.8"></circle>
-                  </svg>
-                  {job.location}
-                </p>
-                <span class="rounded-full bg-emerald-50 px-3 py-1.5 text-xs font-bold text-emerald-700">{job.salary}</span>
-                <a href="/login" class="inline-flex shrink-0 items-center gap-2 rounded-xl bg-brand-primary px-4 py-2.5 text-sm font-bold text-white shadow-md shadow-brand-primary/20 transition hover:bg-indigo-600">
-                  Apply Now
-                  <span aria-hidden="true">→</span>
-                </a>
-              </div>
-            </article>
-          ))}
-        </div>
-
-        <p id="job-empty-state" class="hidden mt-8 rounded-2xl border border-dashed border-gray-300 bg-white p-8 text-center text-sm text-gray-500">
-          No roles match those filters yet. Try another search or clear a filter.
-        </p>
-        <p class="mt-6 text-center text-xs text-gray-400">Listings are sample content for the Career Hub experience.</p>
+              </article>
+            ))}
+          </div>
+        ) : (
+          <div class="mt-8 rounded-3xl border border-dashed border-indigo-200 bg-white px-6 py-14 text-center shadow-sm">
+            <span class="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-indigo-50 text-brand-primary" aria-hidden="true">
+              <svg class="h-8 w-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" d="M3 8h18v12H3zM8 8V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v3"></path>
+              </svg>
+            </span>
+            <h2 class="mt-5 text-xl font-extrabold text-brand-text">No opportunities found right now.</h2>
+            <p class="mt-2 text-sm leading-6 text-gray-500">Check back soon — new roles may be added as teams grow.</p>
+          </div>
+        )}
+        {jobs.length > 0 && !loadError && (
+          <p id="job-empty-state" class="mt-8 hidden rounded-2xl border border-dashed border-gray-300 bg-white p-8 text-center text-sm text-gray-500" aria-live="polite">
+            No opportunities found right now. Check back soon!
+          </p>
+        )}
       </div>
     </section>
   </main>
 
   <script>
     const searchInput = document.querySelector<HTMLInputElement>('#job-search');
-    const remoteFilter = document.querySelector<HTMLInputElement>('#remote-filter');
-    const fullTimeFilter = document.querySelector<HTMLInputElement>('#full-time-filter');
     const jobCards = Array.from(document.querySelectorAll<HTMLElement>('[data-job-card]'));
     const resultCount = document.querySelector<HTMLElement>('#job-result-count');
     const emptyState = document.querySelector<HTMLElement>('#job-empty-state');
@@ -119,24 +167,18 @@ const jobs = [
       let visibleCount = 0;
 
       jobCards.forEach((card) => {
-        const matchesQuery = card.dataset.search?.includes(query) ?? false;
-        const matchesRemote = !remoteFilter?.checked || card.dataset.remote === 'true';
-        const matchesFullTime = !fullTimeFilter?.checked || card.dataset.type === 'full-time';
-        const isVisible = matchesQuery && matchesRemote && matchesFullTime;
-
+        const isVisible = card.dataset.search?.includes(query) ?? false;
         card.classList.toggle('hidden', !isVisible);
         if (isVisible) visibleCount += 1;
       });
 
       if (resultCount) {
-        resultCount.textContent = `${visibleCount} sample ${visibleCount === 1 ? 'role' : 'roles'}`;
+        resultCount.textContent = `${visibleCount} ${visibleCount === 1 ? 'opportunity' : 'opportunities'}`;
       }
       emptyState?.classList.toggle('hidden', visibleCount > 0);
     };
 
     searchInput?.addEventListener('input', filterJobs);
-    remoteFilter?.addEventListener('change', filterJobs);
-    fullTimeFilter?.addEventListener('change', filterJobs);
   </script>
   <PublicFooter />
 </Layout>

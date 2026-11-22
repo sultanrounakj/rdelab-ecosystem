@@ -7,7 +7,7 @@ export interface AdminUser {
   email: string | null;
   role: ProfileRole | null;
   joinedAt: string;
-  status: 'Active';
+  status: string | null;
 }
 
 interface Props {
@@ -162,9 +162,9 @@ export default function UserManagementTable({
                     </td>
                     <td class="whitespace-nowrap px-4 py-4 text-xs text-slate-400">{formatDate(user.joinedAt)}</td>
                     <td class="px-4 py-4">
-                      <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-300">
-                        <span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
-                        {user.status}
+                      <span class={`inline-flex items-center gap-1.5 text-xs font-semibold ${user.status?.toLowerCase() === 'active' ? 'text-emerald-300' : 'text-slate-300'}`}>
+                        <span class={`h-1.5 w-1.5 rounded-full ${user.status?.toLowerCase() === 'active' ? 'bg-emerald-400' : 'bg-slate-400'}`}></span>
+                        {user.status || 'Unknown'}
                       </span>
                     </td>
                     <td class="px-5 py-4 text-right">

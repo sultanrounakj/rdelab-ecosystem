@@ -15,17 +15,15 @@ const pageSize = 10;
 const requestedPage = Math.max(1, Number.parseInt(Astro.url.searchParams.get('page') ?? '1', 10) || 1);
 let currentPage = requestedPage;
 let totalArticles = 0;
-let articleTable: 'blogs' | 'posts' = 'blogs';
+const articleTable = 'blogs';
 
 try {
   let result = await fetchAdminBlogPage(supabase, currentPage, pageSize);
   totalArticles = result.count;
-  articleTable = result.table;
   const totalPages = Math.max(1, Math.ceil(totalArticles / pageSize));
   if (currentPage > totalPages) {
     currentPage = totalPages;
     result = await fetchAdminBlogPage(supabase, currentPage, pageSize);
-    articleTable = result.table;
   }
   rawArticles = result.rows;
   articles = rawArticles.map(normalizeBlogPost);
@@ -83,6 +81,7 @@ function getBlogPageHref(targetPage: number) {
                 <th scope="col" class="px-5 py-3.5">Article</th>
                 <th scope="col" class="px-4 py-3.5">Slug</th>
                 <th scope="col" class="px-4 py-3.5">Category</th>
+                <th scope="col" class="px-4 py-3.5">Status</th>
                 <th scope="col" class="px-4 py-3.5">Published / Created</th>
                 <th scope="col" class="px-5 py-3.5 text-right">Actions</th>
               </tr>
@@ -98,6 +97,9 @@ function getBlogPageHref(targetPage: number) {
                   <td class="max-w-xs truncate px-4 py-4 font-mono text-xs text-slate-400">{article.slug}</td>
                   <td class="px-4 py-4">
                     <span class="inline-flex rounded-full border border-indigo-400/20 bg-indigo-400/10 px-2.5 py-1 text-[10px] font-bold text-indigo-200">{article.category}</span>
+                  </td>
+                  <td class="px-4 py-4">
+                    <span class="inline-flex rounded-full border border-white/[0.08] bg-white/[0.03] px-2.5 py-1 text-[10px] font-bold text-slate-300">{article.status}</span>
                   </td>
                   <td class="whitespace-nowrap px-4 py-4 text-xs text-slate-400">{article.date}</td>
                   <td class="px-5 py-4">
@@ -141,7 +143,6 @@ function getBlogPageHref(targetPage: number) {
 
       <div class="mt-6 space-y-4">
         <input id="articleId" type="hidden" />
-        <input id="articleTable" type="hidden" />
         <div>
           <label for="articleTitle" class="mb-2 block text-xs font-bold text-slate-300">Title</label>
           <input id="articleTitle" name="title" maxlength="200" required class="w-full rounded-xl border border-white/[0.1] bg-[#0d111a] px-4 py-3 text-sm text-slate-100 outline-none focus:border-indigo-400/40 focus:ring-2 focus:ring-indigo-400/10" />
@@ -183,7 +184,6 @@ function getBlogPageHref(targetPage: number) {
     const form = document.querySelector<HTMLFormElement>('#newArticleForm');
     const dialogTitle = document.querySelector<HTMLHeadingElement>('#articleDialogTitle');
     const articleId = document.querySelector<HTMLInputElement>('#articleId');
-    const articleTable = document.querySelector<HTMLInputElement>('#articleTable');
     const titleInput = document.querySelector<HTMLInputElement>('#articleTitle');
     const slugInput = document.querySelector<HTMLInputElement>('#articleSlug');
     const categoryInput = document.querySelector<HTMLInputElement>('#articleCategory');
@@ -201,24 +201,22 @@ function getBlogPageHref(targetPage: number) {
     function openCreateDialog() {
       form?.reset();
       if (articleId) articleId.value = '';
-      if (articleTable) articleTable.value = 'blogs';
       if (dialogTitle) dialogTitle.textContent = 'Write New Article';
       if (submitText) submitText.textContent = 'Create Article';
       errorMessage?.classList.add('hidden');
       dialog?.showModal();
     }
 
-    async function openEditDialog(id: string, tableName: string) {
-      if ((tableName !== 'blogs' && tableName !== 'posts')
-        || !form || !articleId || !articleTable || !titleInput || !slugInput || !categoryInput || !contentInput) {
+    async function openEditDialog(id: string) {
+      if (!form || !articleId || !titleInput || !slugInput || !categoryInput || !contentInput) {
         showActionStatus('This article could not be opened for editing.', true);
         return;
       }
 
       try {
         const { data, error } = await getBrowserClient()
-          .from(tableName)
-          .select('*')
+          .from('blogs')
+          .select('id, title, slug, content, category, status, created_at')
           .eq('id', id)
           .maybeSingle();
 
@@ -226,11 +224,10 @@ function getBlogPageHref(targetPage: number) {
         if (!data) throw new Error('Article not found. Refresh the list and try again.');
 
         articleId.value = data.id;
-        articleTable.value = tableName;
         titleInput.value = data.title ?? '';
         slugInput.value = data.slug ?? '';
         categoryInput.value = data.category ?? '';
-        contentInput.value = data.content ?? data.body ?? data.markdown ?? '';
+        contentInput.value = data.content ?? '';
         if (dialogTitle) dialogTitle.textContent = 'Edit Article';
         if (submitText) submitText.textContent = 'Save Changes';
         errorMessage?.classList.add('hidden');
@@ -265,10 +262,9 @@ function getBlogPageHref(targetPage: number) {
     document.querySelectorAll<HTMLButtonElement>('[data-edit-blog]').forEach((button) => {
       button.addEventListener('click', async () => {
         const id = button.dataset.editBlog;
-        const tableName = button.closest<HTMLTableRowElement>('[data-blog-row]')?.dataset.blogTable;
-        if (!id || (tableName !== 'blogs' && tableName !== 'posts')) return;
+        if (!id) return;
         button.disabled = true;
-        await openEditDialog(id, tableName);
+        await openEditDialog(id);
         button.disabled = false;
       });
     });
@@ -276,15 +272,13 @@ function getBlogPageHref(targetPage: number) {
     document.querySelectorAll<HTMLButtonElement>('[data-delete-blog]').forEach((button) => {
       button.addEventListener('click', async () => {
         const id = button.dataset.deleteBlog;
-        const row = button.closest<HTMLTableRowElement>('[data-blog-row]');
-        const tableName = row?.dataset.blogTable;
-        if (!id || (tableName !== 'blogs' && tableName !== 'posts')) return;
+        if (!id) return;
         if (!window.confirm('Delete this article? This action cannot be undone.')) return;
 
         button.disabled = true;
         try {
           const { data, error } = await getBrowserClient()
-            .from(tableName)
+            .from('blogs')
             .delete()
             .eq('id', id)
             .select('id')
@@ -303,7 +297,7 @@ function getBlogPageHref(targetPage: number) {
 
     form?.addEventListener('submit', async (event) => {
       event.preventDefault();
-      if (!form || !submitButton || !submitText || !errorMessage || !statusMessage || !articleId || !articleTable) return;
+      if (!form || !submitButton || !submitText || !errorMessage || !statusMessage || !articleId) return;
 
       errorMessage.textContent = '';
       errorMessage.classList.add('hidden');
@@ -321,13 +315,11 @@ function getBlogPageHref(targetPage: number) {
         const supabase = getBrowserClient();
         const article = { title, slug, category, content };
         const editingId = articleId.value;
-        const tableName = articleTable.value;
         let error: Error | null = null;
 
         if (editingId) {
-          if (tableName !== 'blogs' && tableName !== 'posts') throw new Error('Invalid article table.');
           const result = await supabase
-            .from(tableName)
+            .from('blogs')
             .update(article)
             .eq('id', editingId)
             .select('id')
@@ -335,7 +327,7 @@ function getBlogPageHref(targetPage: number) {
           error = result.error;
           if (!error && !result.data) throw new Error('The article was not updated. Check your admin permissions and try again.');
         } else {
-          const result = await supabase.from('blogs').insert(article);
+          const result = await supabase.from('blogs').insert({ ...article, status: 'draft' });
           error = result.error;
         }
 

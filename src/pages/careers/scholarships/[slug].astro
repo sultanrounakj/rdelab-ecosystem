@@ -1,0 +1,141 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+import PublicFooter from '../../../components/PublicFooter.astro';
+import PublicNav from '../../../components/PublicNav.astro';
+
+export const prerender = false;
+
+const scholarshipId = Astro.params.slug;
+const supabase = Astro.locals.supabase;
+let scholarship: {
+  id: string;
+  title: string;
+  provider: string;
+  country: string | null;
+  country_code: string | null;
+  amount: string;
+  deadline: string;
+  created_at: string;
+} | null = null;
+let loadError: string | null = null;
+
+if (!scholarshipId || !/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(scholarshipId)) {
+  Astro.response.status = 404;
+} else if (!supabase) {
+  Astro.response.status = 503;
+  loadError = 'This scholarship could not be loaded right now. Please try again soon.';
+  console.error('Unable to load public scholarship detail: Supabase client is unavailable.');
+} else {
+  const { data, error } = await supabase
+    .from('scholarships')
+    .select('id, title, provider, country, country_code, amount, deadline, created_at')
+    .eq('id', scholarshipId)
+    .eq('status', 'published')
+    .maybeSingle();
+
+  if (error) {
+    Astro.response.status = 503;
+    loadError = 'This scholarship could not be loaded right now. Please try again soon.';
+    console.error('Failed to load public scholarship detail:', error);
+  } else if (data) {
+    scholarship = data;
+  } else {
+    Astro.response.status = 404;
+  }
+}
+
+const scholarshipCountry = scholarship?.country ?? scholarship?.country_code ?? null;
+const eligibility = 'Eligibility criteria are provided by the awarding organization. Review the official requirements before applying.';
+const scholarshipSchema = scholarship ? JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'Scholarship',
+  name: scholarship.title,
+  description: `${scholarship.title} is offered by ${scholarship.provider}. ${eligibility}`,
+  provider: {
+    '@type': 'Organization',
+    name: scholarship.provider,
+  },
+  amount: scholarship.amount,
+  applicationDeadline: scholarship.deadline,
+  ...(scholarshipCountry ? { areaServed: scholarshipCountry } : {}),
+  url: `https://rdelab.in/careers/scholarships/${encodeURIComponent(scholarship.id)}`,
+}).replace(/</g, '\\u003c') : '';
+---
+
+<Layout
+  title={scholarship ? `${scholarship.title} | Scholarship` : 'Scholarship Opportunity'}
+  description={scholarship ? `${scholarship.title} from ${scholarship.provider}. Review award amount, deadline, and application details.` : 'Review this scholarship opportunity.'}
+>
+  <PublicNav />
+
+  {scholarship ? (
+    <main class="bg-gray-50 pt-20">
+      <section class="relative overflow-hidden border-b border-gray-100 bg-white">
+        <div class="absolute inset-0 -z-10 bg-[radial-gradient(circle_at_78%_18%,rgba(99,102,241,0.14),transparent_30%),radial-gradient(circle_at_12%_82%,rgba(251,146,60,0.10),transparent_26%)]"></div>
+        <div class="mx-auto max-w-7xl px-6 py-14 md:py-20">
+          <a href="/careers/scholarships" class="inline-flex items-center gap-2 text-sm font-bold text-brand-primary hover:underline">← All scholarships</a>
+          <p class="mt-8 text-xs font-extrabold uppercase tracking-[0.18em] text-brand-secondary">Published scholarship</p>
+          <h1 class="mt-3 max-w-4xl text-4xl font-extrabold leading-tight tracking-tight text-brand-text md:text-6xl">{scholarship.title}</h1>
+          <p class="mt-5 text-lg font-semibold text-gray-600">Offered by {scholarship.provider}</p>
+        </div>
+      </section>
+
+      <section class="mx-auto grid max-w-7xl items-start gap-8 px-6 py-12 md:py-16 lg:grid-cols-[minmax(0,1fr)_360px]">
+        <article class="rounded-3xl border border-gray-100 bg-white p-7 shadow-sm md:p-10">
+          <p class="text-xs font-extrabold uppercase tracking-[0.16em] text-brand-primary">Opportunity overview</p>
+          <h2 class="mt-3 text-2xl font-extrabold text-brand-text">Scholarship details</h2>
+          <dl class="mt-7 grid gap-4 sm:grid-cols-2">
+            <div class="rounded-2xl bg-indigo-50/70 p-5">
+              <dt class="text-[10px] font-extrabold uppercase tracking-wider text-indigo-500">Award amount</dt>
+              <dd class="mt-2 text-xl font-extrabold text-brand-text">{scholarship.amount}</dd>
+            </div>
+            <div class="rounded-2xl bg-orange-50/70 p-5">
+              <dt class="text-[10px] font-extrabold uppercase tracking-wider text-orange-600">Application deadline</dt>
+              <dd class="mt-2 text-xl font-extrabold text-brand-text">{scholarship.deadline || 'Check provider details'}</dd>
+            </div>
+            <div class="rounded-2xl bg-gray-50 p-5 sm:col-span-2">
+              <dt class="text-[10px] font-extrabold uppercase tracking-wider text-gray-400">Country</dt>
+              <dd class="mt-2 text-sm font-bold text-brand-text">{scholarshipCountry ?? 'Not specified'}</dd>
+            </div>
+          </dl>
+
+          <div class="mt-9 border-t border-gray-100 pt-7">
+            <h2 class="text-xl font-extrabold text-brand-text">Eligibility</h2>
+            <p class="mt-3 leading-7 text-gray-600">{eligibility}</p>
+          </div>
+          <div class="mt-6 rounded-2xl border border-amber-100 bg-amber-50/70 p-5">
+            <p class="text-sm leading-6 text-amber-900">Confirm eligibility, required documents, award terms, and the final deadline directly with {scholarship.provider} before submitting an application.</p>
+          </div>
+        </article>
+
+        <aside class="lg:sticky lg:top-28">
+          <div class="rounded-3xl border border-indigo-100 bg-white p-7 shadow-xl shadow-indigo-100/40">
+            <p class="text-xs font-extrabold uppercase tracking-[0.16em] text-brand-primary">Take the next step</p>
+            <h2 class="mt-3 text-2xl font-extrabold leading-tight text-brand-text">Ready to apply?</h2>
+            <p class="mt-3 text-sm leading-6 text-gray-500">Review the official requirements with the provider, then sign in to keep your opportunity organized.</p>
+            <a href={`/login?scholarship=${encodeURIComponent(scholarship.id)}`} class="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-brand-primary px-5 py-4 font-bold text-white shadow-lg shadow-brand-primary/20 transition hover:-translate-y-0.5 hover:bg-indigo-600">
+              Apply for Scholarship
+              <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path>
+              </svg>
+            </a>
+            <p class="mt-4 text-center text-xs leading-5 text-gray-400">Application decisions and requirements are managed by the scholarship provider.</p>
+          </div>
+        </aside>
+      </section>
+    </main>
+  ) : (
+    <main class="grid min-h-[65vh] place-items-center px-6 pt-20">
+      <div class="max-w-lg text-center">
+        <p class="text-sm font-extrabold uppercase tracking-wider text-brand-primary">{Astro.response.status === 404 ? '404 · Scholarship not found' : 'Temporarily unavailable'}</p>
+        <h1 class="mt-4 text-3xl font-extrabold text-brand-text">{Astro.response.status === 404 ? 'This opportunity is no longer available.' : 'We couldn’t load this scholarship.'}</h1>
+        <p class="mt-3 leading-7 text-gray-500">{loadError ?? 'Browse published scholarships to find another opportunity.'}</p>
+        <a href="/careers/scholarships" class="mt-7 inline-flex rounded-xl bg-brand-primary px-6 py-3.5 font-bold text-white">Browse scholarships</a>
+      </div>
+    </main>
+  )}
+
+  <PublicFooter />
+
+  {scholarship && <script type="application/ld+json" set:html={scholarshipSchema} />}
+</Layout>

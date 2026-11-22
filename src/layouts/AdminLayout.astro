@@ -20,25 +20,59 @@ const supabaseUrl = env.PUBLIC_SUPABASE_URL || import.meta.env.PUBLIC_SUPABASE_U
 const supabaseAnonKey = env.PUBLIC_SUPABASE_ANON_KEY || import.meta.env.PUBLIC_SUPABASE_ANON_KEY || '';
 
 const navigation = [
-  { id: 'overview', label: 'Overview', icon: '▦' },
-  { id: 'users', label: 'Users', icon: '♙' },
-  { id: 'b2b-clients', label: 'B2B Clients', icon: '▣' },
-  { id: 'blog-articles', label: 'Blog Articles', icon: '✎' },
-  { id: 'scholarships', label: 'Scholarships', icon: '◇' },
-  { id: 'institutions', label: 'Institutions', icon: '⌂' },
-  { id: 'admission-leads', label: 'Admission Leads', icon: '↗' },
-  { id: 'recent-signups', label: 'Recent Signups', icon: '＋' },
+  {
+    title: 'Main Overview',
+    items: [
+      { id: 'overview', label: 'Dashboard', icon: 'fa-solid fa-border-all', href: '/admin' },
+      { id: 'revenue-growth', label: 'Revenue & Growth', icon: 'fa-solid fa-chart-line', href: '#' },
+    ],
+  },
+  {
+    title: 'Users & Access',
+    items: [
+      { id: 'users', label: 'Students & Users', icon: 'fa-solid fa-users', href: '/admin?view=users' },
+      { id: 'b2b-clients', label: 'B2B Clients', icon: 'fa-solid fa-building', href: '/admin/directory?view=b2b-clients' },
+      { id: 'tools-catalog', label: 'Rdelab Tools Catalog', icon: 'fa-solid fa-screwdriver-wrench', href: '/tools/' },
+    ],
+  },
+  {
+    title: '4-Pillar Content Engine',
+    items: [
+      { id: 'global-private-jobs', label: 'Global Private Jobs', icon: 'fa-solid fa-briefcase', href: '#' },
+      { id: 'scholarships', label: 'Intl Scholarships', icon: 'fa-solid fa-award', href: '/admin/directory?view=scholarships' },
+      { id: 'institutions', label: 'Institutions', icon: 'fa-solid fa-school', href: '/admin/directory?view=institutions' },
+      { id: 'admission-leads', label: 'Admission Leads', icon: 'fa-solid fa-users-rectangle', href: '/admin/leads' },
+    ],
+  },
+  {
+    title: 'Proctoring & Security',
+    items: [
+      { id: 'proctoring', label: 'Proctoring', icon: 'fa-solid fa-video', href: '#' },
+      { id: 'dispute-portal', label: 'Dispute Portal', icon: 'fa-solid fa-scale-balanced', href: '#' },
+      { id: 'evidence-vault', label: 'Evidence Vault', icon: 'fa-solid fa-shield-halved', href: '#' },
+    ],
+  },
+  {
+    title: 'Certificates & Diagnostics',
+    items: [
+      { id: 'qr-certificates', label: 'QR Certificates', icon: 'fa-solid fa-qrcode', href: '#' },
+      { id: 'ai-diagnostics', label: 'AI Diagnostics', icon: 'fa-solid fa-brain', href: '#' },
+    ],
+  },
+  {
+    title: 'Website CMS & SEO',
+    items: [
+      { id: 'blog-articles', label: 'Blog Articles', icon: 'fa-solid fa-newspaper', href: '/admin/blogs' },
+    ],
+  },
+  {
+    title: 'System & Settings',
+    items: [
+      { id: 'payments-payouts', label: 'Payments & Payouts', icon: 'fa-solid fa-credit-card', href: '#' },
+      { id: 'api-keys', label: 'API Keys', icon: 'fa-solid fa-server', href: '#' },
+    ],
+  },
 ];
-
-function getNavigationHref(id: string) {
-  if (id === 'overview') return '/admin';
-  if (id === 'blog-articles') return '/admin/blogs';
-  if (id === 'institutions' || id === 'scholarships' || id === 'b2b-clients') {
-    return `/admin/directory?view=${id}`;
-  }
-  if (id === 'admission-leads') return '/admin/leads';
-  return `/admin?view=${id}`;
-}
 ---
 
 <!doctype html>
@@ -49,9 +83,10 @@ function getNavigationHref(id: string) {
     <meta name="theme-color" content="#0d111a" />
     <meta name="robots" content="noindex, nofollow" />
     <title>{title} | Rdelab Admin</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
   </head>
   <body
-    class="min-h-screen bg-[#0d111a] font-sans text-slate-100 antialiased"
+    class="min-h-screen bg-[#08080a] font-sans text-slate-200 antialiased"
     data-supabase-url={supabaseUrl}
     data-supabase-anon-key={supabaseAnonKey}
   >
@@ -64,39 +99,71 @@ function getNavigationHref(id: string) {
 
     <aside
       id="adminSidebar"
-      class="fixed inset-y-0 left-0 z-40 flex w-72 -translate-x-full flex-col border-r border-white/[0.07] bg-[#101521] transition-transform duration-300 lg:translate-x-0"
+      class="fixed inset-y-0 left-0 z-40 flex w-72 -translate-x-full flex-col border-r border-white/[0.07] bg-[#101014] transition-transform duration-300 lg:translate-x-0"
     >
       <div class="flex h-[72px] items-center justify-between border-b border-white/[0.07] px-6">
         <Logo size="sm" isDark={true} href="/admin" />
         <span class="rounded-md border border-indigo-400/20 bg-indigo-400/10 px-2 py-1 text-[9px] font-extrabold uppercase tracking-[0.16em] text-indigo-300">Admin</span>
       </div>
 
-      <div class="px-5 pb-2 pt-7">
-        <p class="text-[10px] font-extrabold uppercase tracking-[0.2em] text-slate-500">Platform</p>
-      </div>
-      <nav class="min-h-0 flex-1 space-y-1 overflow-y-auto px-3 pb-5" aria-label="Admin views">
-        {navigation.map((item) => (
-          <a
-            href={getNavigationHref(item.id)}
-            aria-current={activeView === item.id ? 'page' : undefined}
-            class:list={[
-              'group flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] font-semibold transition',
-              activeView === item.id
-                ? 'border border-indigo-400/15 bg-indigo-400/10 text-indigo-200'
-                : 'text-slate-400 hover:bg-white/[0.04] hover:text-white',
-            ]}
-          >
-            <span class:list={[
-              'flex h-7 w-7 items-center justify-center rounded-lg text-sm transition',
-              activeView === item.id ? 'bg-indigo-400/15 text-indigo-300' : 'bg-white/[0.04] text-slate-500 group-hover:text-slate-200',
-            ]} aria-hidden="true">{item.icon}</span>
-            {item.label}
-            {activeView === item.id && <span class="ml-auto h-1.5 w-1.5 rounded-full bg-indigo-400"></span>}
-          </a>
+      <nav class="min-h-0 flex-1 overflow-y-auto px-3 pb-5" aria-label="Admin views">
+        {navigation.map((section) => (
+          <div>
+            <p class="mb-2 mt-5 px-3 text-[10px] font-extrabold uppercase tracking-[0.16em] text-slate-300">{section.title}</p>
+            <div class="space-y-1">
+              {section.items.map((item) => (
+                <a
+                  href={item.href}
+                  aria-current={activeView === item.id ? 'page' : undefined}
+                  class:list={[
+                    'group flex items-center gap-3 rounded-lg px-3 py-2.5 text-[13px] font-semibold transition',
+                    activeView === item.id
+                      ? 'border border-cyan-400/15 bg-cyan-400/10 text-cyan-200'
+                      : 'text-slate-200 hover:bg-white/[0.05] hover:text-white',
+                  ]}
+                >
+                  <span class:list={[
+                    'flex h-7 w-7 items-center justify-center rounded-lg text-xs transition',
+                    activeView === item.id ? 'bg-cyan-400/15 text-cyan-300' : 'bg-white/[0.04] text-slate-300 group-hover:text-white',
+                  ]} aria-hidden="true">
+                    <i class={item.icon}></i>
+                  </span>
+                  {item.label}
+                  {activeView === item.id && <span class="ml-auto h-1.5 w-1.5 rounded-full bg-cyan-400"></span>}
+                </a>
+              ))}
+            </div>
+
+            {section.title === '4-Pillar Content Engine' && (
+              <div>
+                <button
+                  id="examCenterToggle"
+                  type="button"
+                  aria-expanded="false"
+                  aria-controls="examCenterSubmenu"
+                  class="mt-1 flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-[13px] font-semibold text-slate-200 transition hover:bg-white/[0.05] hover:text-white"
+                >
+                  <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-white/[0.04] text-xs text-slate-400" aria-hidden="true">
+                    <i class="fa-solid fa-file-signature"></i>
+                  </span>
+                  Exam Center
+                  <i id="examCenterArrow" class="fa-solid fa-chevron-down ml-auto text-[9px] text-slate-300 transition-transform"></i>
+                </button>
+                <div id="examCenterSubmenu" class="hidden border-l border-white/[0.08] pb-1 pl-10">
+                  <a href="#" class="block rounded-md px-3 py-2 text-xs text-slate-300 transition hover:bg-white/[0.04] hover:text-white">Mocks</a>
+                  <a href="#" class="block rounded-md px-3 py-2 text-xs text-slate-300 transition hover:bg-white/[0.04] hover:text-white">Test Slots</a>
+                </div>
+              </div>
+            )}
+          </div>
         ))}
       </nav>
 
       <div class="border-t border-white/[0.07] p-4">
+        <a href="/" class="mb-3 flex items-center gap-3 rounded-lg px-3 py-2.5 text-xs font-bold text-red-300 transition hover:bg-red-400/10">
+          <i class="fa-solid fa-arrow-right-from-bracket w-5 text-center"></i>
+          Exit to Website
+        </a>
         <div class="flex items-center gap-3 rounded-xl border border-white/[0.06] bg-white/[0.03] p-3">
           <span class="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-indigo-500 to-violet-500 text-sm font-bold text-white">
             {userInitial}
@@ -104,14 +171,14 @@ function getNavigationHref(id: string) {
           </span>
           <span class="min-w-0">
             <span class="block truncate text-xs font-bold text-slate-100">{userName}</span>
-            <span class="mt-0.5 block truncate text-[10px] text-slate-500">Super administrator</span>
+            <span class="mt-0.5 block truncate text-[10px] text-slate-400">Super administrator</span>
           </span>
         </div>
       </div>
     </aside>
 
     <div class="min-h-screen lg:pl-72">
-      <header class="sticky top-0 z-20 flex h-[72px] items-center gap-3 border-b border-white/[0.07] bg-[#0d111a]/90 px-4 backdrop-blur-xl sm:px-6 lg:px-8">
+      <header class="sticky top-0 z-20 flex h-[72px] items-center gap-3 border-b border-white/[0.07] bg-[#08080a]/95 px-4 backdrop-blur-xl sm:px-6 lg:px-8">
         <button
           id="adminMenuButton"
           type="button"
@@ -123,12 +190,12 @@ function getNavigationHref(id: string) {
         </button>
 
         <div class="relative hidden max-w-xl flex-1 md:block">
-          <svg class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke-width="2"></circle><path stroke-linecap="round" stroke-width="2" d="m20 20-4-4"></path></svg>
+          <svg class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke-width="2"></circle><path stroke-linecap="round" stroke-width="2" d="m20 20-4-4"></path></svg>
           <input
             type="search"
             aria-label="Search admin"
             placeholder="Search users, content, leads…"
-            class="w-full rounded-xl border border-white/[0.08] bg-white/[0.03] py-2.5 pl-10 pr-4 text-xs text-slate-200 outline-none transition placeholder:text-slate-600 focus:border-indigo-400/40 focus:ring-2 focus:ring-indigo-400/10"
+            class="w-full rounded-xl border border-white/[0.08] bg-white/[0.03] py-2.5 pl-10 pr-4 text-xs text-slate-100 outline-none transition placeholder:text-slate-400 focus:border-indigo-400/40 focus:ring-2 focus:ring-indigo-400/10"
           />
         </div>
 
@@ -158,13 +225,13 @@ function getNavigationHref(id: string) {
               <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-indigo-500 to-violet-500 text-xs font-extrabold text-white">{userInitial}</span>
               <span class="hidden max-w-36 sm:block">
                 <span class="block truncate text-[11px] font-bold text-slate-200">{userName}</span>
-                <span class="block max-w-36 truncate text-[9px] text-slate-500">{userEmail}</span>
+                <span class="block max-w-36 truncate text-[9px] text-slate-400">{userEmail}</span>
               </span>
               <svg class="ml-1 h-3.5 w-3.5 text-slate-500 transition group-open:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m6 9 6 6 6-6"></path></svg>
             </summary>
             <div class="absolute right-0 top-full mt-2 w-64 rounded-2xl border border-white/10 bg-[#151b28] p-3 shadow-2xl">
               <p class="truncate px-2 py-1 text-xs font-bold text-white">{userName}</p>
-              <p class="truncate px-2 pb-3 text-[11px] text-slate-500">{userEmail}</p>
+              <p class="truncate px-2 pb-3 text-[11px] text-slate-400">{userEmail}</p>
               <button id="adminLogoutButton" type="button" class="w-full rounded-lg border border-red-400/10 px-3 py-2 text-left text-xs font-bold text-red-300 transition hover:bg-red-400/10">Log out</button>
               <p id="adminLogoutError" class="hidden px-2 pt-2 text-[11px] text-red-300" role="alert"></p>
             </div>
@@ -185,25 +252,25 @@ function getNavigationHref(id: string) {
     ></button>
     <aside
       id="adminSupportPanel"
-      class="pointer-events-none fixed inset-y-0 right-0 z-50 flex w-full max-w-sm translate-x-full flex-col border-l border-white/10 bg-[#111724] shadow-2xl transition-transform duration-300"
+      class="pointer-events-none fixed inset-y-0 right-0 z-50 flex w-full max-w-sm translate-x-full flex-col border-l border-white/10 bg-[#101014] shadow-2xl transition-transform duration-300"
       aria-label="Support chat"
       aria-hidden="true"
     >
       <div class="flex items-center justify-between border-b border-white/[0.08] px-5 py-4">
         <div>
           <p class="text-sm font-extrabold text-white">Rdelab Support</p>
-          <p class="mt-1 flex items-center gap-1.5 text-[10px] text-slate-500"><span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span> Support team</p>
+          <p class="mt-1 flex items-center gap-1.5 text-[10px] text-slate-400"><span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span> Support team</p>
         </div>
         <button id="supportChatClose" type="button" aria-label="Close support chat" class="flex h-9 w-9 items-center justify-center rounded-lg text-slate-400 transition hover:bg-white/[0.06] hover:text-white">
           <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m6 6 12 12M18 6 6 18"></path></svg>
         </button>
       </div>
       <div id="supportChatMessages" class="flex-1 space-y-5 overflow-y-auto px-5 py-6" aria-live="polite" aria-label="Mock support conversation">
-        <p class="text-center text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-600">Today · Support conversation</p>
+        <p class="text-center text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-400">Today · Support conversation</p>
         <div class="flex items-end gap-2.5">
           <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-orange-300 to-rose-400 text-[10px] font-extrabold text-slate-950">P</span>
           <div class="max-w-[82%]">
-            <p class="mb-1 text-[10px] font-bold text-slate-400">Priya <span class="ml-1 font-normal text-slate-600">10:42 AM</span></p>
+            <p class="mb-1 text-[10px] font-bold text-slate-300">Priya <span class="ml-1 font-normal text-slate-400">10:42 AM</span></p>
             <div class="rounded-2xl rounded-bl-md border border-white/[0.07] bg-white/[0.04] px-3.5 py-3 text-xs leading-5 text-slate-300">
               Hi, I need help understanding how to add more exam credits to my account. Can you guide me?
             </div>
@@ -211,7 +278,7 @@ function getNavigationHref(id: string) {
         </div>
         <div class="flex justify-end">
           <div class="max-w-[86%]">
-            <p class="mb-1 text-right text-[10px] font-bold text-indigo-300">Admin <span class="ml-1 font-normal text-slate-600">10:44 AM</span></p>
+            <p class="mb-1 text-right text-[10px] font-bold text-indigo-300">Admin <span class="ml-1 font-normal text-slate-400">10:44 AM</span></p>
             <div class="rounded-2xl rounded-br-md border border-indigo-400/15 bg-indigo-500/15 px-3.5 py-3 text-xs leading-5 text-indigo-50">
               Of course, Priya. You can review your available credits from the Exams dashboard. Tell me which exam you’re preparing for, and I’ll help you find the right option.
             </div>
@@ -226,13 +293,13 @@ function getNavigationHref(id: string) {
             type="text"
             autocomplete="off"
             placeholder="Write a reply…"
-            class="min-w-0 flex-1 rounded-xl border border-white/[0.08] bg-white/[0.04] px-3.5 py-3 text-xs text-slate-200 outline-none transition placeholder:text-slate-600 focus:border-indigo-400/40 focus:ring-2 focus:ring-indigo-400/10"
+            class="min-w-0 flex-1 rounded-xl border border-white/[0.08] bg-white/[0.04] px-3.5 py-3 text-xs text-slate-100 outline-none transition placeholder:text-slate-400 focus:border-indigo-400/40 focus:ring-2 focus:ring-indigo-400/10"
           />
           <button type="submit" aria-label="Send reply" class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-500 text-white transition hover:bg-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-300">
             <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m22 2-7 20-4-9-9-4 20-7ZM22 2 11 13"/></svg>
           </button>
         </form>
-        <p class="mt-2 text-center text-[9px] text-slate-600">Demo conversation · Replies stay in this browser</p>
+        <p class="mt-2 text-center text-[9px] text-slate-400">Demo conversation · Replies stay in this browser</p>
       </div>
     </aside>
 
@@ -242,6 +309,9 @@ function getNavigationHref(id: string) {
       const sidebar = document.querySelector<HTMLElement>('#adminSidebar');
       const menuButton = document.querySelector<HTMLButtonElement>('#adminMenuButton');
       const sidebarBackdrop = document.querySelector<HTMLButtonElement>('#adminSidebarBackdrop');
+      const examCenterToggle = document.querySelector<HTMLButtonElement>('#examCenterToggle');
+      const examCenterSubmenu = document.querySelector<HTMLElement>('#examCenterSubmenu');
+      const examCenterArrow = document.querySelector<HTMLElement>('#examCenterArrow');
       const supportPanel = document.querySelector<HTMLElement>('#adminSupportPanel');
       const supportToggle = document.querySelector<HTMLButtonElement>('#supportChatToggle');
       const supportBackdrop = document.querySelector<HTMLButtonElement>('#supportChatBackdrop');
@@ -266,6 +336,12 @@ function getNavigationHref(id: string) {
 
       menuButton?.addEventListener('click', () => setSidebarOpen(true));
       sidebarBackdrop?.addEventListener('click', () => setSidebarOpen(false));
+      examCenterToggle?.addEventListener('click', () => {
+        const isOpen = examCenterToggle.getAttribute('aria-expanded') === 'true';
+        examCenterToggle.setAttribute('aria-expanded', String(!isOpen));
+        examCenterSubmenu?.classList.toggle('hidden', isOpen);
+        examCenterArrow?.classList.toggle('rotate-180', !isOpen);
+      });
       supportToggle?.addEventListener('click', () => setSupportOpen(true));
       supportClose?.addEventListener('click', () => setSupportOpen(false));
       supportBackdrop?.addEventListener('click', () => setSupportOpen(false));

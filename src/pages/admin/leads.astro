@@ -14,12 +14,11 @@ const pageSize = 20;
 
 type AdmissionLead = {
   id: string;
-  name: string;
+  student_name: string;
   email: string;
   phone: string | null;
-  education: string | null;
+  current_education: string | null;
   interested_course: string | null;
-  service: string | null;
   status: string;
   created_at: string;
 };
@@ -32,10 +31,10 @@ let currentPage = requestedPage;
 try {
   const fetchLeadsPage = async (targetPage: number) => {
     let query = supabase
-      .from('leads')
-      .select('id, name, email, phone, education, interested_course, service, status, created_at', { count: 'exact' });
+      .from('admission_leads')
+      .select('id, student_name, email, phone, current_education, interested_course, status, created_at', { count: 'exact' });
     if (safeSearchQuery) {
-      query = query.or(`name.ilike.%${safeSearchQuery}%,email.ilike.%${safeSearchQuery}%`);
+      query = query.or(`student_name.ilike.%${safeSearchQuery}%,email.ilike.%${safeSearchQuery}%`);
     }
     return query
       .order('created_at', { ascending: false })
@@ -54,7 +53,7 @@ try {
   leads = result.data;
 } catch (error) {
   console.error('Failed to load admission leads:', error);
-  loadError = 'Admission leads could not be loaded. Confirm the admin directory migration is applied, then refresh.';
+  loadError = 'Admission leads could not be loaded. Confirm the admission_leads table and admin read policy are available, then refresh.';
 }
 
 const totalPages = Math.max(1, Math.ceil(totalLeads / pageSize));
@@ -114,13 +113,13 @@ function formatStatus(status: string) {
             <tbody class="divide-y divide-white/[0.06]">
               {leads.map((lead) => (
                 <tr class="transition hover:bg-indigo-400/[0.035]">
-                  <th scope="row" class="px-5 py-4 text-sm font-bold text-slate-100">{lead.name}</th>
+                  <th scope="row" class="px-5 py-4 text-sm font-bold text-slate-100">{lead.student_name}</th>
                   <td class="px-4 py-4">
                     <a href={`mailto:${lead.email}`} class="text-xs text-indigo-300 hover:text-indigo-200">{lead.email}</a>
                     {lead.phone && <p class="mt-1 text-[11px] text-slate-500">{lead.phone}</p>}
                   </td>
-                  <td class="max-w-52 px-4 py-4 text-xs text-slate-300">{lead.education || 'Not provided'}</td>
-                  <td class="max-w-56 px-4 py-4 text-xs text-slate-300">{lead.interested_course || lead.service || 'Not specified'}</td>
+                  <td class="max-w-52 px-4 py-4 text-xs text-slate-300">{lead.current_education || 'Not provided'}</td>
+                  <td class="max-w-56 px-4 py-4 text-xs text-slate-300">{lead.interested_course || 'Not specified'}</td>
                   <td class="px-4 py-4">
                     <span class="rounded-lg border border-white/[0.08] bg-white/[0.03] px-2.5 py-1 text-[10px] font-bold text-slate-300">{formatStatus(lead.status)}</span>
                   </td>
@@ -128,7 +127,7 @@ function formatStatus(status: string) {
                     {new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }).format(new Date(lead.created_at))}
                   </td>
                   <td class="px-5 py-4">
-                    <label class="sr-only" for={`lead-status-${lead.id}`}>Update status for {lead.name}</label>
+                    <label class="sr-only" for={`lead-status-${lead.id}`}>Update status for {lead.student_name}</label>
                     <select
                       id={`lead-status-${lead.id}`}
                       data-lead-status={lead.id}
@@ -176,7 +175,7 @@ function formatStatus(status: string) {
 
         try {
           const { data, error } = await getBrowserClient()
-            .from('leads')
+            .from('admission_leads')
             .update({ status: nextStatus })
             .eq('id', leadId)
             .select('id')

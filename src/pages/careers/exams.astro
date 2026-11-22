@@ -30,17 +30,17 @@ const exams = [
       </div>
     </section>
 
-    <section class="border-y border-gray-100 bg-white/70 py-16 md:py-20">
+    <section class="border-y border-gray-100 bg-gray-50 py-16 md:py-20">
       <div class="mx-auto max-w-7xl px-6">
         <div class="mb-8">
           <p class="text-xs font-bold uppercase tracking-[0.16em] text-brand-primary">Practice library</p>
           <h2 class="mt-2 text-2xl font-extrabold text-brand-text md:text-3xl">Choose a mock test to get started.</h2>
-          <p class="mt-2 text-sm leading-6 text-gray-500">Sample tests are available in the student dashboard after signing in.</p>
+          <p class="mt-2 text-sm leading-6 text-gray-500">Choose a practice path, review the format, and sign in when you’re ready to begin.</p>
         </div>
 
         <div class="grid gap-5 md:grid-cols-2">
           {exams.map((exam) => (
-            <article class="rounded-3xl border border-gray-100 bg-white p-6 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl md:p-7">
+            <article class="rounded-3xl border border-gray-100 bg-white p-6 shadow-sm transition duration-300 hover:-translate-y-1 hover:border-indigo-100 hover:shadow-xl md:p-7">
               <div class="flex items-start gap-4">
                 <span class:list={['flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br text-xl font-extrabold text-white shadow-lg', exam.accent]}>{exam.icon}</span>
                 <div class="min-w-0 flex-1">
@@ -54,7 +54,7 @@ const exams = [
                 <span class="rounded-full bg-gray-50 px-3 py-1.5 text-xs font-semibold text-gray-600">{exam.questions}</span>
               </div>
               <a href="/login" class="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-brand-primary px-5 py-3.5 text-sm font-bold text-white shadow-lg shadow-brand-primary/20 transition hover:-translate-y-0.5 hover:bg-indigo-600">
-                Start Mock Test
+                Start Test
                 <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path>
                 </svg>
@@ -62,7 +62,7 @@ const exams = [
             </article>
           ))}
         </div>
-        <p class="mt-6 text-xs text-gray-400">Practice durations and formats are illustrative sample data.</p>
+        <p class="mt-6 text-xs text-gray-400">Practice durations and formats are examples. Sign in to access available tests and track your preparation.</p>
       </div>
     </section>
   </main>

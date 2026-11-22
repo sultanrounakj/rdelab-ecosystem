@@ -3,21 +3,42 @@ import Layout from '../../layouts/Layout.astro';
 import PublicFooter from '../../components/PublicFooter.astro';
 import PublicNav from '../../components/PublicNav.astro';
 
-export const prerender = true;
+export const prerender = false;
 
-const scholarships = [
-  { name: 'Global Merit Grant', amount: 'Up to $10,000', deadline: 'March 31, 2027', eligibility: 'Undergraduate and postgraduate students with a strong academic record.', icon: '🌍', color: 'bg-indigo-50 text-brand-primary' },
-  { name: 'Women in Tech Scholarship', amount: 'Up to $5,000', deadline: 'February 15, 2027', eligibility: 'Women pursuing a degree or accredited program in technology.', icon: '✦', color: 'bg-orange-50 text-orange-600' },
-  { name: 'NextGen Research Fellowship', amount: 'Partial tuition', deadline: 'April 20, 2027', eligibility: 'Graduate applicants with a research proposal in science or technology.', icon: '🔬', color: 'bg-violet-50 text-violet-600' },
-  { name: 'Future Leaders Bursary', amount: 'Up to $3,500', deadline: 'May 12, 2027', eligibility: 'Students demonstrating community leadership and financial need.', icon: '↗', color: 'bg-emerald-50 text-emerald-600' },
-  { name: 'Global STEM Access Award', amount: 'Up to $7,500', deadline: 'June 1, 2027', eligibility: 'International students enrolling in a STEM program.', icon: '⚛', color: 'bg-sky-50 text-sky-600' },
-  { name: 'Creative Futures Fund', amount: 'Up to $2,000', deadline: 'April 5, 2027', eligibility: 'Students pursuing design, media, or creative technology.', icon: '✧', color: 'bg-pink-50 text-pink-600' },
-];
+const supabase = Astro.locals.supabase;
+let scholarships: {
+  id: string;
+  title: string;
+  provider: string;
+  country: string | null;
+  country_code: string | null;
+  amount: string;
+  deadline: string;
+}[] = [];
+let loadError: string | null = null;
+
+if (!supabase) {
+  loadError = 'Scholarship opportunities are temporarily unavailable. Please try again soon.';
+  console.error('Unable to load public scholarships: Supabase client is unavailable.');
+} else {
+  const { data, error } = await supabase
+    .from('scholarships')
+    .select('id, title, provider, country, country_code, amount, deadline')
+    .eq('status', 'published')
+    .order('created_at', { ascending: false });
+
+  if (error) {
+    console.error('Failed to load published scholarships:', error);
+    loadError = 'Scholarship opportunities are temporarily unavailable. Please try again soon.';
+  } else {
+    scholarships = data;
+  }
+}
 ---
 
 <Layout
   title="Scholarships & Grants"
-  description="Browse sample scholarships and grants for students pursuing global education, technology, research, and creative programs."
+  description="Browse published scholarships and grants for students pursuing global education, technology, research, and creative programs."
 >
   <PublicNav />
 
@@ -28,41 +49,75 @@ const scholarships = [
         <a href="/careers" class="inline-flex items-center gap-2 text-sm font-bold text-brand-primary hover:underline">← Career Hub</a>
         <p class="mt-8 text-xs font-bold uppercase tracking-[0.18em] text-brand-secondary">Make education more accessible</p>
         <h1 class="mt-3 text-5xl font-extrabold tracking-tight text-brand-text md:text-6xl">Scholarships &amp; Grants.</h1>
-        <p class="mt-5 max-w-2xl text-lg leading-8 text-gray-600">Explore funding pathways for your next chapter, from academic achievement to technology, research, and creative work.</p>
+        <p class="mt-5 max-w-2xl text-lg leading-8 text-gray-600">Explore published funding opportunities for your next chapter, from academic achievement to technology, research, and creative work.</p>
       </div>
     </section>
 
-    <section class="border-y border-gray-100 bg-white/70 py-16 md:py-20">
+    <section class="border-y border-gray-100 bg-gray-50 py-16 md:py-20">
       <div class="mx-auto max-w-7xl px-6">
         <div class="mb-8 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <p class="text-xs font-bold uppercase tracking-[0.16em] text-brand-primary">Funding opportunities</p>
             <h2 class="mt-2 text-2xl font-extrabold text-brand-text md:text-3xl">Find support for your goals.</h2>
           </div>
-          <span class="w-fit rounded-full border border-orange-100 bg-orange-50 px-3 py-1.5 text-xs font-bold text-orange-700">Illustrative sample listings</span>
+          {!loadError && (
+            <span class="w-fit rounded-full border border-emerald-100 bg-emerald-50 px-3 py-1.5 text-xs font-bold text-emerald-700">
+              {scholarships.length} published {scholarships.length === 1 ? 'opportunity' : 'opportunities'}
+            </span>
+          )}
         </div>
 
-        <div class="grid gap-5 md:grid-cols-2">
-          {scholarships.map((scholarship) => (
-            <article class="rounded-3xl border border-gray-100 bg-white p-6 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl md:p-7">
-              <div class="flex items-start gap-4">
-                <span class:list={['flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl text-xl', scholarship.color]}>{scholarship.icon}</span>
-                <div class="min-w-0 flex-1">
-                  <h2 class="text-lg font-extrabold text-brand-text">{scholarship.name}</h2>
-                  <p class="mt-1 text-sm font-bold text-brand-primary">{scholarship.amount}</p>
+        {loadError ? (
+          <div class="rounded-3xl border border-amber-100 bg-white p-10 text-center shadow-sm">
+            <span class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-amber-50 text-2xl text-amber-600" aria-hidden="true">!</span>
+            <h2 class="mt-5 text-xl font-extrabold text-brand-text">We couldn’t load scholarships</h2>
+            <p class="mt-2 text-sm leading-6 text-gray-500">{loadError}</p>
+          </div>
+        ) : scholarships.length > 0 ? (
+          <div class="grid gap-5 md:grid-cols-2">
+            {scholarships.map((scholarship) => (
+              <article class="rounded-3xl border border-gray-100 bg-white p-6 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl md:p-7">
+                <div class="flex items-start gap-4">
+                  <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-indigo-50 text-brand-primary">
+                    <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" d="M12 3 3.5 7.5 12 12l8.5-4.5L12 3Zm-6 7.7V16l6 3.5 6-3.5v-5.3M3.5 7.5V14m17-6.5V14"></path>
+                    </svg>
+                  </span>
+                  <div class="min-w-0 flex-1">
+                    <h2 class="text-lg font-extrabold text-brand-text">{scholarship.title}</h2>
+                    <p class="mt-1 text-sm font-semibold text-gray-500">{scholarship.provider}</p>
+                  </div>
+                  <span class="shrink-0 rounded-full bg-indigo-50 px-3 py-1.5 text-xs font-extrabold text-brand-primary">
+                    {scholarship.amount}
+                  </span>
                 </div>
-              </div>
-              <p class="mt-5 text-sm leading-6 text-gray-600">{scholarship.eligibility}</p>
-              <div class="mt-5 flex flex-wrap items-center justify-between gap-4 border-t border-gray-100 pt-4">
-                <p class="text-xs text-gray-500"><span class="font-bold text-brand-text">Deadline:</span> {scholarship.deadline}</p>
-                <a href="/login" class="inline-flex items-center gap-2 rounded-xl border border-indigo-100 bg-indigo-50 px-4 py-2.5 text-sm font-bold text-brand-primary transition hover:bg-brand-primary hover:text-white">
+                <div class="mt-6 grid gap-4 border-t border-gray-100 pt-5 sm:grid-cols-2">
+                  <div>
+                    <p class="text-[10px] font-bold uppercase tracking-wider text-gray-400">Country</p>
+                    <p class="mt-1 text-sm font-semibold text-brand-text">{scholarship.country ?? scholarship.country_code ?? 'Not specified'}</p>
+                  </div>
+                  <div>
+                    <p class="text-[10px] font-bold uppercase tracking-wider text-gray-400">Deadline</p>
+                    <p class="mt-1 text-sm font-semibold text-brand-text">{scholarship.deadline || 'Check provider details'}</p>
+                  </div>
+                </div>
+                <a href={`/careers/scholarships/${encodeURIComponent(scholarship.id)}`} class="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-xl border border-indigo-100 bg-indigo-50 px-4 py-3 text-sm font-bold text-brand-primary transition hover:bg-brand-primary hover:text-white">
                   View Details <span aria-hidden="true">→</span>
                 </a>
-              </div>
-            </article>
-          ))}
-        </div>
-        <p class="mt-6 text-xs leading-5 text-gray-400">Amounts, deadlines, and eligibility shown here are sample content. Confirm current details with each scholarship provider.</p>
+              </article>
+            ))}
+          </div>
+        ) : (
+          <div class="rounded-3xl border border-dashed border-indigo-200 bg-white px-6 py-14 text-center shadow-sm">
+            <span class="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-indigo-50 text-brand-primary" aria-hidden="true">
+              <svg class="h-8 w-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" d="M12 3 3.5 7.5 12 12l8.5-4.5L12 3Zm-6 7.7V16l6 3.5 6-3.5v-5.3"></path>
+              </svg>
+            </span>
+            <h2 class="mt-5 text-xl font-extrabold text-brand-text">No opportunities found right now.</h2>
+            <p class="mt-2 text-sm leading-6 text-gray-500">Check back soon — newly published scholarships will appear here.</p>
+          </div>
+        )}
       </div>
     </section>
 

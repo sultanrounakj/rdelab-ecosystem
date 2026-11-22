@@ -1,0 +1,181 @@
+---
+import sanitizeHtml from 'sanitize-html';
+import Layout from '../../../layouts/Layout.astro';
+import PublicFooter from '../../../components/PublicFooter.astro';
+import PublicNav from '../../../components/PublicNav.astro';
+
+export const prerender = false;
+
+const jobId = Astro.params.slug;
+const supabase = Astro.locals.supabase;
+let job: {
+  id: string;
+  title: string;
+  company: string;
+  location: string;
+  description: string;
+  created_at: string;
+} | null = null;
+let loadError: string | null = null;
+
+if (!jobId || !/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(jobId)) {
+  Astro.response.status = 404;
+} else if (!supabase) {
+  Astro.response.status = 503;
+  loadError = 'This job could not be loaded right now. Please try again soon.';
+  console.error('Unable to load public job detail: Supabase client is unavailable.');
+} else {
+  const result = await supabase
+    .from('jobs')
+    .select('id, title, company, location, description, created_at')
+    .eq('id', jobId)
+    .maybeSingle();
+
+  if (result.error && (result.error.code === '42703' || result.error.code === 'PGRST204')
+    && result.error.message.toLowerCase().includes('company')) {
+    const legacyResult = await supabase
+      .from('jobs')
+      .select('id, title, company_name, location, description, created_at')
+      .eq('id', jobId)
+      .maybeSingle();
+
+    if (legacyResult.error) {
+      Astro.response.status = 503;
+      loadError = 'This job could not be loaded right now. Please try again soon.';
+      console.error('Failed to load public job detail:', legacyResult.error);
+    } else if (legacyResult.data) {
+      job = {
+        ...legacyResult.data,
+        company: legacyResult.data.company_name ?? 'Company not listed',
+      };
+    } else {
+      Astro.response.status = 404;
+    }
+  } else if (result.error) {
+    Astro.response.status = 503;
+    loadError = 'This job could not be loaded right now. Please try again soon.';
+    console.error('Failed to load public job detail:', result.error);
+  } else if (result.data) {
+    job = result.data;
+  } else {
+    Astro.response.status = 404;
+  }
+}
+
+const descriptionHtml = job
+  ? sanitizeHtml(job.description, {
+    allowedTags: ['p', 'br', 'strong', 'b', 'em', 'i', 'ul', 'ol', 'li', 'h2', 'h3', 'h4', 'blockquote', 'a', 'code', 'pre'],
+    allowedAttributes: { a: ['href', 'target', 'rel'] },
+    transformTags: {
+      a: sanitizeHtml.simpleTransform('a', { rel: 'noopener noreferrer' }, true),
+    },
+  })
+  : '';
+
+const jobPostingSchema = job ? JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'JobPosting',
+  title: job.title,
+  description: sanitizeHtml(job.description, { allowedTags: [] }),
+  datePosted: job.created_at,
+  hiringOrganization: {
+    '@type': 'Organization',
+    name: job.company,
+  },
+  jobLocation: {
+    '@type': 'Place',
+    address: {
+      '@type': 'PostalAddress',
+      addressLocality: job.location,
+    },
+  },
+  url: `https://rdelab.in/careers/jobs/${encodeURIComponent(job.id)}`,
+}).replace(/</g, '\\u003c') : '';
+---
+
+<Layout
+  title={job ? `${job.title} at ${job.company}` : 'Job Opportunity'}
+  description={job ? `${job.title} at ${job.company} — ${job.location}. Review role details and apply.` : 'Review this job opportunity.'}
+>
+  <PublicNav />
+
+  {job ? (
+    <main class="bg-gray-50 pt-20">
+      <section class="relative overflow-hidden border-b border-gray-100 bg-white">
+        <div class="absolute inset-0 -z-10 bg-[radial-gradient(circle_at_78%_18%,rgba(99,102,241,0.14),transparent_30%),radial-gradient(circle_at_12%_82%,rgba(251,146,60,0.10),transparent_26%)]"></div>
+        <div class="mx-auto max-w-7xl px-6 py-14 md:py-20">
+          <a href="/careers/jobs" class="inline-flex items-center gap-2 text-sm font-bold text-brand-primary hover:underline">← All jobs</a>
+          <div class="mt-8 flex flex-wrap items-center gap-3">
+            <span class="rounded-full bg-indigo-50 px-3 py-1.5 text-xs font-extrabold uppercase tracking-wider text-brand-primary">Open position</span>
+            <span class="rounded-full bg-emerald-50 px-3 py-1.5 text-xs font-bold text-emerald-700">Applications open</span>
+          </div>
+          <h1 class="mt-5 max-w-4xl text-4xl font-extrabold leading-tight tracking-tight text-brand-text md:text-6xl">{job.title}</h1>
+          <div class="mt-5 flex flex-wrap gap-x-6 gap-y-3 text-sm font-semibold text-gray-600">
+            <span>{job.company}</span>
+            <span class="inline-flex items-center gap-2">
+              <svg class="h-4 w-4 text-brand-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 21s7-4.5 7-11a7 7 0 10-14 0c0 6.5 7 11 7 11z"></path>
+                <circle cx="12" cy="10" r="2" stroke-width="1.8"></circle>
+              </svg>
+              {job.location}
+            </span>
+          </div>
+        </div>
+      </section>
+
+      <section class="mx-auto grid max-w-7xl items-start gap-8 px-6 py-12 md:py-16 lg:grid-cols-[minmax(0,1fr)_360px]">
+        <article class="rounded-3xl border border-gray-100 bg-white p-7 shadow-sm md:p-10">
+          <div class="flex flex-wrap gap-3 border-b border-gray-100 pb-7">
+            <div class="rounded-2xl bg-gray-50 px-4 py-3">
+              <p class="text-[10px] font-extrabold uppercase tracking-wider text-gray-400">Location</p>
+              <p class="mt-1 text-sm font-bold text-brand-text">{job.location}</p>
+            </div>
+            <div class="rounded-2xl bg-gray-50 px-4 py-3">
+              <p class="text-[10px] font-extrabold uppercase tracking-wider text-gray-400">Salary</p>
+              <p class="mt-1 text-sm font-bold text-brand-text">Not listed</p>
+            </div>
+            <div class="rounded-2xl bg-gray-50 px-4 py-3">
+              <p class="text-[10px] font-extrabold uppercase tracking-wider text-gray-400">Posted</p>
+              <time datetime={job.created_at} class="mt-1 block text-sm font-bold text-brand-text">
+                {new Date(job.created_at).toLocaleDateString('en', { year: 'numeric', month: 'long', day: 'numeric' })}
+              </time>
+            </div>
+          </div>
+
+          <h2 class="mt-8 text-2xl font-extrabold text-brand-text">About this role</h2>
+          <div class="job-description mt-5 text-base leading-7 text-gray-600 [&_a]:font-semibold [&_a]:text-brand-primary [&_a]:underline [&_blockquote]:border-l-4 [&_blockquote]:border-indigo-200 [&_blockquote]:pl-4 [&_h2]:mb-3 [&_h2]:mt-8 [&_h2]:text-xl [&_h2]:font-bold [&_h2]:text-brand-text [&_h3]:mb-2 [&_h3]:mt-6 [&_h3]:text-lg [&_h3]:font-bold [&_h3]:text-brand-text [&_li]:ml-5 [&_li]:list-disc [&_ol_li]:list-decimal [&_p]:mb-4 [&_pre]:overflow-x-auto [&_pre]:rounded-xl [&_pre]:bg-gray-50 [&_pre]:p-4 [&_ul]:mb-5">
+            <div set:html={descriptionHtml} />
+          </div>
+        </article>
+
+        <aside class="lg:sticky lg:top-28">
+          <div class="rounded-3xl border border-indigo-100 bg-white p-7 shadow-xl shadow-indigo-100/40">
+            <p class="text-xs font-extrabold uppercase tracking-[0.16em] text-brand-primary">Your next step</p>
+            <h2 class="mt-3 text-2xl font-extrabold leading-tight text-brand-text">Interested in this role?</h2>
+            <p class="mt-3 text-sm leading-6 text-gray-500">Sign in to continue your application. Compensation details were not included with this listing.</p>
+            <a href={`/login?job=${encodeURIComponent(job.id)}`} class="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-brand-primary px-5 py-4 font-bold text-white shadow-lg shadow-brand-primary/20 transition hover:-translate-y-0.5 hover:bg-indigo-600">
+              Apply Now
+              <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path>
+              </svg>
+            </a>
+            <p class="mt-4 text-center text-xs leading-5 text-gray-400">You’ll be asked to sign in or create a student account.</p>
+          </div>
+        </aside>
+      </section>
+    </main>
+  ) : (
+    <main class="grid min-h-[65vh] place-items-center px-6 pt-20">
+      <div class="max-w-lg text-center">
+        <p class="text-sm font-extrabold uppercase tracking-wider text-brand-primary">{Astro.response.status === 404 ? '404 · Role not found' : 'Temporarily unavailable'}</p>
+        <h1 class="mt-4 text-3xl font-extrabold text-brand-text">{Astro.response.status === 404 ? 'This job listing may have closed.' : 'We couldn’t load this job listing.'}</h1>
+        <p class="mt-3 leading-7 text-gray-500">{loadError ?? 'Browse current openings to find another opportunity.'}</p>
+        <a href="/careers/jobs" class="mt-7 inline-flex rounded-xl bg-brand-primary px-6 py-3.5 font-bold text-white">Browse open roles</a>
+      </div>
+    </main>
+  )}
+
+  <PublicFooter />
+
+  {job && <script type="application/ld+json" set:html={jobPostingSchema} />}
+</Layout>

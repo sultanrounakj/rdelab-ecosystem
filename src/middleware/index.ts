@@ -41,7 +41,8 @@ export const onRequest = defineMiddleware(async (context, next) => {
   const isPublicConfirmation = pathname === '/agreement-thankyou';
   const isDirectory = context.url.pathname === '/directory' || context.url.pathname === '/directory/';
   const isBlog = context.url.pathname === '/blog' || context.url.pathname.startsWith('/blog/');
-  const isPublicContent = isDirectory || isBlog;
+  const isCareerListings = /^\/careers\/(?:jobs|scholarships)(?:\/|$)/.test(pathname);
+  const isPublicContent = isDirectory || isBlog || isCareerListings;
   const agreementId = context.url.pathname === '/agreement-success'
     ? context.url.searchParams.get('id') ?? ''
     : '';

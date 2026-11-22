@@ -2,143 +2,19 @@
 import Layout from '../layouts/Layout.astro';
 import PublicFooter from '../components/PublicFooter.astro';
 import PublicNav from '../components/PublicNav.astro';
-
-const services = [
-  {
-    title: 'Custom Software',
-    description: 'Purpose-built platforms that automate complex operations, connect teams, and turn your strongest business logic into a scalable advantage.',
-    image: 'https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&w=900&q=85',
-    alt: 'Indian professionals collaborating on a custom software strategy',
-    slug: 'custom-software-development',
-    accent: 'from-indigo-500 to-violet-500',
-  },
-  {
-    title: 'Web Applications',
-    description: 'Fast, accessible web products with intuitive workflows, resilient architecture, and polished experiences engineered for growth.',
-    image: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=900&q=85',
-    alt: 'Modern analytics web application',
-    slug: 'web-application-development',
-    accent: 'from-blue-500 to-indigo-500',
-  },
-  {
-    title: 'AI Integration',
-    description: 'Secure LLM, voice, retrieval, and workflow integrations that make your product smarter without adding operational complexity.',
-    image: 'https://images.unsplash.com/photo-1677442136019-21780ecad995?auto=format&fit=crop&w=900&q=85',
-    alt: 'AI technology and intelligent automation',
-    slug: 'ai-integration',
-    accent: 'from-violet-500 to-fuchsia-500',
-  },
-  {
-    title: 'Mobile Applications',
-    description: 'Native-quality iOS and Android experiences with thoughtful UX, reliable offline behavior, and product analytics built in.',
-    image: 'https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?auto=format&fit=crop&w=900&q=85',
-    alt: 'Premium mobile application interface',
-    slug: 'mobile-app-development',
-    accent: 'from-orange-400 to-rose-500',
-  },
-  {
-    title: 'Cloud & DevOps',
-    description: 'Production-ready cloud infrastructure, automated delivery, observability, and cost controls that keep teams shipping confidently.',
-    image: 'https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=900&q=85',
-    alt: 'Cloud technology infrastructure',
-    slug: 'cloud-devops',
-    accent: 'from-cyan-500 to-blue-600',
-  },
-  {
-    title: 'UI/UX Design',
-    description: 'Research-led product design that simplifies decisions, strengthens trust, and turns complex journeys into clear user experiences.',
-    image: 'https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=900&q=85',
-    alt: 'Modern Indian technology team in a product design workshop',
-    slug: 'ui-ux-design',
-    accent: 'from-pink-500 to-orange-400',
-  },
-  {
-    title: 'E-Commerce',
-    description: 'High-converting storefronts, flexible catalogs, secure payments, and unified operations that make every customer touchpoint count.',
-    image: 'https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=900&q=85',
-    alt: 'Premium modern retail and ecommerce experience',
-    slug: 'ecommerce-development',
-    accent: 'from-emerald-500 to-teal-500',
-  },
-  {
-    title: 'SEO & Growth',
-    description: 'Technical search foundations and conversion strategy that compound visibility, qualified demand, and measurable organic revenue.',
-    image: 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=900&q=85',
-    alt: 'Digital growth analytics dashboard',
-    slug: 'seo-growth',
-    accent: 'from-amber-400 to-brand-secondary',
-  },
-  {
-    title: 'Lead Generation',
-    description: 'Build a reliable pipeline with targeted campaigns, clear qualification criteria, and reporting tied to real sales conversations.',
-    image: 'https://images.unsplash.com/photo-1553877522-43269d4ea984?auto=format&fit=crop&w=900&q=85',
-    alt: 'Growth team planning a B2B lead generation campaign',
-    slug: 'lead-generation',
-    accent: 'from-indigo-500 to-sky-500',
-  },
-  {
-    title: 'Account-Based Marketing',
-    description: 'Coordinate personalized outreach across the high-value accounts and buying committees that matter most to your business.',
-    image: 'https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&w=900&q=85',
-    alt: 'Marketing and sales team planning account-based campaigns',
-    slug: 'account-based-marketing',
-    accent: 'from-violet-500 to-indigo-500',
-  },
-  {
-    title: 'Email Marketing',
-    description: 'Create thoughtful lifecycle and outbound email programs with relevant segments, strong deliverability, and measurable outcomes.',
-    image: 'https://images.unsplash.com/photo-1432888622747-4eb9a8efeb07?auto=format&fit=crop&w=900&q=85',
-    alt: 'Digital email campaign planning and analytics',
-    slug: 'email-marketing',
-    accent: 'from-orange-400 to-rose-500',
-  },
-  {
-    title: 'Content Syndication',
-    description: 'Extend the reach of your strongest research and insight through relevant channels that connect with in-market audiences.',
-    image: 'https://images.unsplash.com/photo-1455390582262-044cdead277a?auto=format&fit=crop&w=900&q=85',
-    alt: 'Content team developing a digital syndication strategy',
-    slug: 'content-syndication',
-    accent: 'from-emerald-500 to-teal-500',
-  },
-  {
-    title: 'Technology & MarTech',
-    description: 'Connect your marketing stack, data, and workflows so teams can act on cleaner signals and deliver a more consistent buyer experience.',
-    image: 'https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&w=900&q=85',
-    alt: 'Technology team integrating marketing platforms',
-    slug: 'technology-martech',
-    accent: 'from-cyan-500 to-blue-600',
-  },
-];
-
-const trustFactors = [
-  {
-    number: '01',
-    title: 'Senior engineers, not black boxes',
-    description: 'You work directly with experienced builders who explain tradeoffs clearly and own the outcome from architecture to launch.',
-  },
-  {
-    number: '02',
-    title: 'AI with accountable guardrails',
-    description: 'Every AI workflow is scoped around accuracy, observability, privacy, fallback behavior, and measurable business value.',
-  },
-  {
-    number: '03',
-    title: 'Built to operate at scale',
-    description: 'We design for real traffic, growing teams, continuous deployment, and the next stage of your product roadmap.',
-  },
-];
+import { services, serviceTrustFactors } from '../data/services';
 ---
 
 <Layout
   title="Enterprise Software Development Services"
-  description="Explore Rdelab's engineering, AI, cloud, product design, and B2B lead generation services."
+  description="Explore Rdelab's engineering, AI, cloud, product design, and B2B growth services."
 >
   <PublicNav />
 
   <main class="pt-20">
     <section class="relative overflow-hidden">
       <div class="absolute inset-0 -z-10 bg-[radial-gradient(circle_at_75%_15%,rgba(99,102,241,0.14),transparent_28%),radial-gradient(circle_at_15%_80%,rgba(251,146,60,0.12),transparent_24%)]"></div>
-      <div class="max-w-7xl mx-auto px-6 py-20 md:py-28">
+      <div class="mx-auto max-w-7xl px-6 py-20 md:py-28">
         <div class="max-w-4xl">
           <div class="inline-flex items-center gap-2 rounded-full border border-indigo-100 bg-white/80 px-4 py-2 text-xs font-bold uppercase tracking-[0.16em] text-brand-primary shadow-sm backdrop-blur-xl">
             <span class="h-2 w-2 rounded-full bg-brand-primary"></span>
@@ -146,7 +22,7 @@ const trustFactors = [
           </div>
           <h1 class="mt-7 text-5xl font-extrabold leading-[1.05] tracking-tight text-brand-text md:text-7xl">
             Enterprise Engineering<br />
-            <span class="text-transparent bg-clip-text bg-gradient-to-r from-brand-primary to-brand-secondary">for the AI Era.</span>
+            <span class="bg-gradient-to-r from-brand-primary to-brand-secondary bg-clip-text text-transparent">for the AI Era.</span>
           </h1>
           <p class="mt-7 max-w-2xl text-lg leading-8 text-gray-600 md:text-xl">
             From the first product decision to dependable production operations, Rdelab creates software that moves faster, thinks smarter, and scales with the business.
@@ -167,7 +43,7 @@ const trustFactors = [
     </section>
 
     <section id="service-directory" class="border-y border-gray-100 bg-white/70 py-20 md:py-24">
-      <div class="max-w-7xl mx-auto px-6">
+      <div class="mx-auto max-w-7xl px-6">
         <div class="mb-12 flex flex-col justify-between gap-5 md:flex-row md:items-end">
           <div class="max-w-2xl">
             <p class="mb-3 text-sm font-bold uppercase tracking-[0.18em] text-brand-primary">What we build</p>
@@ -184,10 +60,13 @@ const trustFactors = [
               'group relative overflow-hidden rounded-3xl border border-white bg-white shadow-sm transition duration-500 hover:-translate-y-2 hover:shadow-xl',
               index === 0 || index === 5 ? 'lg:col-span-2' : '',
             ]}>
-              <div class:list={[index === 0 || index === 5 ? 'aspect-[16/9] h-64' : 'aspect-[4/3] h-52', 'relative overflow-hidden bg-gray-100']}>
+              <div class:list={[
+                'relative overflow-hidden bg-gray-100',
+                index === 0 || index === 5 ? 'aspect-[16/9] h-64' : 'aspect-[4/3] h-52',
+              ]}>
                 <img
-                  src={service.image}
-                  alt={service.alt}
+                  src={service.heroImage}
+                  alt={service.imageAlt}
                   loading="lazy"
                   decoding="async"
                   class="h-full w-full object-cover transition duration-700 group-hover:scale-105"
@@ -195,7 +74,7 @@ const trustFactors = [
                 <div class="absolute inset-0 bg-gradient-to-t from-brand-text/25 via-transparent to-transparent"></div>
                 <div class:list={[
                   'absolute left-5 top-5 flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br text-sm font-extrabold text-white shadow-lg',
-                  service.accent,
+                  service.cardAccent,
                 ]}>
                   {String(index + 1).padStart(2, '0')}
                 </div>
@@ -206,7 +85,7 @@ const trustFactors = [
                 <a
                   href={`/services/${service.slug}`}
                   class="mt-5 inline-flex items-center gap-2 text-sm font-bold text-brand-primary transition-all group-hover:gap-3"
-                  aria-label={`Discuss ${service.title} with Rdelab`}
+                  aria-label={`Learn more about ${service.title}`}
                 >
                   Learn More
                   <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -221,15 +100,14 @@ const trustFactors = [
     </section>
 
     <section class="py-20 md:py-24">
-      <div class="max-w-7xl mx-auto px-6">
+      <div class="mx-auto max-w-7xl px-6">
         <div class="rounded-[2rem] border border-gray-100 bg-white p-8 shadow-xl shadow-indigo-100/30 md:p-12">
           <div class="mb-12 max-w-2xl">
             <p class="mb-3 text-sm font-bold uppercase tracking-[0.18em] text-brand-secondary">Why Rdelab</p>
             <h2 class="text-3xl font-extrabold tracking-tight text-brand-text md:text-5xl">Delivery you can evaluate. Results you can measure.</h2>
           </div>
-
           <div class="grid gap-8 md:grid-cols-3">
-            {trustFactors.map((factor) => (
+            {serviceTrustFactors.map((factor) => (
               <article class="border-t border-gray-200 pt-6">
                 <span class="text-sm font-extrabold text-brand-primary">{factor.number}</span>
                 <h3 class="mt-5 text-xl font-extrabold text-brand-text">{factor.title}</h3>
@@ -242,7 +120,7 @@ const trustFactors = [
     </section>
 
     <section class="pb-20 md:pb-24">
-      <div class="max-w-7xl mx-auto px-6">
+      <div class="mx-auto max-w-7xl px-6">
         <div class="relative overflow-hidden rounded-3xl bg-brand-text px-8 py-12 text-center shadow-2xl md:px-16 md:py-16">
           <div class="absolute -left-20 -top-20 h-56 w-56 rounded-full bg-brand-primary/30 blur-3xl"></div>
           <div class="absolute -bottom-24 -right-10 h-64 w-64 rounded-full bg-brand-secondary/20 blur-3xl"></div>
@@ -270,10 +148,7 @@ const trustFactors = [
         '@type': 'Service',
         name: service.title,
         description: service.description,
-        provider: {
-          '@type': 'Organization',
-          name: 'Rdelab',
-        },
+        provider: { '@type': 'Organization', name: 'Rdelab' },
       },
     })),
   })} />

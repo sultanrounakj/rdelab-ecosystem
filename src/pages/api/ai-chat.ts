@@ -1,21 +1,57 @@
 import { env as cloudflareEnv } from 'cloudflare:workers';
-import type { APIRoute } from 'astro';
+import type { APIRoute, APIContext } from 'astro';
+import { getServerClient } from '../../lib/supabase';
 
 export const prerender = false;
 
-const jsonResponse = (body: { error: string } | { response: string }, status: number) => new Response(
+type ChatMessage = { role: 'user' | 'assistant'; content: string };
+type AuthenticatedClient = {
+  supabase: ReturnType<typeof getServerClient>;
+  userId: string;
+};
+
+const jsonResponse = (
+  body: { error: string } | { response: string } | { messages: ChatMessage[] },
+  status: number,
+) => new Response(
   JSON.stringify(body),
   {
     status,
     headers: {
       'Content-Type': 'application/json; charset=utf-8',
-      'Cache-Control': 'no-store',
+      'Cache-Control': 'private, no-store, max-age=0',
     },
   },
 );
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+async function authenticate(context: APIContext): Promise<AuthenticatedClient | Response> {
+  let supabase: ReturnType<typeof getServerClient>;
+  try {
+    supabase = getServerClient(context.request, context.cookies, undefined, cloudflareEnv);
+  } catch (error) {
+    console.error('Unable to initialize AI chat authentication:', error);
+    return jsonResponse({ error: 'Chat is temporarily unavailable. Please try again shortly.' }, 503);
+  }
+
+  try {
+    const { data, error } = await supabase.auth.getUser();
+    if (error && error.status !== 401 && error.name !== 'AuthSessionMissingError') {
+      console.error('Unable to verify AI chat session:', error);
+      return jsonResponse({ error: 'Chat is temporarily unavailable. Please try again shortly.' }, 503);
+    }
+    if (!data.user) {
+      return jsonResponse({ error: 'Sign in to use AI Mates.' }, 401);
+    }
+
+    return { supabase, userId: data.user.id };
+  } catch (error) {
+    console.error('AI chat session verification failed:', error);
+    return jsonResponse({ error: 'Chat is temporarily unavailable. Please try again shortly.' }, 503);
+  }
 }
 
 function readGroqApiKey() {
@@ -26,10 +62,52 @@ function readGroqApiKey() {
   return typeof apiKey === 'string' && apiKey.trim() ? apiKey.trim() : undefined;
 }
 
-export const POST: APIRoute = async ({ request }) => {
+export const GET: APIRoute = async (context) => {
+  const persona = new URL(context.request.url).searchParams.get('persona');
+  if (persona !== 'Aria' && persona !== 'Leo') {
+    return jsonResponse({ error: 'Choose either Aria or Leo.' }, 400);
+  }
+
+  const auth = await authenticate(context);
+  if (auth instanceof Response) return auth;
+
+  try {
+    const { data, error } = await auth.supabase
+      .from('ai_chats')
+      .select('role, content')
+      .eq('user_id', auth.userId)
+      .eq('persona', persona)
+      .order('created_at', { ascending: false })
+      .limit(20);
+
+    if (error) {
+      console.error('Failed to fetch AI chat history:', error);
+      return jsonResponse({ error: 'Saved chat history could not be loaded. Please try again.' }, 500);
+    }
+
+    const messages = data
+      .filter((message): message is typeof message & ChatMessage =>
+        (message.role === 'user' || message.role === 'assistant')
+        && typeof message.content === 'string'
+        && message.content.trim().length > 0)
+      .reverse()
+      .map((message) => ({ role: message.role, content: message.content }));
+
+    return jsonResponse({ messages }, 200);
+  } catch (error) {
+    console.error('AI chat history request failed:', error);
+    return jsonResponse({ error: 'Saved chat history could not be loaded. Please try again.' }, 500);
+  }
+};
+
+export const POST: APIRoute = async (context) => {
+  const { request } = context;
   if (!(request.headers.get('content-type') ?? '').toLowerCase().includes('application/json')) {
     return jsonResponse({ error: 'Use JSON to send a chat message.' }, 415);
   }
+
+  const auth = await authenticate(context);
+  if (auth instanceof Response) return auth;
 
   let payload: unknown;
   try {
@@ -51,7 +129,7 @@ export const POST: APIRoute = async ({ request }) => {
     return jsonResponse({ error: 'Send between 1 and 30 chat messages.' }, 400);
   }
 
-  const messages: Array<{ role: 'user' | 'assistant'; content: string }> = [];
+  const messages: ChatMessage[] = [];
   let totalCharacters = 0;
   for (const item of payload.messages) {
     if (
@@ -73,6 +151,11 @@ export const POST: APIRoute = async ({ request }) => {
     }
 
     messages.push({ role: item.role, content });
+  }
+
+  const userMessage = messages[messages.length - 1];
+  if (userMessage.role !== 'user') {
+    return jsonResponse({ error: 'The latest chat message must be from you.' }, 400);
   }
 
   const apiKey = readGroqApiKey();
@@ -130,5 +213,35 @@ export const POST: APIRoute = async ({ request }) => {
     return jsonResponse({ error: 'The chat service returned an empty response. Please try again.' }, 502);
   }
 
-  return jsonResponse({ response: message.content.trim() }, 200);
+  const assistantMessage = message.content.trim();
+  const assistantCreatedAt = new Date();
+  const userCreatedAt = new Date(assistantCreatedAt.getTime() - 1);
+  try {
+    const { error } = await auth.supabase.from('ai_chats').insert([
+      {
+        user_id: auth.userId,
+        persona,
+        role: 'user',
+        content: userMessage.content,
+        created_at: userCreatedAt.toISOString(),
+      },
+      {
+        user_id: auth.userId,
+        persona,
+        role: 'assistant',
+        content: assistantMessage,
+        created_at: assistantCreatedAt.toISOString(),
+      },
+    ]);
+
+    if (error) {
+      console.error('Failed to save AI chat messages:', error);
+      return jsonResponse({ error: 'Your response could not be saved. Please try again.' }, 500);
+    }
+  } catch (error) {
+    console.error('AI chat message persistence failed:', error);
+    return jsonResponse({ error: 'Your response could not be saved. Please try again.' }, 500);
+  }
+
+  return jsonResponse({ response: assistantMessage }, 200);
 };

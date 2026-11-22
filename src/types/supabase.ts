@@ -13,6 +13,7 @@ type ProfileRow = {
   role: ProfileRole;
   full_name: string | null;
   email: string | null;
+  status: string | null;
   avatar_url: string | null;
   country_code: string | null;
   created_at: string;
@@ -26,6 +27,11 @@ type ProjectRow = {
   progress: number;
   budget: number;
   created_at: string;
+};
+
+type DisputeRow = {
+  id: string;
+  status: string;
 };
 
 type LeadRow = {
@@ -72,6 +78,7 @@ type ScholarshipRow = {
   id: string;
   title: string;
   provider: string;
+  country: string | null;
   amount: string;
   country_code: string | null;
   deadline: string;
@@ -84,8 +91,29 @@ type InstitutionRow = {
   id: string;
   name: string;
   type: string;
-  location: string;
-  source: string;
+  country: string | null;
+  city: string | null;
+  source: string | null;
+  is_verified: boolean;
+  created_at: string;
+};
+
+type B2BClientRow = {
+  id: string;
+  company_name: string;
+  email: string;
+  subscription_tier: string;
+  status: string;
+  created_at: string;
+};
+
+type AdmissionLeadRow = {
+  id: string;
+  student_name: string;
+  email: string;
+  phone: string | null;
+  current_education: string | null;
+  interested_course: string | null;
   status: string;
   created_at: string;
 };
@@ -103,6 +131,7 @@ type BlogRow = {
   id: string;
   slug: string;
   title: string;
+  status: string;
   category?: string | null;
   excerpt?: string | null;
   summary?: string | null;
@@ -166,6 +195,7 @@ export interface Database {
           role?: ProfileRole;
           full_name?: string | null;
           email?: string | null;
+          status?: string | null;
           avatar_url?: string | null;
           country_code?: string | null;
           created_at?: string;
@@ -175,6 +205,7 @@ export interface Database {
           role: ProfileRole;
           full_name: string | null;
           email: string | null;
+          status: string | null;
           avatar_url: string | null;
           country_code: string | null;
           created_at: string;
@@ -207,6 +238,21 @@ export interface Database {
           referencedRelation: 'profiles';
           referencedColumns: ['id'];
         }]
+      >;
+      disputes: TableDefinition<
+        DisputeRow,
+        Partial<DisputeRow>,
+        Partial<DisputeRow>
+      >;
+      b2b_clients: TableDefinition<
+        B2BClientRow,
+        Partial<B2BClientRow>,
+        Partial<B2BClientRow>
+      >;
+      admission_leads: TableDefinition<
+        AdmissionLeadRow,
+        Partial<AdmissionLeadRow>,
+        Partial<AdmissionLeadRow>
       >;
       leads: TableDefinition<
         LeadRow,

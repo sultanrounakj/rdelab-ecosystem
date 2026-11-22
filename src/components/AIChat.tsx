@@ -3,6 +3,10 @@ import type { JSX } from 'preact';
 
 type Persona = 'Aria' | 'Leo';
 type ChatMessage = { role: 'user' | 'assistant'; content: string };
+type AIChatProps = {
+  initialHistory: ChatMessage[];
+  historyLoadError?: string;
+};
 
 function greetingFor(persona: Persona): ChatMessage {
   return {
@@ -17,15 +21,17 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
-export default function AIChat() {
+export default function AIChat({ initialHistory, historyLoadError = '' }: AIChatProps) {
   const [persona, setPersona] = useState<Persona>('Aria');
-  const [messages, setMessages] = useState<ChatMessage[]>(() => [greetingFor('Aria')]);
+  const [messages, setMessages] = useState<ChatMessage[]>(() => initialHistory.length > 0 ? initialHistory : [greetingFor('Aria')]);
   const [draft, setDraft] = useState('');
   const [isSending, setIsSending] = useState(false);
-  const [errorMessage, setErrorMessage] = useState('');
+  const [isLoadingHistory, setIsLoadingHistory] = useState(false);
+  const [errorMessage, setErrorMessage] = useState(historyLoadError);
+  const [hasChatError, setHasChatError] = useState(false);
   const messagesRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
-  const conversationRef = useRef<ChatMessage[]>([greetingFor('Aria')]);
+  const conversationRef = useRef<ChatMessage[]>(initialHistory.length > 0 ? initialHistory : [greetingFor('Aria')]);
 
   useEffect(() => {
     const container = messagesRef.current;
@@ -35,23 +41,56 @@ export default function AIChat() {
       top: container.scrollHeight,
       behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
     });
-  }, [messages.length, isSending, persona]);
+  }, [messages.length, isSending, persona, hasChatError]);
 
-  const selectPersona = (nextPersona: Persona) => {
-    if (isSending || nextPersona === persona) return;
+  const selectPersona = async (nextPersona: Persona) => {
+    if (isSending || isLoadingHistory || nextPersona === persona) return;
     const greeting = greetingFor(nextPersona);
     setPersona(nextPersona);
     setMessages([greeting]);
     conversationRef.current = [greeting];
     setDraft('');
     setErrorMessage('');
-    inputRef.current?.focus();
+    setHasChatError(false);
+    setIsLoadingHistory(true);
+
+    try {
+      const result = await fetch(`/api/ai-chat?persona=${nextPersona}`, {
+        method: 'GET',
+        headers: { Accept: 'application/json' },
+        signal: AbortSignal.timeout(15_000),
+      });
+      const responseBody: unknown = await result.json().catch(() => null);
+      if (!result.ok) {
+        const apiError = isRecord(responseBody) && typeof responseBody.error === 'string'
+          ? responseBody.error
+          : 'Saved chat history could not be loaded.';
+        throw new Error(apiError);
+      }
+
+      const history = isRecord(responseBody) && Array.isArray(responseBody.messages)
+        ? responseBody.messages.filter((message): message is ChatMessage =>
+          isRecord(message)
+          && (message.role === 'user' || message.role === 'assistant')
+          && typeof message.content === 'string'
+          && message.content.trim().length > 0)
+        : [];
+      const nextMessages = history.length > 0 ? history : [greeting];
+      conversationRef.current = nextMessages;
+      setMessages(nextMessages);
+    } catch (error) {
+      console.error(`Unable to load ${nextPersona} chat history:`, error);
+      setErrorMessage(error instanceof Error ? error.message : 'Saved chat history could not be loaded.');
+    } finally {
+      setIsLoadingHistory(false);
+      inputRef.current?.focus();
+    }
   };
 
   const handleSubmit: JSX.GenericEventHandler<HTMLFormElement> = async (event) => {
     event.preventDefault();
     const content = draft.trim();
-    if (!content || content.length > 4000 || isSending) return;
+    if (!content || content.length > 4000 || isSending || isLoadingHistory) return;
 
     const userMessage: ChatMessage = { role: 'user', content };
     const requestMessages = [...conversationRef.current, userMessage].slice(-30);
@@ -59,6 +98,7 @@ export default function AIChat() {
     setMessages((current) => [...current, userMessage]);
     setDraft('');
     setErrorMessage('');
+    setHasChatError(false);
     setIsSending(true);
 
     try {
@@ -87,11 +127,7 @@ export default function AIChat() {
     } catch (error) {
       conversationRef.current = conversationRef.current.slice(0, -1);
       console.error('Unable to complete AI Mate chat:', error);
-      setErrorMessage(error instanceof DOMException && error.name === 'TimeoutError'
-        ? 'The chat is taking longer than expected. Please try again.'
-        : error instanceof Error
-          ? error.message
-          : 'Your message could not be sent. Please try again.');
+      setHasChatError(true);
     } finally {
       setIsSending(false);
       inputRef.current?.focus();
@@ -113,7 +149,7 @@ export default function AIChat() {
               <button
                 type="button"
                 aria-pressed={isActive}
-                disabled={isSending}
+                disabled={isSending || isLoadingHistory}
                 onClick={() => selectPersona(option)}
                 class={`rounded-lg px-4 py-1.5 text-xs font-bold transition disabled:cursor-not-allowed disabled:opacity-60 ${
                   isActive
@@ -139,6 +175,9 @@ export default function AIChat() {
           aria-relevant="additions text"
           aria-label="Conversation messages"
         >
+          {isLoadingHistory && (
+            <p class="text-center text-xs font-medium text-gray-400" role="status">Loading {persona}’s saved conversation…</p>
+          )}
           {messages.map((message, index) => (
             <div
               key={`${index}-${message.role}`}
@@ -154,11 +193,25 @@ export default function AIChat() {
               )}
               <div class={message.role === 'user'
                 ? 'max-w-[85%] break-words whitespace-pre-wrap rounded-2xl rounded-br-none bg-brand-primary p-4 text-sm leading-relaxed text-white shadow-md sm:max-w-[75%]'
-                : 'max-w-[85%] break-words whitespace-pre-wrap rounded-2xl rounded-bl-none border border-gray-100 bg-gray-50 p-4 text-sm leading-relaxed text-gray-700 sm:max-w-[75%]'}>
+                : 'max-w-[85%] break-words whitespace-pre-wrap rounded-2xl rounded-bl-none border border-gray-100 bg-gray-50 p-4 text-sm leading-relaxed text-gray-700 shadow-sm sm:max-w-[75%]'}>
                 {message.content}
               </div>
             </div>
           ))}
+
+          {hasChatError && (
+            <div class="flex items-end gap-3" role="alert" aria-live="assertive">
+              <div
+                class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-tr from-pink-400 to-brand-primary text-sm font-bold text-white shadow-md"
+                aria-hidden="true"
+              >
+                {persona[0]}
+              </div>
+              <div class="max-w-[85%] rounded-2xl rounded-bl-none border border-red-100 bg-red-50 p-4 text-sm leading-relaxed text-red-700 shadow-sm sm:max-w-[75%]">
+                Sorry, I am having trouble connecting right now. Please try again.
+              </div>
+            </div>
+          )}
 
           {isSending && (
             <div class="flex items-end gap-3" role="status" aria-label={`${persona} is typing`}>
@@ -177,7 +230,7 @@ export default function AIChat() {
                     aria-hidden="true"
                   />
                 ))}
-                <span class="ml-1 text-xs text-gray-500">Typing...</span>
+                <span class="ml-1 text-xs text-gray-500">{persona} is typing...</span>
               </div>
             </div>
           )}
@@ -196,12 +249,12 @@ export default function AIChat() {
               placeholder={`Type a message to ${persona}...`}
               class="min-w-0 flex-1 rounded-xl border border-gray-200 bg-gray-50 px-4 py-3.5 text-sm text-brand-text outline-none transition placeholder:text-gray-400 focus:border-brand-primary/50 focus:bg-white focus:ring-4 focus:ring-brand-primary/10"
               value={draft}
-              disabled={isSending}
+              disabled={isSending || isLoadingHistory}
               onInput={(event) => setDraft(event.currentTarget.value)}
             />
             <button
               type="submit"
-              disabled={isSending || !draft.trim()}
+              disabled={isSending || isLoadingHistory || !draft.trim()}
               aria-busy={isSending}
               class="inline-flex shrink-0 items-center gap-2 rounded-xl bg-brand-primary px-4 py-3.5 font-bold text-white shadow-lg shadow-brand-primary/20 transition hover:bg-indigo-600 disabled:cursor-wait disabled:opacity-60 sm:px-5"
             >
