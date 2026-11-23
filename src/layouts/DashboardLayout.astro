@@ -3,6 +3,7 @@ import { env } from 'cloudflare:workers';
 import '../styles/global.css';
 import Sidebar from '../components/Sidebar.astro';
 import TopHeader from '../components/TopHeader.astro';
+import PinLockModal from '../components/PinLockModal.astro';
 
 export interface Props {
   role: 'student' | 'genz' | 'client' | 'vendor' | 'admin';
@@ -115,6 +116,7 @@ const isSocialSettingsPage = Astro.url.pathname === '/social/settings';
         </a>
       </nav>
     )}
+    {role === 'genz' && <PinLockModal />}
 
     {!socialShell && <div id="companionChatBox" class="fixed bottom-20 right-3 z-50 flex h-[min(70dvh,550px)] w-[calc(100vw-1.5rem)] origin-bottom-right flex-col overflow-hidden rounded-2xl border border-gray-100 bg-white opacity-0 shadow-2xl pointer-events-none transition-all duration-300 sm:bottom-24 sm:right-8 sm:h-[550px] sm:w-[360px]">
       

@@ -391,7 +391,7 @@ const dateLabel = new Intl.DateTimeFormat('en-US', {
     <!-- 🕺 GEN-Z DASHBOARD -->
     <!-- ========================================== -->
     {userRole === 'genz' && (
-      <div class="mx-auto grid w-full max-w-[1200px] grid-cols-1 items-start gap-5 px-4 py-4 sm:px-6 md:grid-cols-[64px_minmax(0,1fr)] md:gap-6 md:py-7 xl:grid-cols-[250px_1fr_320px] xl:gap-8">
+      <div id="social-experience" class="mx-auto grid min-h-full w-full max-w-[1200px] grid-cols-1 items-start gap-5 bg-gray-50 px-4 py-4 transition-colors duration-500 sm:px-6 md:grid-cols-[64px_minmax(0,1fr)] md:gap-6 md:py-7 xl:grid-cols-[250px_minmax(0,1fr)] xl:gap-8">
         <aside class="sticky top-5 hidden h-[calc(100dvh-2.5rem)] flex-col md:flex" aria-label="Social navigation">
           <div class="mb-8 flex justify-center xl:justify-start">
             <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-brand-primary to-fuchsia-500 text-xl font-black text-white xl:hidden" aria-label="Rdelab">R</span>
@@ -413,6 +413,15 @@ const dateLabel = new Intl.DateTimeFormat('en-US', {
             <a href="/social/settings" class="flex items-center justify-center gap-4 rounded-xl px-3 py-3.5 text-gray-700 transition hover:bg-gray-100 xl:justify-start">
               <svg class="h-6 w-6 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path stroke-linecap="round" stroke-linejoin="round" d="M4 21a8 8 0 0 1 16 0"></path></svg><span class="hidden text-sm xl:inline">Profile</span>
             </a>
+            <p class="px-3 pb-1 pt-5 text-[10px] font-bold uppercase tracking-[0.18em] text-gray-400 xl:px-3">MY STUFF</p>
+            <a href="#snaps" data-locked-tab="true" data-lock-target="snaps" title="Snaps · locked" class="flex items-center justify-center gap-3 rounded-xl px-3 py-3.5 text-gray-700 transition hover:bg-gray-100 xl:justify-start">
+              <svg class="h-6 w-6 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><path stroke-linecap="round" stroke-linejoin="round" d="m21 15-5-5L5 21"></path></svg>
+              <span class="hidden flex-1 text-sm xl:inline">Snaps</span><span class="text-xs" aria-label="Locked">🔒</span>
+            </a>
+            <a href="#clips" data-locked-tab="true" data-lock-target="clips" title="Clips · locked" class="flex items-center justify-center gap-3 rounded-xl px-3 py-3.5 text-gray-700 transition hover:bg-gray-100 xl:justify-start">
+              <svg class="h-6 w-6 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"></rect><path stroke-linecap="round" stroke-linejoin="round" d="m10 8 6 4-6 4V8Z"></path></svg>
+              <span class="hidden flex-1 text-sm xl:inline">Clips</span><span class="text-xs" aria-label="Locked">🔒</span>
+            </a>
           </nav>
           <a href="#drop-composer" class="mt-6 hidden rounded-full bg-brand-primary px-5 py-3 text-center text-sm font-bold text-white shadow-sm transition hover:bg-indigo-700 xl:block">Drop</a>
           <a href="/social/settings" class="mt-5 flex items-center justify-center gap-3 rounded-xl p-2 text-gray-600 hover:bg-gray-100 xl:justify-start">
@@ -423,55 +432,34 @@ const dateLabel = new Intl.DateTimeFormat('en-US', {
           </a>
         </aside>
 
-        <section id="home" class="mx-auto w-full min-w-0 max-w-[640px] xl:mx-0">
-          <header class="mb-3 flex items-center justify-between border-b border-gray-200 bg-white px-2 py-3 md:hidden">
+        <section id="home" class="mx-auto w-full min-w-0 max-w-[980px] xl:mx-0">
+          <header class="mb-3 flex items-center justify-between border-b border-white/60 bg-white/75 px-2 py-3 backdrop-blur-xl md:hidden">
             <Logo size="sm" href="/social" />
-            <a href="#drop-composer" class="rounded-full bg-gray-900 px-4 py-2 text-xs font-bold text-white">Create Drop</a>
+            <button type="button" data-lock-target="panic" title="Panic Lock (Ctrl+Shift+L)" aria-label="Panic Lock (Ctrl+Shift+L)" class="flex h-9 w-9 items-center justify-center rounded-full bg-red-600 text-lg font-black text-white shadow-sm transition hover:bg-red-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-300">!</button>
           </header>
 
-          <section class="mb-3 border-b border-gray-200 bg-white px-3 pb-4 pt-3 sm:rounded-xl sm:border" aria-label="Circles and vibes">
-            <div class="flex gap-4 overflow-x-auto pb-1">
+          <section id="vibe-bar" class="sticky top-0 z-30 -mx-4 mb-4 border-b border-white/60 bg-white/75 px-4 py-3 shadow-sm backdrop-blur-xl sm:-mx-6 sm:px-6 xl:rounded-b-2xl" aria-labelledby="vibe-title">
+            <div class="mx-auto flex max-w-[980px] flex-wrap items-center gap-3">
+              <h2 id="vibe-title" class="shrink-0 text-xs font-extrabold uppercase tracking-[0.16em] text-gray-500">Vibe</h2>
+              <div class="flex min-w-0 flex-1 gap-2 overflow-x-auto pb-1" role="group" aria-label="Filter Drops by vibe">
               {[
-                { label: 'Your vibe', emoji: '＋', color: 'from-gray-200 to-gray-100' },
-                { label: 'Building', emoji: '🛠️', color: 'from-amber-300 to-orange-400' },
-                { label: 'Exam Grind', emoji: '📚', color: 'from-indigo-400 to-blue-500' },
-                { label: 'Chill', emoji: '🌿', color: 'from-emerald-300 to-teal-500' },
-                { label: 'Late Night', emoji: '🌙', color: 'from-violet-500 to-indigo-700' },
-                { label: 'Hot Take', emoji: '🔥', color: 'from-rose-400 to-orange-500' },
-              ].map((story) => (
-                <a href="#vibe-bar" class="flex w-[68px] shrink-0 flex-col items-center gap-1.5 text-center">
-                  <span class:list={['flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br p-[2px]', story.color]}>
-                    <span class="flex h-full w-full items-center justify-center rounded-full border-2 border-white bg-white text-xl">{story.emoji}</span>
-                  </span>
-                  <span class="max-w-full truncate text-[10px] font-semibold text-gray-700">{story.label}</span>
-                </a>
-              ))}
-            </div>
-          </section>
-
-          <section id="vibe-bar" class="mb-3 border-b border-gray-200 bg-white px-3 py-3 sm:rounded-xl sm:border" aria-labelledby="vibe-title">
-            <div class="mb-2 flex items-center justify-between">
-              <h2 id="vibe-title" class="text-xs font-bold text-gray-700">Choose a vibe</h2>
-              <span class="text-[10px] font-medium text-gray-400">Set the tone for your Drop</span>
-            </div>
-            <div class="flex gap-2 overflow-x-auto pb-1" role="group" aria-label="Choose your current vibe">
-              {[
+                { label: 'All', emoji: '✦' },
                 { label: 'Building', emoji: '🛠️' },
                 { label: 'Exam Grind', emoji: '📚' },
                 { label: 'Chill', emoji: '🌿' },
-                { label: 'Late Night', emoji: '🌙' },
                 { label: 'Hot Take', emoji: '🔥' },
               ].map((vibe, index) => (
                 <button
                   type="button"
-                  data-vibe-choice={vibe.label}
+                  data-vibe-filter={vibe.label}
                   aria-pressed={index === 0 ? 'true' : 'false'}
                   class:list={[
-                    'shrink-0 rounded-full border px-3.5 py-2 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary/30',
-                    index === 0 ? 'border-gray-900 bg-gray-900 text-white' : 'border-gray-200 bg-white text-gray-600 hover:bg-gray-50',
+                    'shrink-0 rounded-full border px-4 py-2 text-xs font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary/30',
+                    index === 0 ? 'border-gray-900 bg-gray-900 text-white shadow-sm' : 'border-gray-200/80 bg-white/70 text-gray-600 hover:bg-white',
                   ]}
                 >{vibe.emoji} {vibe.label}</button>
               ))}
+              </div>
             </div>
           </section>
 
@@ -498,8 +486,16 @@ const dateLabel = new Intl.DateTimeFormat('en-US', {
             </div>
           </details>
 
-          <section id="drop-composer" class="mb-3 overflow-hidden border-b border-gray-200 bg-white p-3 sm:rounded-xl sm:border sm:p-4">
-            <form id="drop-composer-form" data-author={genzName} data-handle={genzHandle} class="space-y-3">
+          <section id="drop-composer" class="fixed inset-0 z-[70] hidden items-center justify-center bg-slate-950/55 px-4 py-8 backdrop-blur-xl" role="dialog" aria-modal="true" aria-labelledby="composer-modal-title">
+            <div class="w-full max-w-xl overflow-hidden rounded-3xl border border-white/60 bg-white/90 shadow-2xl backdrop-blur-xl">
+              <header class="flex items-center justify-between border-b border-gray-200/80 px-5 py-4">
+                <div>
+                  <p class="text-[10px] font-bold uppercase tracking-[0.18em] text-brand-primary">New Drop</p>
+                  <h2 id="composer-modal-title" class="mt-1 text-lg font-extrabold text-gray-900">What’s your vibe?</h2>
+                </div>
+                <button id="close-drop-composer" type="button" class="flex h-9 w-9 items-center justify-center rounded-full text-xl text-gray-500 transition hover:bg-gray-100 hover:text-gray-900" aria-label="Close composer">×</button>
+              </header>
+              <form id="drop-composer-form" data-author={genzName} data-handle={genzHandle} class="space-y-3 p-5">
               <input type="hidden" name="vibe" value="Building" data-selected-vibe />
               <div class="flex items-start gap-3">
                 <span class="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-gradient-to-tr from-brand-primary to-fuchsia-500 text-sm font-bold text-white">
@@ -530,8 +526,9 @@ const dateLabel = new Intl.DateTimeFormat('en-US', {
                 </div>
                 <button type="submit" class="rounded-full bg-brand-primary px-5 py-2 text-xs font-bold text-white transition hover:bg-indigo-700">Drop</button>
               </div>
-              <p data-composer-feedback class="mt-2 hidden text-xs leading-5 text-emerald-700" role="status"></p>
-            </form>
+                <p data-composer-feedback class="mt-2 hidden text-xs leading-5 text-emerald-700" role="status"></p>
+              </form>
+            </div>
           </section>
 
           {feedState === 'sample' && (
@@ -541,9 +538,9 @@ const dateLabel = new Intl.DateTimeFormat('en-US', {
             </div>
           )}
 
-          <div id="drop-feed" class="space-y-3 pb-6">
+          <div id="drop-feed" class="grid grid-cols-1 gap-3 pb-36 sm:grid-cols-2 xl:grid-cols-3" style="grid-auto-rows: minmax(180px, auto)">
             {feedState === 'empty' && (
-              <section data-feed-empty class="rounded-2xl border border-dashed border-gray-300 bg-white px-5 py-8 text-center sm:py-10">
+              <section data-feed-empty class="rounded-2xl border border-dashed border-gray-300 bg-white/90 px-5 py-8 text-center sm:col-span-2 sm:py-10 xl:col-span-3">
                 <span class="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-50 text-2xl" aria-hidden="true">✦</span>
                 <h2 class="mt-4 text-lg font-extrabold text-brand-text">Quiet here. For now.</h2>
                 <p class="mx-auto mt-1 max-w-sm text-sm leading-6 text-gray-500">Be the first to share a thought, start a poll, or set the vibe for your circle.</p>
@@ -553,8 +550,17 @@ const dateLabel = new Intl.DateTimeFormat('en-US', {
                 </div>
               </section>
             )}
-            {feedPosts.map((post) => (
-              <article id={`post-${post.id}`} data-drop-card class="overflow-hidden border-b border-gray-200 bg-white sm:rounded-xl sm:border">
+            {feedPosts.map((post, index) => (
+              <article
+                id={`post-${post.id}`}
+                data-drop-card
+                data-drop-category={post.category}
+                class:list={[
+                  'min-w-0 overflow-hidden rounded-2xl border border-gray-200/80 bg-white/90 backdrop-blur-xl',
+                  post.pollOptions || index % 4 === 1 ? 'sm:col-span-2 xl:col-span-2' : '',
+                  index % 4 === 2 ? 'sm:row-span-2' : '',
+                ]}
+              >
                 <div class="flex items-center gap-3 px-4 pb-3 pt-4">
                   <div class="relative flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-gradient-to-tr from-brand-primary to-fuchsia-500 text-sm font-bold text-white">
                     <span aria-hidden="true">{post.author.charAt(0).toUpperCase()}</span>
@@ -610,10 +616,20 @@ const dateLabel = new Intl.DateTimeFormat('en-US', {
                 </div>
               </article>
             ))}
+            <section data-filter-empty hidden class="rounded-2xl border border-dashed border-gray-300 bg-white/80 px-5 py-10 text-center sm:col-span-2 xl:col-span-3">
+              <p class="text-sm font-bold text-gray-800">No Drops in this vibe yet.</p>
+              <p class="mt-1 text-xs text-gray-500">Pick another vibe or start a new Drop.</p>
+            </section>
           </div>
+          <section id="locked-tab-view" hidden class="rounded-xl border border-gray-200 bg-white p-6 text-center">
+            <span class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-indigo-50 text-2xl" aria-hidden="true">🔒</span>
+            <h2 id="locked-tab-title" class="mt-4 text-lg font-extrabold text-gray-900">Private space unlocked</h2>
+            <p id="locked-tab-message" class="mx-auto mt-2 max-w-sm text-sm leading-6 text-gray-500">This demo feature is unlocked for this browser tab session.</p>
+            <button type="button" data-locked-tab-back class="mt-4 rounded-full bg-gray-900 px-4 py-2.5 text-xs font-bold text-white transition hover:bg-gray-700">Back to Drops</button>
+          </section>
         </section>
 
-        <aside class="sticky top-20 hidden space-y-5 xl:block">
+        <div hidden aria-hidden="true">
           <section class="rounded-xl border border-gray-200 bg-white p-4">
             <div class="flex items-center gap-3">
               <span class="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full bg-gradient-to-tr from-brand-primary to-fuchsia-500 text-base font-bold text-white">
@@ -624,6 +640,7 @@ const dateLabel = new Intl.DateTimeFormat('en-US', {
                 <p class="truncate text-xs text-gray-500">@{genzHandle}</p>
               </div>
               <button type="button" class="text-xs font-bold text-brand-primary" title="Account switching is not available yet">Switch</button>
+              <button type="button" data-lock-target="panic" title="Panic Lock (Ctrl+Shift+L)" aria-label="Panic Lock (Ctrl+Shift+L)" class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-red-600 text-base font-black text-white shadow-sm transition hover:bg-red-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-300">!</button>
             </div>
             <details class="mt-4 border-t border-gray-100 pt-3">
               <summary class="cursor-pointer list-none text-xs font-semibold text-gray-600">Update profile photo</summary>
@@ -668,7 +685,126 @@ const dateLabel = new Intl.DateTimeFormat('en-US', {
                 const selectedVibe = document.querySelector<HTMLInputElement>('[data-selected-vibe]');
                 const composerFeedback = document.querySelector<HTMLElement>('[data-composer-feedback]');
                 const vibeText = document.querySelector<HTMLElement>('[data-vibe-label]');
+                const socialExperience = document.querySelector<HTMLElement>('#social-experience');
+                const composerModal = document.querySelector<HTMLElement>('#drop-composer');
+                const composerLauncher = document.querySelector<HTMLButtonElement>('#open-drop-composer');
+                const aiMatePanel = document.querySelector<HTMLElement>('#social-ai-panel');
+                const aiMateLauncher = document.querySelector<HTMLButtonElement>('#open-social-ai');
+                let activeVibeFilter = 'All';
+                const lockedTabView = document.querySelector<HTMLElement>('#locked-tab-view');
+                const lockedTabTitle = document.querySelector<HTMLElement>('#locked-tab-title');
+                const lockedTabMessage = document.querySelector<HTMLElement>('#locked-tab-message');
                 let activeComposerMode: 'thought' | 'poll' = 'thought';
+
+                window.addEventListener('social:locked-tab-open', (event) => {
+                  const target = (event as CustomEvent<{ target?: string }>).detail?.target;
+                  if (target !== 'snaps' && target !== 'clips') return;
+                  if (lockedTabTitle) lockedTabTitle.textContent = `${target === 'snaps' ? 'Snaps' : 'Clips'} unlocked`;
+                  if (lockedTabMessage) lockedTabMessage.textContent = `This ${target === 'snaps' ? 'Snaps' : 'Clips'} preview is unlocked for this browser tab session.`;
+                  if (lockedTabView) {
+                    lockedTabView.hidden = false;
+                    lockedTabView.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                  }
+                });
+                const requestedLockedTab = new URLSearchParams(window.location.search).get('openTab');
+                if (requestedLockedTab === 'snaps' || requestedLockedTab === 'clips') {
+                  window.dispatchEvent(new CustomEvent('social:locked-tab-open', { detail: { target: requestedLockedTab } }));
+                }
+
+                document.querySelector<HTMLButtonElement>('[data-locked-tab-back]')?.addEventListener('click', () => {
+                  if (lockedTabView) lockedTabView.hidden = true;
+                  document.querySelector('#home')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                });
+
+                const vibeBackgrounds: Record<string, string> = {
+                  All: 'bg-gray-50',
+                  Building: 'bg-indigo-50',
+                  'Exam Grind': 'bg-amber-50',
+                  Chill: 'bg-green-50',
+                  'Hot Take': 'bg-rose-50',
+                };
+                const allVibeBackgrounds = Object.values(vibeBackgrounds);
+
+                function setComposerVibe(vibe: string) {
+                  if (selectedVibe) selectedVibe.value = vibe;
+                  if (vibeText) vibeText.textContent = vibe;
+                }
+
+                function applyVibeFilter(vibe: string) {
+                  activeVibeFilter = vibe;
+                  const normalizedVibe = vibe.toLowerCase();
+                  const cards = [...(dropFeed?.querySelectorAll<HTMLElement>('[data-drop-card]') ?? [])];
+                  cards.forEach((card) => {
+                    card.hidden = vibe !== 'All' && (card.dataset.dropCategory ?? '').trim().toLowerCase() !== normalizedVibe;
+                  });
+                  const visibleCount = cards.filter((card) => !card.hidden).length;
+                  const emptyFeed = dropFeed?.querySelector<HTMLElement>('[data-feed-empty]');
+                  const noVibeResults = dropFeed?.querySelector<HTMLElement>('[data-filter-empty]');
+                  if (emptyFeed) emptyFeed.hidden = vibe !== 'All';
+                  if (noVibeResults) noVibeResults.hidden = vibe === 'All' || visibleCount > 0;
+                  if (socialExperience) {
+                    socialExperience.classList.remove(...allVibeBackgrounds);
+                    socialExperience.classList.add(vibeBackgrounds[vibe] ?? vibeBackgrounds.All);
+                  }
+                  document.querySelectorAll<HTMLButtonElement>('[data-vibe-filter]').forEach((button) => {
+                    const selected = button.dataset.vibeFilter === vibe;
+                    button.setAttribute('aria-pressed', String(selected));
+                    button.className = `shrink-0 rounded-full border px-4 py-2 text-xs font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary/30 ${selected ? 'border-gray-900 bg-gray-900 text-white shadow-sm' : 'border-gray-200/80 bg-white/70 text-gray-600 hover:bg-white'}`;
+                  });
+                  if (vibe !== 'All') setComposerVibe(vibe);
+                }
+
+                function openComposer() {
+                  if (!composerModal) return;
+                  composerModal.classList.remove('hidden');
+                  composerModal.classList.add('flex');
+                  window.setTimeout(() => {
+                    document.querySelector<HTMLTextAreaElement>('#thought-content')?.focus();
+                  }, 0);
+                }
+
+                function closeComposer() {
+                  if (!composerModal) return;
+                  composerModal.classList.add('hidden');
+                  composerModal.classList.remove('flex');
+                  composerLauncher?.focus();
+                }
+
+                composerLauncher?.addEventListener('click', openComposer);
+                document.querySelector<HTMLButtonElement>('#close-drop-composer')?.addEventListener('click', closeComposer);
+                composerModal?.addEventListener('click', (event) => {
+                  if (event.target === composerModal) closeComposer();
+                });
+                document.addEventListener('click', (event) => {
+                  if (!(event.target instanceof Element)) return;
+                  const composerLink = event.target.closest<HTMLAnchorElement>('a[href="#drop-composer"], a[href$="#drop-composer"]');
+                  if (composerLink) {
+                    event.preventDefault();
+                    openComposer();
+                  }
+                });
+                document.querySelectorAll<HTMLButtonElement>('[data-vibe-filter]').forEach((button) => {
+                  button.addEventListener('click', () => applyVibeFilter(button.dataset.vibeFilter ?? 'All'));
+                });
+                document.querySelector<HTMLButtonElement>('#open-social-ai')?.addEventListener('click', () => {
+                  aiMatePanel?.classList.remove('hidden');
+                  aiMatePanel?.classList.add('flex');
+                  document.querySelector<HTMLButtonElement>('#close-social-ai')?.focus();
+                });
+                document.querySelector<HTMLButtonElement>('#close-social-ai')?.addEventListener('click', () => {
+                  aiMatePanel?.classList.add('hidden');
+                  aiMatePanel?.classList.remove('flex');
+                  aiMateLauncher?.focus();
+                });
+                document.addEventListener('keydown', (event) => {
+                  if (event.key !== 'Escape') return;
+                  if (composerModal && !composerModal.classList.contains('hidden')) closeComposer();
+                  if (aiMatePanel && !aiMatePanel.classList.contains('hidden')) {
+                    aiMatePanel.classList.add('hidden');
+                    aiMatePanel.classList.remove('flex');
+                    aiMateLauncher?.focus();
+                  }
+                });
 
                 function makeTextElement<K extends keyof HTMLElementTagNameMap>(
                   tag: K,
@@ -684,8 +820,10 @@ const dateLabel = new Intl.DateTimeFormat('en-US', {
                 function makeLocalDrop(author: string, handle: string, vibe: string, title: string, body: string, pollOptions: string[]) {
                   const card = document.createElement('article');
                   card.dataset.dropCard = '';
+                  card.dataset.dropCategory = vibe;
                   card.id = `post-local-${Date.now()}`;
-                  card.className = 'overflow-hidden border-b border-gray-200 bg-white sm:rounded-xl sm:border';
+                  card.className = 'min-w-0 overflow-hidden rounded-2xl border border-gray-200/80 bg-white/90 backdrop-blur-xl';
+                  if (pollOptions.length > 0) card.classList.add('sm:col-span-2', 'xl:col-span-2');
 
                   const header = makeTextElement('div', 'flex items-center gap-3 px-4 pb-3 pt-4', '');
                   header.append(makeTextElement('span', 'flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-tr from-brand-primary to-fuchsia-500 text-sm font-bold text-white', author.charAt(0).toUpperCase()));
@@ -769,18 +907,7 @@ const dateLabel = new Intl.DateTimeFormat('en-US', {
                   return card;
                 }
 
-                document.querySelectorAll<HTMLButtonElement>('[data-vibe-choice]').forEach((button) => {
-                  button.addEventListener('click', () => {
-                    document.querySelectorAll<HTMLButtonElement>('[data-vibe-choice]').forEach((choice) => {
-                      choice.setAttribute('aria-pressed', 'false');
-                      choice.className = 'shrink-0 rounded-full border border-gray-200 bg-white px-3 py-2 text-xs font-bold text-gray-600 transition hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary/30';
-                    });
-                    button.setAttribute('aria-pressed', 'true');
-                    button.className = 'shrink-0 rounded-full border border-brand-primary bg-indigo-50 px-3 py-2 text-xs font-bold text-brand-primary transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary/30';
-                    if (selectedVibe) selectedVibe.value = button.dataset.vibeChoice ?? 'Building';
-                    if (vibeText) vibeText.textContent = button.dataset.vibeChoice ?? 'Building';
-                  });
-                });
+                applyVibeFilter('All');
 
                 document.querySelectorAll<HTMLButtonElement>('[data-composer-mode]').forEach((button) => {
                   button.addEventListener('click', () => {
@@ -832,6 +959,7 @@ const dateLabel = new Intl.DateTimeFormat('en-US', {
                     dropFeed.querySelector('[data-feed-empty]')?.remove();
                     dropFeed.prepend(card);
                   }
+                  applyVibeFilter(activeVibeFilter);
                   composerFeedback.textContent = 'Added to this feed preview. Community Drops are not saved yet.';
                   composerFeedback.className = 'mt-2 text-xs leading-5 text-emerald-700';
                   dropComposer.reset();
@@ -843,13 +971,7 @@ const dateLabel = new Intl.DateTimeFormat('en-US', {
                     button.setAttribute('aria-pressed', String(selected));
                     button.className = `rounded-full px-3 py-1.5 text-[11px] font-semibold ${selected ? 'bg-gray-100 text-gray-700' : 'text-gray-500 hover:bg-gray-100'}`;
                   });
-                  if (selectedVibe) selectedVibe.value = 'Building';
-                  if (vibeText) vibeText.textContent = 'Building';
-                  document.querySelectorAll<HTMLButtonElement>('[data-vibe-choice]').forEach((button) => {
-                    const isDefault = button.dataset.vibeChoice === 'Building';
-                    button.setAttribute('aria-pressed', String(isDefault));
-                    button.className = `shrink-0 rounded-full border px-3.5 py-2 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary/30 ${isDefault ? 'border-gray-900 bg-gray-900 text-white' : 'border-gray-200 bg-white text-gray-600 hover:bg-gray-50'}`;
-                  });
+                  setComposerVibe('Building');
                 });
 
                 dropFeed?.addEventListener('click', (event) => {
@@ -966,8 +1088,46 @@ const dateLabel = new Intl.DateTimeFormat('en-US', {
             </nav>
             <p class="mt-2">© {new Date().getFullYear()} Rdelab</p>
           </footer>
-        </aside>
+        </div>
       </div>
+      <button id="open-drop-composer" type="button" class="fixed bottom-20 left-1/2 z-40 flex max-w-[calc(100vw-9rem)] -translate-x-1/2 items-center gap-3 whitespace-nowrap rounded-full border border-white/70 bg-white/80 px-5 py-3 text-sm font-bold text-gray-700 shadow-xl shadow-indigo-950/10 backdrop-blur-xl transition hover:bg-white md:bottom-6 md:max-w-none">
+        <span class="flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-br from-brand-primary to-fuchsia-500 text-white" aria-hidden="true">＋</span>
+        <span class="truncate">Drop a thought...</span>
+      </button>
+
+      <section id="social-ai-panel" class="fixed bottom-36 right-3 z-50 hidden max-h-[min(70dvh,520px)] w-[calc(100vw-1.5rem)] flex-col overflow-hidden rounded-3xl border border-white/60 bg-white/80 shadow-2xl shadow-indigo-950/15 backdrop-blur-xl sm:right-6 sm:w-[380px] md:bottom-24" aria-labelledby="social-ai-title">
+        <header class="flex items-center justify-between border-b border-gray-200/70 px-4 py-3">
+          <div class="flex items-center gap-3">
+            <span class="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-tr from-fuchsia-500 to-brand-primary text-sm font-bold text-white">{aiMateName.charAt(0)}</span>
+            <div>
+              <h2 id="social-ai-title" class="text-sm font-extrabold text-gray-900">Your AI Mate</h2>
+              <p class="text-[11px] text-gray-500">{aiMateName} · a space to talk</p>
+            </div>
+          </div>
+          <button id="close-social-ai" type="button" class="flex h-8 w-8 items-center justify-center rounded-full text-lg text-gray-500 transition hover:bg-white" aria-label="Close AI Mate">×</button>
+        </header>
+        <div class="flex-1 space-y-3 overflow-y-auto p-4">
+          {aiChatHistory.length > 0 ? aiChatHistory.map((message) => (
+            <div class:list={['flex', message.sender === 'user' ? 'justify-end' : 'justify-start']}>
+              <p class:list={[
+                'max-w-[90%] rounded-2xl px-3 py-2 text-xs leading-5',
+                message.sender === 'user' ? 'rounded-br-sm bg-brand-primary text-white' : 'rounded-bl-sm border border-white/70 bg-white/75 text-gray-700',
+              ]}>{message.content}</p>
+            </div>
+          )) : (
+            <p class="max-w-[90%] rounded-2xl rounded-bl-sm border border-white/70 bg-white/75 px-3 py-2 text-xs leading-5 text-gray-700">
+              Hey {genzName}! I’m {aiMateName}. I’m here whenever you want to talk.
+            </p>
+          )}
+        </div>
+        <a href="/dashboard/genz/ai-mates" class="border-t border-gray-200/70 px-4 py-3 text-center text-xs font-bold text-brand-primary transition hover:bg-white/60">
+          {aiChatHistory.length > 0 ? 'Continue the conversation' : 'Open your AI Mate'} →
+        </a>
+      </section>
+      <button id="open-social-ai" type="button" class="fixed bottom-20 right-4 z-40 flex h-14 w-14 items-center justify-center rounded-full border border-white/50 bg-gradient-to-br from-brand-primary/90 to-fuchsia-500/90 text-white shadow-xl shadow-indigo-900/20 backdrop-blur-xl transition hover:scale-105 md:bottom-6 md:right-6" aria-label={`Open chat with ${aiMateName}`} title="Your AI Mate">
+        <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8v.5Z"></path></svg>
+      </button>
+      <button type="button" data-lock-target="panic" title="Panic Lock (Ctrl+Shift+L)" aria-label="Panic Lock (Ctrl+Shift+L)" class="fixed right-4 top-3 z-40 hidden h-9 w-9 items-center justify-center rounded-full bg-red-600 text-lg font-black text-white shadow-sm transition hover:bg-red-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-300 md:flex">!</button>
     )}
 
     <!-- ========================================== -->

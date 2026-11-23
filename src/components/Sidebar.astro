@@ -18,6 +18,10 @@ const menus = {
       { name: 'Alerts', icon: '◌', href: '#alerts' },
       { name: 'Circle settings', icon: '◎', href: '/social/settings' },
     ]},
+    { section: 'MY STUFF', items: [
+      { name: 'Snaps', icon: '▣', href: '/social', lock: true, lockTarget: 'snaps' },
+      { name: 'Clips', icon: '▷', href: '/social', lock: true, lockTarget: 'clips' },
+    ]},
   ],
   student: [
     { section: 'STUDENT SPACE', items: [
@@ -77,19 +81,19 @@ const currentPath = Astro.url.pathname.replace(/\/+$/, '') || '/';
             <li>
               <a
                 href={('href' in item && item.href) || '#'}
+                data-locked-tab={('lock' in item && item.lock) ? 'true' : undefined}
+                data-lock-target={('lockTarget' in item && item.lockTarget) || undefined}
                 aria-current={('href' in item && item.href === currentPath) ? 'page' : undefined}
                 class={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13px] transition-all relative ${('href' in item && item.href === currentPath) ? 'bg-brand-primary/10 text-brand-primary font-bold' : 'text-gray-500 font-semibold hover:bg-gray-50 hover:text-brand-text'}`}
               >
                 {('href' in item && item.href === currentPath) && <span class="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-5 rounded-r-full bg-brand-primary"></span>}
                 <span class="text-base opacity-90">{item.icon}</span>
                 {item.name}
+                {('lock' in item && item.lock) && <span class="ml-auto text-[11px]" aria-label="Locked">🔒</span>}
                 {item.badge && (
                   <span class={`ml-auto text-[9px] font-bold px-1.5 py-0.5 rounded-md ${item.badgeColor || 'bg-gray-100 text-gray-500'}`}>
                     {item.badge}
                   </span>
-                )}
-                {item.lock && (
-                  <svg class="w-3.5 h-3.5 ml-auto text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
                 )}
               </a>
             </li>
