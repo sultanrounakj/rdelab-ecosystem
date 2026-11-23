@@ -11,8 +11,8 @@ export class ProfileLoadError extends Error {
   }
 }
 
-function getFallbackRole(metadataRole: unknown): Extract<ProfileRole, 'student' | 'genz' | 'client'> {
-  if (metadataRole === 'student' || metadataRole === 'client' || metadataRole === 'genz') {
+function getFallbackRole(metadataRole: unknown): Extract<ProfileRole, 'student' | 'genz' | 'client' | 'vendor'> {
+  if (metadataRole === 'student' || metadataRole === 'client' || metadataRole === 'genz' || metadataRole === 'vendor') {
     return metadataRole;
   }
   return 'genz';

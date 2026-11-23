@@ -1,0 +1,13 @@
+<div class="rounded-xl border border-sky-100 bg-sky-50/70 p-4">
+  <label for="accountPhoto" class="block text-sm font-semibold text-gray-700">Current profile photo <span class="font-normal text-gray-500">(optional)</span></label>
+  <p class="mt-1 text-xs leading-5 text-gray-600">Take a photo with your camera or choose one. JPG, PNG, or WebP, up to 5 MB. Only you and authorized Rdelab staff can access it.</p>
+  <input
+    id="accountPhoto"
+    name="accountPhoto"
+    type="file"
+    accept="image/jpeg,image/png,image/webp"
+    capture="user"
+    class="mt-3 block w-full text-sm text-gray-700 file:mr-3 file:rounded-lg file:border-0 file:bg-white file:px-3 file:py-2 file:text-xs file:font-semibold file:text-brand-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary"
+  />
+  <p data-photo-status class="mt-2 hidden text-xs leading-5" role="status" aria-live="polite"></p>
+</div>

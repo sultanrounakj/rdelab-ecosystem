@@ -266,6 +266,125 @@ if (activeView === 'users' || activeView === 'recent-signups') {
 
       users = allProfiles.map(toAdminUser);
     }
+
+    const accountDetailsById = new Map<string, NonNullable<AdminUser['accountDetails']>>();
+    const addAccountDetails = (
+      userId: string,
+      fields: Array<[string, string | null]>,
+      photoPath: string | null,
+    ) => {
+      accountDetailsById.set(userId, {
+        fields: fields
+          .filter((entry): entry is [string, string] => Boolean(entry[1]))
+          .map(([label, value]) => ({ label, value })),
+        hasPhoto: Boolean(photoPath),
+      });
+    };
+
+    const studentIds = users.filter((entry) => entry.role === 'student').map((entry) => entry.id);
+    if (studentIds.length > 0) {
+      const { data: studentProfiles, error: studentProfilesError } = await supabase
+        .from('student_profiles')
+        .select('user_id, phone, whatsapp_phone, country, state_region, city, postal_code, address, current_class, institution, curriculum, guardian_name, guardian_phone, profile_photo_path')
+        .in('user_id', studentIds);
+
+      if (studentProfilesError) throw studentProfilesError;
+      studentProfiles.forEach((profile) => addAccountDetails(profile.user_id, [
+        ['Phone', profile.phone],
+        ['WhatsApp', profile.whatsapp_phone],
+        ['Country', profile.country],
+        ['State / province', profile.state_region],
+        ['City', profile.city],
+        ['Postal code', profile.postal_code],
+        ['Address', profile.address],
+        ['Class / grade', profile.current_class],
+        ['School / institution', profile.institution],
+        ['Board / curriculum', profile.curriculum],
+        ['Parent / guardian', profile.guardian_name],
+        ['Guardian phone', profile.guardian_phone],
+      ], profile.profile_photo_path));
+    }
+
+    const clientIds = users.filter((entry) => entry.role === 'client').map((entry) => entry.id);
+    if (clientIds.length > 0) {
+      const { data: clientProfiles, error: clientProfilesError } = await supabase
+        .from('client_profiles')
+        .select('user_id, phone, whatsapp_phone, country, state_region, city, postal_code, address, company_name, job_title, industry, website, company_size, project_interest, project_budget, target_timeline, profile_photo_path')
+        .in('user_id', clientIds);
+      if (clientProfilesError) throw clientProfilesError;
+      clientProfiles.forEach((profile) => addAccountDetails(profile.user_id, [
+        ['Phone', profile.phone],
+        ['WhatsApp', profile.whatsapp_phone],
+        ['Country', profile.country],
+        ['State / province', profile.state_region],
+        ['City', profile.city],
+        ['Postal code', profile.postal_code],
+        ['Address', profile.address],
+        ['Company', profile.company_name],
+        ['Job title', profile.job_title],
+        ['Industry', profile.industry],
+        ['Website', profile.website],
+        ['Company size', profile.company_size],
+        ['Project interest', profile.project_interest],
+        ['Project budget', profile.project_budget],
+        ['Target timeline', profile.target_timeline],
+      ], profile.profile_photo_path));
+    }
+
+    const vendorIds = users.filter((entry) => entry.role === 'vendor').map((entry) => entry.id);
+    if (vendorIds.length > 0) {
+      const { data: vendorProfiles, error: vendorProfilesError } = await supabase
+        .from('vendor_profiles')
+        .select('user_id, phone, whatsapp_phone, country, state_region, city, postal_code, address, vendor_type, business_name, industry, services, portfolio_url, years_experience, team_size, service_regions, working_languages, profile_photo_path')
+        .in('user_id', vendorIds);
+      if (vendorProfilesError) throw vendorProfilesError;
+      vendorProfiles.forEach((profile) => addAccountDetails(profile.user_id, [
+        ['Phone', profile.phone],
+        ['WhatsApp', profile.whatsapp_phone],
+        ['Country', profile.country],
+        ['State / province', profile.state_region],
+        ['City', profile.city],
+        ['Postal code', profile.postal_code],
+        ['Address', profile.address],
+        ['Vendor type', profile.vendor_type],
+        ['Business / professional name', profile.business_name],
+        ['Industry', profile.industry],
+        ['Services', profile.services],
+        ['Portfolio', profile.portfolio_url],
+        ['Experience', profile.years_experience],
+        ['Team size', profile.team_size],
+        ['Countries / regions served', profile.service_regions],
+        ['Working languages', profile.working_languages],
+      ], profile.profile_photo_path));
+    }
+
+    const genzIds = users.filter((entry) => entry.role === 'genz').map((entry) => entry.id);
+    if (genzIds.length > 0) {
+      const { data: genzProfiles, error: genzProfilesError } = await supabase
+        .from('genz_profiles')
+        .select('user_id, phone, whatsapp_phone, country, state_region, city, postal_code, address, age_range, interests, learning_goal, guardian_name, guardian_email, profile_photo_path')
+        .in('user_id', genzIds);
+      if (genzProfilesError) throw genzProfilesError;
+      genzProfiles.forEach((profile) => addAccountDetails(profile.user_id, [
+        ['Phone', profile.phone],
+        ['WhatsApp', profile.whatsapp_phone],
+        ['Country', profile.country],
+        ['State / province', profile.state_region],
+        ['City', profile.city],
+        ['Postal code', profile.postal_code],
+        ['Address', profile.address],
+        ['Age range', profile.age_range],
+        ['Interests', profile.interests],
+        ['Learning goal', profile.learning_goal],
+        ['Parent / guardian', profile.guardian_name],
+        ['Guardian email', profile.guardian_email],
+      ], profile.profile_photo_path));
+    }
+
+    users = users.map((entry) => ({
+      ...entry,
+      accountDetails: accountDetailsById.get(entry.id),
+    }));
   } catch (error) {
     console.error('Failed to load admin user directory:', error);
     userLoadError = 'Registered users could not be loaded. Please refresh the page or contact your database administrator.';

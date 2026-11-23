@@ -1,5 +1,6 @@
 ---
 import DashboardLayout from '../../layouts/DashboardLayout.astro';
+import AccountPhotoUploadForm from '../../components/AccountPhotoUploadForm.astro';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Database } from '../../types/supabase';
 
@@ -368,6 +369,9 @@ const dateLabel = new Intl.DateTimeFormat('en-US', {
 
 <DashboardLayout role={userRole} title={`${userRole.toUpperCase()} Dashboard`}>
   <div class="max-w-[1400px] mx-auto">
+    {userRole === 'student' && <AccountPhotoUploadForm role="student" />}
+    {userRole === 'genz' && <AccountPhotoUploadForm role="genz" />}
+    {userRole === 'vendor' && <AccountPhotoUploadForm role="vendor" />}
     
     <!-- ========================================== -->
     <!-- 🕺 GEN-Z DASHBOARD -->

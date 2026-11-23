@@ -8,6 +8,10 @@ export interface AdminUser {
   role: ProfileRole | null;
   joinedAt: string;
   status: string | null;
+  accountDetails?: {
+    fields: Array<{ label: string; value: string }>;
+    hasPhoto: boolean;
+  };
 }
 
 interface Props {
@@ -64,6 +68,9 @@ export default function UserManagementTable({
 }: Props) {
   const [search, setSearch] = useState('');
   const [roleFilter, setRoleFilter] = useState<ProfileRole | 'all'>('all');
+  const [profilePhotoUrls, setProfilePhotoUrls] = useState<Record<string, string>>({});
+  const [profilePhotoErrors, setProfilePhotoErrors] = useState<Record<string, string>>({});
+  const [loadingProfilePhoto, setLoadingProfilePhoto] = useState<string | null>(null);
 
   const filteredUsers = useMemo(() => {
     const query = search.trim().toLowerCase();
@@ -75,6 +82,29 @@ export default function UserManagementTable({
       return matchesRole && matchesSearch;
     });
   }, [users, search, roleFilter]);
+
+  async function loadProfilePhoto(userId: string) {
+    setLoadingProfilePhoto(userId);
+    setProfilePhotoErrors((current) => ({ ...current, [userId]: '' }));
+    try {
+      const response = await fetch(`/api/admin/profile-photo?userId=${encodeURIComponent(userId)}`, {
+        headers: { Accept: 'application/json' },
+        credentials: 'same-origin',
+      });
+      const result: unknown = await response.json().catch(() => null);
+      if (!response.ok || typeof result !== 'object' || result === null || !('url' in result) || typeof result.url !== 'string') {
+        throw new Error('Photo could not be loaded. Please try again.');
+      }
+      setProfilePhotoUrls((current) => ({ ...current, [userId]: result.url }));
+    } catch (error) {
+      setProfilePhotoErrors((current) => ({
+        ...current,
+        [userId]: error instanceof Error ? error.message : 'Photo could not be loaded. Please try again.',
+      }));
+    } finally {
+      setLoadingStudentPhoto(null);
+    }
+  }
 
   return (
     <section class="space-y-5">
@@ -134,11 +164,12 @@ export default function UserManagementTable({
           </p>
         ) : (
           <div class="overflow-x-auto">
-            <table class="w-full min-w-[760px] text-left">
+            <table class="w-full min-w-[1100px] text-left">
               <thead>
                 <tr class="border-b border-white/[0.07] bg-white/[0.02] text-[10px] font-bold uppercase tracking-[0.14em] text-slate-500">
                   <th scope="col" class="px-5 py-3.5">User Details</th>
                   <th scope="col" class="px-4 py-3.5">Role</th>
+                  <th scope="col" class="px-4 py-3.5">Account Profile</th>
                   <th scope="col" class="px-4 py-3.5">Joined Date</th>
                   <th scope="col" class="px-4 py-3.5">Status</th>
                   <th scope="col" class="px-5 py-3.5 text-right">Actions</th>
@@ -158,6 +189,39 @@ export default function UserManagementTable({
                         </span>
                       ) : (
                         <span class="text-xs text-slate-500">Unassigned</span>
+                      )}
+                    </td>
+                    <td class="px-4 py-4">
+                      {user.accountDetails ? (
+                        <details class="max-w-sm">
+                          <summary class="cursor-pointer text-xs font-bold text-indigo-200 hover:text-white">View details</summary>
+                          <dl class="mt-3 grid gap-2 rounded-xl border border-white/[0.08] bg-black/10 p-3 text-xs">
+                            {user.accountDetails.fields.map(({ label, value }) => (
+                              <div class="grid grid-cols-[7rem_minmax(0,1fr)] gap-2">
+                                <dt class="text-slate-500">{label}</dt>
+                                <dd class="break-words text-slate-200">{value}</dd>
+                              </div>
+                            ))}
+                            {user.accountDetails.hasPhoto && (
+                              <div class="border-t border-white/[0.08] pt-2">
+                                <button
+                                  type="button"
+                                  onClick={() => void loadProfilePhoto(user.id)}
+                                  disabled={loadingProfilePhoto === user.id}
+                                  class="text-indigo-200 hover:text-white"
+                                >
+                                  {loadingProfilePhoto === user.id ? 'Loading photo…' : profilePhotoUrls[user.id] ? 'Refresh private photo' : 'View private photo'}
+                                </button>
+                                {profilePhotoErrors[user.id] && <p class="mt-1 text-red-300" role="alert">{profilePhotoErrors[user.id]}</p>}
+                                {profilePhotoUrls[user.id] && <img src={profilePhotoUrls[user.id]} alt="Account profile photo" class="mt-2 h-32 w-32 rounded-xl object-cover" />}
+                              </div>
+                            )}
+                          </dl>
+                        </details>
+                      ) : user.role === 'student' || user.role === 'client' || user.role === 'vendor' || user.role === 'genz' ? (
+                        <span class="text-xs text-slate-500">Not provided</span>
+                      ) : (
+                        <span class="text-xs text-slate-600">—</span>
                       )}
                     </td>
                     <td class="whitespace-nowrap px-4 py-4 text-xs text-slate-400">{formatDate(user.joinedAt)}</td>

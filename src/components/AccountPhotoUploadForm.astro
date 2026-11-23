@@ -1,0 +1,66 @@
+---
+import AccountPhotoUpload from './AccountPhotoUpload.astro';
+import type { AccountPhotoRole } from '../lib/profile-photo';
+
+interface Props {
+  role: AccountPhotoRole;
+}
+
+const { role } = Astro.props;
+---
+
+<form data-account-photo-form data-role={role} class="flex flex-col gap-3 rounded-2xl border border-gray-100 bg-white p-5 shadow-sm sm:flex-row sm:items-end">
+  <div class="min-w-0 flex-1">
+    <AccountPhotoUpload />
+  </div>
+  <button type="submit" class="rounded-xl bg-brand-primary px-5 py-3 text-sm font-bold text-white transition hover:bg-indigo-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary disabled:cursor-not-allowed disabled:opacity-60">
+    Save photo
+  </button>
+</form>
+
+<script>
+  import { getBrowserClient } from '../lib/supabase';
+  import { uploadAccountPhoto, type AccountPhotoRole } from '../lib/profile-photo';
+
+  function isAccountPhotoRole(value: string | undefined): value is AccountPhotoRole {
+    return value === 'student' || value === 'client' || value === 'vendor' || value === 'genz';
+  }
+
+  document.querySelectorAll<HTMLFormElement>('[data-account-photo-form]').forEach((photoForm) => {
+    const photoInput = photoForm.querySelector<HTMLInputElement>('#accountPhoto');
+    const photoStatus = photoForm.querySelector<HTMLParagraphElement>('[data-photo-status]');
+    const photoSubmit = photoForm.querySelector<HTMLButtonElement>('button[type="submit"]');
+
+    photoForm.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const file = photoInput?.files?.[0];
+      const role = photoForm.dataset.role;
+      if (!file || !photoStatus || !photoSubmit) return;
+      if (!isAccountPhotoRole(role)) {
+        photoStatus.textContent = 'This account type cannot upload a profile photo.';
+        photoStatus.className = 'mt-2 text-xs leading-5 text-red-700';
+        return;
+      }
+
+      photoStatus.textContent = '';
+      photoStatus.className = 'mt-2 hidden text-xs leading-5';
+      photoSubmit.disabled = true;
+
+      try {
+        const client = getBrowserClient();
+        const { data: userData, error: userError } = await client.auth.getUser();
+        if (userError || !userData.user) throw new Error('Please sign in again before uploading a photo.');
+
+        await uploadAccountPhoto(client, userData.user.id, role, file);
+        photoStatus.textContent = 'Your photo is saved privately to your account.';
+        photoStatus.className = 'mt-2 text-xs leading-5 text-emerald-700';
+        photoForm.reset();
+      } catch (error) {
+        photoStatus.textContent = error instanceof Error ? error.message : 'The photo could not be saved. Please try again.';
+        photoStatus.className = 'mt-2 text-xs leading-5 text-red-700';
+      } finally {
+        photoSubmit.disabled = false;
+      }
+    });
+  });
+</script>

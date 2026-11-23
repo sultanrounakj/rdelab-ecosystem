@@ -41,6 +41,8 @@ Rdelab is an Astro server-rendered application using Supabase authentication and
 
 Set `PUBLIC_*` values in the Cloudflare build environment as well as local `.env`, since Astro uses them in the browser bundle. Configure private keys as Worker secrets. Never expose or use the Supabase service-role key as a `PUBLIC_*` variable, and never commit `.env`.
 
+Apply pending Supabase migrations in timestamp order before deploying code that depends on them. Student signup details require `supabase/migrations/20261123000000_student_signup_profiles.sql`; client, vendor, and Gen-Z details, vendor-role support, and private photo uploads for all account types require `supabase/migrations/20261123000001_role_specific_signup_profiles.sql`.
+
 ## Deploy to Cloudflare Workers
 
 This project uses Astro's Cloudflare adapter and server-side rendering. Deploy it as a Worker, not as a static-only site: the homepage and API routes need the generated Worker entry point.

@@ -19,6 +19,89 @@ type ProfileRow = {
   created_at: string;
 };
 
+type StudentProfileRow = {
+  user_id: string;
+  phone: string;
+  whatsapp_phone: string | null;
+  country: string;
+  state_region: string | null;
+  city: string;
+  postal_code: string | null;
+  address: string;
+  current_class: string;
+  institution: string | null;
+  curriculum: string | null;
+  guardian_name: string | null;
+  guardian_phone: string | null;
+  profile_photo_path: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+type ClientProfileRow = {
+  user_id: string;
+  phone: string;
+  whatsapp_phone: string | null;
+  country: string;
+  state_region: string | null;
+  city: string;
+  postal_code: string | null;
+  address: string | null;
+  company_name: string;
+  job_title: string | null;
+  industry: string;
+  website: string | null;
+  company_size: string;
+  project_interest: string;
+  project_budget: string;
+  target_timeline: string;
+  profile_photo_path: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+type VendorProfileRow = {
+  user_id: string;
+  phone: string;
+  whatsapp_phone: string | null;
+  country: string;
+  state_region: string | null;
+  city: string;
+  postal_code: string | null;
+  address: string | null;
+  vendor_type: string;
+  business_name: string;
+  industry: string;
+  services: string;
+  portfolio_url: string | null;
+  years_experience: string | null;
+  team_size: string;
+  service_regions: string;
+  working_languages: string | null;
+  profile_photo_path: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+type GenzProfileRow = {
+  user_id: string;
+  phone: string;
+  whatsapp_phone: string | null;
+  country: string;
+  state_region: string | null;
+  city: string;
+  postal_code: string | null;
+  address: string | null;
+  age_range: string;
+  interests: string;
+  learning_goal: string | null;
+  guardian_name: string | null;
+  guardian_email: string | null;
+  profile_photo_path: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
 type ProjectRow = {
   id: string;
   client_id: string;
@@ -219,6 +302,26 @@ export interface Database {
           country_code: string | null;
           created_at: string;
         }>
+      >;
+      student_profiles: TableDefinition<
+        StudentProfileRow,
+        Partial<StudentProfileRow> & Pick<StudentProfileRow, 'user_id' | 'phone' | 'country' | 'city' | 'address' | 'current_class'>,
+        Partial<StudentProfileRow>
+      >;
+      client_profiles: TableDefinition<
+        ClientProfileRow,
+        Partial<ClientProfileRow> & Pick<ClientProfileRow, 'user_id' | 'phone' | 'country' | 'city' | 'company_name' | 'industry' | 'company_size' | 'project_interest' | 'project_budget' | 'target_timeline'>,
+        Partial<ClientProfileRow>
+      >;
+      vendor_profiles: TableDefinition<
+        VendorProfileRow,
+        Partial<VendorProfileRow> & Pick<VendorProfileRow, 'user_id' | 'phone' | 'country' | 'city' | 'vendor_type' | 'business_name' | 'industry' | 'services' | 'team_size' | 'service_regions'>,
+        Partial<VendorProfileRow>
+      >;
+      genz_profiles: TableDefinition<
+        GenzProfileRow,
+        Partial<GenzProfileRow> & Pick<GenzProfileRow, 'user_id' | 'phone' | 'country' | 'city' | 'age_range' | 'interests'>,
+        Partial<GenzProfileRow>
       >;
       projects: TableDefinition<
         ProjectRow,

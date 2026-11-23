@@ -1,5 +1,6 @@
 ---
 import DashboardLayout from '../../layouts/DashboardLayout.astro';
+import AccountPhotoUploadForm from '../../components/AccountPhotoUploadForm.astro';
 import type { Database } from '../../types/supabase';
 
 export const prerender = false;
@@ -123,6 +124,8 @@ const invoiceHref = `data:text/plain;charset=utf-8,${encodeURIComponent([
         </svg>
       </a>
     </header>
+
+    <AccountPhotoUploadForm role="client" />
 
     {dataError && (
       <div class="rounded-2xl border border-red-100 bg-red-50 px-5 py-4 text-sm text-red-800" role="alert">

@@ -3,6 +3,7 @@ import Layout from '../../layouts/Layout.astro';
 import Logo from '../../components/Logo.astro';
 import PublicFooter from '../../components/PublicFooter.astro';
 import PublicNav from '../../components/PublicNav.astro';
+import AccountPhotoUpload from '../../components/AccountPhotoUpload.astro';
 
 const { role } = Astro.params;
 
@@ -39,6 +40,7 @@ const roleData = {
 };
 
 const currentRole = roleData[role] || roleData.genz;
+const fieldClass = 'w-full rounded-xl border border-gray-300 bg-white px-4 py-3.5 text-sm shadow-sm transition-all focus:border-brand-primary focus:outline-none focus:ring-4 focus:ring-brand-primary/10';
 ---
 
 <Layout
@@ -96,7 +98,7 @@ const currentRole = roleData[role] || roleData.genz;
 
     <!-- RIGHT SIDE: Premium Form -->
     <div class="flex-1 flex items-center justify-center p-6 lg:p-12 relative z-10">
-      <div class="w-full max-w-[420px]">
+      <div class="w-full max-w-2xl">
         
         <!-- Mobile Logo -->
                 <!-- Mobile Logo -->
@@ -107,42 +109,258 @@ const currentRole = roleData[role] || roleData.genz;
           <p class="text-brand-muted text-sm">Start your journey with Rdelab today.</p>
         </div>
 
-        <!-- Social Login -->
-        <div class="grid grid-cols-2 gap-3 mb-8">
-          <button type="button" data-oauth-provider="google" class="flex items-center justify-center gap-2 py-3 border border-gray-200 bg-white rounded-xl hover:bg-gray-50 hover:border-gray-300 transition-all font-semibold text-sm shadow-sm text-gray-700">
-            <svg class="w-5 h-5" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
-            Google
-          </button>
-          <button type="button" data-oauth-provider="linkedin_oidc" class="flex items-center justify-center gap-2 py-3 border border-gray-200 bg-white rounded-xl hover:bg-gray-50 hover:border-gray-300 transition-all font-semibold text-sm shadow-sm text-gray-700">
-            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="#0077b5"><path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/></svg>
-            LinkedIn
-          </button>
-        </div>
-
-        <div class="relative flex items-center mb-6">
-          <div class="flex-grow border-t border-gray-200"></div>
-          <span class="flex-shrink-0 mx-4 text-gray-400 text-xs font-semibold uppercase tracking-wider">Or</span>
-          <div class="flex-grow border-t border-gray-200"></div>
-        </div>
+        <p class="mb-6 text-xs leading-5 text-gray-500">Create your account with email so we can save the right details for your account type.</p>
 
         <!-- The Form -->
         <form id="signupForm" data-role={role} action={`/signup/${role}`} method="POST" class="space-y-5">
           <div>
             <label class="block text-sm font-semibold text-gray-700 mb-1.5">Full Name</label>
-            <input name="fullName" type="text" required placeholder="John Doe" class="w-full bg-white border border-gray-300 rounded-xl px-4 py-3.5 text-sm focus:outline-none focus:border-brand-primary focus:ring-4 focus:ring-brand-primary/10 transition-all shadow-sm" />
+            <input name="fullName" type="text" autocomplete="name" maxlength="120" required placeholder="Your full name" class={fieldClass} />
           </div>
           <div>
-            <label class="block text-sm font-semibold text-gray-700 mb-1.5">Work Email</label>
-            <input name="email" type="email" autocomplete="email" required placeholder="john@company.com" class="w-full bg-white border border-gray-300 rounded-xl px-4 py-3.5 text-sm focus:outline-none focus:border-brand-primary focus:ring-4 focus:ring-brand-primary/10 transition-all shadow-sm" />
+            <label class="block text-sm font-semibold text-gray-700 mb-1.5">Email address</label>
+            <input name="email" type="email" autocomplete="email" maxlength="254" required placeholder="you@example.com" class={fieldClass} />
           </div>
+          <fieldset class="space-y-4 rounded-2xl border border-gray-200 bg-white p-4 sm:p-6">
+            <legend class="px-2 text-base font-bold text-brand-text">Contact and location</legend>
+            <p class="-mt-2 text-xs leading-5 text-gray-500">Add your contact details and country calling code so we can work with you worldwide.</p>
+            <div class="grid gap-4 sm:grid-cols-2">
+              <div>
+                <label for="profilePhone" class="block text-sm font-semibold text-gray-700 mb-1.5">Phone number</label>
+                <input id="profilePhone" name="phone" type="tel" autocomplete="tel" maxlength="40" required placeholder="+1 555 123 4567" class={fieldClass} />
+              </div>
+              <div>
+                <label for="whatsappPhone" class="block text-sm font-semibold text-gray-700 mb-1.5">WhatsApp number <span class="font-normal text-gray-500">(optional)</span></label>
+                <input id="whatsappPhone" name="whatsappPhone" type="tel" maxlength="40" placeholder="+1 555 123 4567" class={fieldClass} />
+              </div>
+              <div>
+                <label for="studentCountry" class="block text-sm font-semibold text-gray-700 mb-1.5">Country</label>
+                <input id="studentCountry" name="country" type="text" autocomplete="country-name" maxlength="100" required placeholder="Country of residence" class={fieldClass} />
+              </div>
+              <div>
+                <label for="studentState" class="block text-sm font-semibold text-gray-700 mb-1.5">State / province <span class="font-normal text-gray-500">(optional)</span></label>
+                <input id="studentState" name="stateRegion" type="text" autocomplete="address-level1" maxlength="120" placeholder="State or province" class={fieldClass} />
+              </div>
+              <div>
+                <label for="studentCity" class="block text-sm font-semibold text-gray-700 mb-1.5">City</label>
+                <input id="studentCity" name="city" type="text" autocomplete="address-level2" maxlength="120" required placeholder="Your city" class={fieldClass} />
+              </div>
+              <div>
+                <label for="studentPostalCode" class="block text-sm font-semibold text-gray-700 mb-1.5">Postal / ZIP code <span class="font-normal text-gray-500">(optional)</span></label>
+                <input id="studentPostalCode" name="postalCode" type="text" autocomplete="postal-code" maxlength="30" placeholder="Postal code" class={fieldClass} />
+              </div>
+              <div class="sm:col-span-2">
+                <label for="studentAddress" class="block text-sm font-semibold text-gray-700 mb-1.5">{role === 'client' || role === 'vendor' ? 'Business / mailing address' : 'Address'} <span class="font-normal text-gray-500">{role === 'student' ? '' : '(optional)'}</span></label>
+                <textarea id="studentAddress" name="address" autocomplete="street-address" maxlength="500" required={role === 'student'} rows="3" placeholder="Street address and locality" class={`${fieldClass} resize-y`}></textarea>
+              </div>
+            </div>
+          </fieldset>
+
+          {role === 'student' && (
+            <fieldset class="space-y-4 rounded-2xl border border-gray-200 bg-white p-4 sm:p-6">
+              <legend class="px-2 text-base font-bold text-brand-text">Education details</legend>
+              <p class="-mt-2 text-xs leading-5 text-gray-500">Tell us where you are studying so we can show relevant worldwide opportunities.</p>
+              <div class="grid gap-4 sm:grid-cols-2">
+                <div>
+                  <label for="currentClass" class="block text-sm font-semibold text-gray-700 mb-1.5">Current class / grade</label>
+                  <input id="currentClass" name="currentClass" type="text" maxlength="100" required placeholder="e.g. Grade 10, Year 2, Undergraduate" class={fieldClass} />
+                </div>
+                <div>
+                  <label for="studentInstitution" class="block text-sm font-semibold text-gray-700 mb-1.5">School / institution <span class="font-normal text-gray-500">(optional)</span></label>
+                  <input id="studentInstitution" name="institution" type="text" maxlength="200" placeholder="School, college, or institution" class={fieldClass} />
+                </div>
+                <div class="sm:col-span-2">
+                  <label for="studentCurriculum" class="block text-sm font-semibold text-gray-700 mb-1.5">Board / curriculum <span class="font-normal text-gray-500">(optional)</span></label>
+                  <input id="studentCurriculum" name="curriculum" type="text" maxlength="120" placeholder="e.g. CBSE, IB, GCSE, state board" class={fieldClass} />
+                </div>
+                <div>
+                  <label for="guardianName" class="block text-sm font-semibold text-gray-700 mb-1.5">Parent / guardian name <span class="font-normal text-gray-500">(if applicable)</span></label>
+                  <input id="guardianName" name="guardianName" type="text" autocomplete="name" maxlength="120" placeholder="Parent or guardian full name" class={fieldClass} />
+                </div>
+                <div>
+                  <label for="guardianPhone" class="block text-sm font-semibold text-gray-700 mb-1.5">Parent / guardian phone <span class="font-normal text-gray-500">(if applicable)</span></label>
+                  <input id="guardianPhone" name="guardianPhone" type="tel" maxlength="40" placeholder="Include country calling code" class={fieldClass} />
+                </div>
+              </div>
+            </fieldset>
+          )}
+
+          {role === 'client' && (
+            <fieldset class="space-y-4 rounded-2xl border border-gray-200 bg-white p-4 sm:p-6">
+              <legend class="px-2 text-base font-bold text-brand-text">Business and project details</legend>
+              <p class="-mt-2 text-xs leading-5 text-gray-500">Tell us about your organization and what you need. Budget and timeline help us match the right team.</p>
+              <div class="grid gap-4 sm:grid-cols-2">
+                <div>
+                  <label for="companyName" class="block text-sm font-semibold text-gray-700 mb-1.5">Company / organization name</label>
+                  <input id="companyName" name="companyName" type="text" maxlength="200" required placeholder="Organization name" class={fieldClass} />
+                </div>
+                <div>
+                  <label for="jobTitle" class="block text-sm font-semibold text-gray-700 mb-1.5">Your role <span class="font-normal text-gray-500">(optional)</span></label>
+                  <input id="jobTitle" name="jobTitle" type="text" maxlength="120" placeholder="e.g. Founder, Product Manager" class={fieldClass} />
+                </div>
+                <div>
+                  <label for="industry" class="block text-sm font-semibold text-gray-700 mb-1.5">Industry</label>
+                  <input id="industry" name="industry" type="text" maxlength="120" required placeholder="e.g. Education, Healthcare" class={fieldClass} />
+                </div>
+                <div>
+                  <label for="website" class="block text-sm font-semibold text-gray-700 mb-1.5">Company website <span class="font-normal text-gray-500">(optional)</span></label>
+                  <input id="website" name="website" type="url" maxlength="2048" placeholder="https://example.com" class={fieldClass} />
+                </div>
+                <div>
+                  <label for="companySize" class="block text-sm font-semibold text-gray-700 mb-1.5">Company size</label>
+                  <select id="companySize" name="companySize" required class={fieldClass}>
+                    <option value="">Select team size</option>
+                    <option value="1">Just me</option>
+                    <option value="2-10">2–10 people</option>
+                    <option value="11-50">11–50 people</option>
+                    <option value="51-200">51–200 people</option>
+                    <option value="201-1000">201–1,000 people</option>
+                    <option value="1000+">1,000+ people</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="projectBudget" class="block text-sm font-semibold text-gray-700 mb-1.5">Approximate project budget (USD)</label>
+                  <select id="projectBudget" name="projectBudget" required class={fieldClass}>
+                    <option value="">Select a range</option>
+                    <option value="Not sure">Not sure yet</option>
+                    <option value="Under $5k">Under $5,000</option>
+                    <option value="$5k-$20k">$5,000–$20,000</option>
+                    <option value="$20k-$100k">$20,000–$100,000</option>
+                    <option value="$100k+">$100,000+</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="targetTimeline" class="block text-sm font-semibold text-gray-700 mb-1.5">Target timeline</label>
+                  <select id="targetTimeline" name="targetTimeline" required class={fieldClass}>
+                    <option value="">Select a timeline</option>
+                    <option value="Flexible">Flexible</option>
+                    <option value="Within 1 month">Within 1 month</option>
+                    <option value="1-3 months">1–3 months</option>
+                    <option value="3-6 months">3–6 months</option>
+                    <option value="6+ months">6+ months</option>
+                  </select>
+                </div>
+                <div class="sm:col-span-2">
+                  <label for="projectInterest" class="block text-sm font-semibold text-gray-700 mb-1.5">What do you need help with?</label>
+                  <textarea id="projectInterest" name="projectInterest" maxlength="1000" required rows="3" placeholder="Describe the product, service, or outcome you are looking for." class={`${fieldClass} resize-y`}></textarea>
+                </div>
+              </div>
+            </fieldset>
+          )}
+
+          {role === 'vendor' && (
+            <fieldset class="space-y-4 rounded-2xl border border-gray-200 bg-white p-4 sm:p-6">
+              <legend class="px-2 text-base font-bold text-brand-text">Vendor and services profile</legend>
+              <p class="-mt-2 text-xs leading-5 text-gray-500">Share how your team works, your areas of expertise, and which countries or regions you can serve.</p>
+              <div class="grid gap-4 sm:grid-cols-2">
+                <div>
+                  <label for="vendorType" class="block text-sm font-semibold text-gray-700 mb-1.5">Vendor type</label>
+                  <select id="vendorType" name="vendorType" required class={fieldClass}>
+                    <option value="">Select vendor type</option>
+                    <option value="Independent professional">Independent professional</option>
+                    <option value="Agency / studio">Agency / studio</option>
+                    <option value="Company">Company</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="businessName" class="block text-sm font-semibold text-gray-700 mb-1.5">Business / professional name</label>
+                  <input id="businessName" name="businessName" type="text" maxlength="200" required placeholder="Your registered or professional name" class={fieldClass} />
+                </div>
+                <div>
+                  <label for="vendorIndustry" class="block text-sm font-semibold text-gray-700 mb-1.5">Industry</label>
+                  <input id="vendorIndustry" name="industry" type="text" maxlength="120" required placeholder="e.g. Software, Design, Marketing" class={fieldClass} />
+                </div>
+                <div>
+                  <label for="portfolioUrl" class="block text-sm font-semibold text-gray-700 mb-1.5">Portfolio / website <span class="font-normal text-gray-500">(optional)</span></label>
+                  <input id="portfolioUrl" name="portfolioUrl" type="url" maxlength="2048" placeholder="https://example.com" class={fieldClass} />
+                </div>
+                <div>
+                  <label for="yearsExperience" class="block text-sm font-semibold text-gray-700 mb-1.5">Relevant experience <span class="font-normal text-gray-500">(optional)</span></label>
+                  <select id="yearsExperience" name="yearsExperience" class={fieldClass}>
+                    <option value="">Select experience</option>
+                    <option value="0-1">0–1 years</option>
+                    <option value="2-5">2–5 years</option>
+                    <option value="6-10">6–10 years</option>
+                    <option value="10+">10+ years</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="teamSize" class="block text-sm font-semibold text-gray-700 mb-1.5">Team size</label>
+                  <select id="teamSize" name="teamSize" required class={fieldClass}>
+                    <option value="">Select team size</option>
+                    <option value="Just me">Just me</option>
+                    <option value="2-10">2–10 people</option>
+                    <option value="11-50">11–50 people</option>
+                    <option value="51-200">51–200 people</option>
+                    <option value="201+">201+ people</option>
+                  </select>
+                </div>
+                <div class="sm:col-span-2">
+                  <label for="vendorServices" class="block text-sm font-semibold text-gray-700 mb-1.5">Services and specialties</label>
+                  <textarea id="vendorServices" name="services" maxlength="1500" required rows="3" placeholder="Describe your services, technology, and areas of expertise." class={`${fieldClass} resize-y`}></textarea>
+                </div>
+                <div>
+                  <label for="serviceRegions" class="block text-sm font-semibold text-gray-700 mb-1.5">Countries / regions served</label>
+                  <input id="serviceRegions" name="serviceRegions" type="text" maxlength="300" required placeholder="e.g. Worldwide, EU, North America" class={fieldClass} />
+                </div>
+                <div>
+                  <label for="workingLanguages" class="block text-sm font-semibold text-gray-700 mb-1.5">Working languages <span class="font-normal text-gray-500">(optional)</span></label>
+                  <input id="workingLanguages" name="workingLanguages" type="text" maxlength="300" placeholder="e.g. English, Hindi, Spanish" class={fieldClass} />
+                </div>
+              </div>
+            </fieldset>
+          )}
+
+          {role === 'genz' && (
+            <fieldset class="space-y-4 rounded-2xl border border-gray-200 bg-white p-4 sm:p-6">
+              <legend class="px-2 text-base font-bold text-brand-text">Your interests and goals</legend>
+              <p class="-mt-2 text-xs leading-5 text-gray-500">This helps us personalize community, learning, and wellbeing features. We do not ask for your exact birth date.</p>
+              <div class="grid gap-4 sm:grid-cols-2">
+                <div>
+                  <label for="ageRange" class="block text-sm font-semibold text-gray-700 mb-1.5">Age range</label>
+                  <select id="ageRange" name="ageRange" required class={fieldClass}>
+                    <option value="">Select your age range</option>
+                    <option value="13-15">13–15</option>
+                    <option value="16-17">16–17</option>
+                    <option value="18-24">18–24</option>
+                    <option value="25+">25+</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="interests" class="block text-sm font-semibold text-gray-700 mb-1.5">Interests</label>
+                  <input id="interests" name="interests" type="text" maxlength="500" required placeholder="e.g. Learning, fitness, creativity" class={fieldClass} />
+                </div>
+                <div class="sm:col-span-2">
+                  <label for="learningGoal" class="block text-sm font-semibold text-gray-700 mb-1.5">What would you like to work toward? <span class="font-normal text-gray-500">(optional)</span></label>
+                  <textarea id="learningGoal" name="learningGoal" maxlength="1000" rows="3" placeholder="A skill, wellbeing goal, or career idea you want to explore." class={`${fieldClass} resize-y`}></textarea>
+                </div>
+                <div>
+                  <label for="genzGuardianName" class="block text-sm font-semibold text-gray-700 mb-1.5">Parent / guardian name <span class="font-normal text-gray-500">(if applicable)</span></label>
+                  <input id="genzGuardianName" name="guardianName" type="text" maxlength="120" placeholder="Parent or guardian full name" class={fieldClass} />
+                </div>
+                <div>
+                  <label for="guardianEmail" class="block text-sm font-semibold text-gray-700 mb-1.5">Parent / guardian email <span class="font-normal text-gray-500">(if applicable)</span></label>
+                  <input id="guardianEmail" name="guardianEmail" type="email" autocomplete="email" maxlength="254" placeholder="guardian@example.com" class={fieldClass} />
+                </div>
+              </div>
+              <p class="text-xs leading-5 text-gray-500">If you are under 18, a parent / guardian name and email are required. Follow any higher local minimum-age or consent rules that apply where you live.</p>
+            </fieldset>
+          )}
+
+          <AccountPhotoUpload />
+          <p class="text-xs leading-5 text-gray-500">Photo upload is optional and private. If you are under the age of majority where you live, please provide guardian details and get their permission before creating an account.</p>
+          <label class="flex items-start gap-2.5 rounded-xl border border-gray-200 bg-white p-4 text-xs leading-relaxed text-gray-600">
+            <input type="checkbox" name="profileDataConsent" required class="mt-1 rounded border-gray-300 text-brand-primary focus:ring-brand-primary" />
+            <span>I confirm these details are accurate and, where required, my parent/guardian has reviewed and agreed to the information being used to create and manage this account.</span>
+          </label>
           <div>
             <label class="block text-sm font-semibold text-gray-700 mb-1.5">Password</label>
-            <input name="password" type="password" autocomplete="new-password" minlength="8" required placeholder="••••••••" class="w-full bg-white border border-gray-300 rounded-xl px-4 py-3.5 text-sm focus:outline-none focus:border-brand-primary focus:ring-4 focus:ring-brand-primary/10 transition-all shadow-sm" />
+            <input name="password" type="password" autocomplete="new-password" minlength="8" required placeholder="At least 8 characters" class={fieldClass} />
             <p class="text-[11px] text-gray-500 mt-1.5">Must be at least 8 characters long.</p>
           </div>
           
           <div class="flex items-start gap-2.5 py-1">
-            <input type="checkbox" id="terms" class="mt-1 rounded border-gray-300 text-brand-primary focus:ring-brand-primary" required />
+            <input type="checkbox" id="terms" name="terms" class="mt-1 rounded border-gray-300 text-brand-primary focus:ring-brand-primary" required />
             <label for="terms" class="text-xs text-gray-500 leading-relaxed">
               By signing up, I agree to Rdelab's <a href="/terms" class="text-brand-primary hover:underline font-medium">Terms of Service</a> and <a href="/privacy" class="text-brand-primary hover:underline font-medium">Privacy Policy</a>.
             </label>
@@ -165,14 +383,31 @@ const currentRole = roleData[role] || roleData.genz;
   <script>
     import { getBrowserClient } from '../../lib/supabase';
     import { getDashboardPath } from '../../lib/auth-role';
+    import { uploadAccountPhoto, type AccountPhotoRole } from '../../lib/profile-photo';
 
     const signupForm = document.querySelector<HTMLFormElement>('#signupForm');
     const signupError = document.querySelector<HTMLParagraphElement>('#signupError');
     const signupSuccess = document.querySelector<HTMLParagraphElement>('#signupSuccess');
     const submitButton = signupForm?.querySelector<HTMLButtonElement>('button[type="submit"]');
     const submitText = document.querySelector<HTMLSpanElement>('#signupSubmitText');
-    const supportedRoles = new Set(['student', 'client', 'vendor', 'genz']);
+    const photoStatus = document.querySelector<HTMLParagraphElement>('[data-photo-status]');
+    const ageRange = document.querySelector<HTMLSelectElement>('#ageRange');
+    const guardianName = document.querySelector<HTMLInputElement>('#genzGuardianName');
+    const guardianEmail = document.querySelector<HTMLInputElement>('#guardianEmail');
     let supabase: ReturnType<typeof getBrowserClient> | null = null;
+
+    function updateGuardianRequirements() {
+      const needsGuardian = ageRange?.value === '13-15' || ageRange?.value === '16-17';
+      if (guardianName) guardianName.required = needsGuardian;
+      if (guardianEmail) guardianEmail.required = needsGuardian;
+    }
+
+    ageRange?.addEventListener('change', updateGuardianRequirements);
+    updateGuardianRequirements();
+
+    function isSupportedRole(value: string | undefined): value is AccountPhotoRole {
+      return value === 'student' || value === 'client' || value === 'vendor' || value === 'genz';
+    }
 
     function showSignupError(message: string) {
       if (!signupError) return;
@@ -204,8 +439,17 @@ const currentRole = roleData[role] || roleData.genz;
       const email = String(formData.get('email') ?? '').trim();
       const password = String(formData.get('password') ?? '');
       const role = signupForm.dataset.role;
+      const accountPhoto = formData.get('accountPhoto');
 
-      if (!role || !supportedRoles.has(role)) {
+      if (accountPhoto instanceof File && accountPhoto.size > 0) {
+        const validTypes = new Set(['image/jpeg', 'image/png', 'image/webp']);
+        if (!validTypes.has(accountPhoto.type) || accountPhoto.size > 5 * 1024 * 1024) {
+          showSignupError('Choose a JPG, PNG, or WebP photo that is 5 MB or smaller.');
+          return;
+        }
+      }
+
+      if (!isSupportedRole(role)) {
         showSignupError('This account type is not supported. Please choose a valid signup role.');
         return;
       }
@@ -217,11 +461,52 @@ const currentRole = roleData[role] || roleData.genz;
       submitText.textContent = 'Creating account...';
 
       try {
+        const sharedMetadata = {
+          phone: String(formData.get('phone') ?? '').trim(),
+          whatsapp_phone: String(formData.get('whatsappPhone') ?? '').trim(),
+          country: String(formData.get('country') ?? '').trim(),
+          state_region: String(formData.get('stateRegion') ?? '').trim(),
+          city: String(formData.get('city') ?? '').trim(),
+          postal_code: String(formData.get('postalCode') ?? '').trim(),
+          address: String(formData.get('address') ?? '').trim(),
+        };
+        const roleMetadata = role === 'student' ? {
+          current_class: String(formData.get('currentClass') ?? '').trim(),
+          institution: String(formData.get('institution') ?? '').trim(),
+          curriculum: String(formData.get('curriculum') ?? '').trim(),
+          guardian_name: String(formData.get('guardianName') ?? '').trim(),
+          guardian_phone: String(formData.get('guardianPhone') ?? '').trim(),
+        } : role === 'client' ? {
+          company_name: String(formData.get('companyName') ?? '').trim(),
+          job_title: String(formData.get('jobTitle') ?? '').trim(),
+          industry: String(formData.get('industry') ?? '').trim(),
+          website: String(formData.get('website') ?? '').trim(),
+          company_size: String(formData.get('companySize') ?? ''),
+          project_interest: String(formData.get('projectInterest') ?? '').trim(),
+          project_budget: String(formData.get('projectBudget') ?? ''),
+          target_timeline: String(formData.get('targetTimeline') ?? ''),
+        } : role === 'vendor' ? {
+          vendor_type: String(formData.get('vendorType') ?? ''),
+          business_name: String(formData.get('businessName') ?? '').trim(),
+          industry: String(formData.get('industry') ?? '').trim(),
+          services: String(formData.get('services') ?? '').trim(),
+          portfolio_url: String(formData.get('portfolioUrl') ?? '').trim(),
+          years_experience: String(formData.get('yearsExperience') ?? ''),
+          team_size: String(formData.get('teamSize') ?? ''),
+          service_regions: String(formData.get('serviceRegions') ?? '').trim(),
+          working_languages: String(formData.get('workingLanguages') ?? '').trim(),
+        } : {
+          age_range: String(formData.get('ageRange') ?? ''),
+          interests: String(formData.get('interests') ?? '').trim(),
+          learning_goal: String(formData.get('learningGoal') ?? '').trim(),
+          guardian_name: String(formData.get('guardianName') ?? '').trim(),
+          guardian_email: String(formData.get('guardianEmail') ?? '').trim(),
+        };
         const { data, error } = await supabase.auth.signUp({
           email,
           password,
           options: {
-            data: { role, full_name: fullName },
+            data: { role, full_name: fullName, ...sharedMetadata, ...roleMetadata },
             emailRedirectTo: `${window.location.origin}/auth/callback`,
           },
         });
@@ -244,7 +529,34 @@ const currentRole = roleData[role] || roleData.genz;
         }
 
         if (!data.session) {
-          signupSuccess.textContent = 'Your account was created. Check your email to confirm your address before logging in.';
+          signupSuccess.textContent = 'Your account was created. Check your email to confirm your address. After logging in, you can add your photo from your dashboard.';
+          signupSuccess.classList.remove('hidden');
+          if (photoStatus && accountPhoto instanceof File && accountPhoto.size > 0) {
+            photoStatus.textContent = 'Your photo was not uploaded because email confirmation is still required. Please add it from your dashboard after confirming your email.';
+            photoStatus.className = 'mt-2 text-xs leading-5 text-amber-700';
+          }
+          return;
+        }
+
+        let photoUploadFailed = false;
+        if (accountPhoto instanceof File && accountPhoto.size > 0) {
+          try {
+            await uploadAccountPhoto(supabase, data.user.id, role, accountPhoto);
+            if (photoStatus) {
+              photoStatus.textContent = 'Photo uploaded privately to your account profile.';
+              photoStatus.className = 'mt-2 text-xs leading-5 text-emerald-700';
+            }
+          } catch (error) {
+            photoUploadFailed = true;
+            if (photoStatus) {
+              photoStatus.textContent = error instanceof Error ? error.message : 'Your photo could not be uploaded. You can try again from your account dashboard.';
+              photoStatus.className = 'mt-2 text-xs leading-5 text-red-700';
+            }
+          }
+        }
+
+        if (photoUploadFailed) {
+          signupSuccess.textContent = 'Your account details are saved. You can upload your photo from your dashboard.';
           signupSuccess.classList.remove('hidden');
           return;
         }
@@ -268,29 +580,6 @@ const currentRole = roleData[role] || roleData.genz;
       }
     });
 
-    document.querySelectorAll<HTMLButtonElement>('[data-oauth-provider]').forEach((button) => {
-      button.addEventListener('click', async () => {
-        const supabase = getAuthClient();
-        if (!supabase) return;
-
-        signupError?.classList.add('hidden');
-        button.disabled = true;
-        button.setAttribute('aria-busy', 'true');
-
-        try {
-          const { error } = await supabase.auth.signInWithOAuth({
-            provider: button.dataset.oauthProvider === 'google' ? 'google' : 'linkedin_oidc',
-            options: { redirectTo: `${window.location.origin}/auth/callback` },
-          });
-
-          if (error) throw error;
-        } catch (error) {
-          showSignupError(error instanceof Error ? error.message : 'Unable to start social sign-in. Please try again.');
-          button.disabled = false;
-          button.removeAttribute('aria-busy');
-        }
-      });
-    });
   </script>
   <PublicFooter />
 </Layout>

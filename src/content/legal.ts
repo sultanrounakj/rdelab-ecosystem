@@ -61,6 +61,7 @@ export const legalDocuments = {
         paragraphs: ['Depending on how you use Rdelab, we may collect:'],
         bullets: [
           'Contact and account details such as your name, email address, company, role, and information you submit in forms.',
+          'For student accounts, education and contact details such as phone and WhatsApp numbers, country, city, address, current class or grade, school, curriculum, and optional parent or guardian contact details. For business and vendor accounts, we may collect company details, project needs, services, experience, portfolio, and service regions. For Gen-Z accounts, we collect an age range, interests, and optional guardian details. A profile photo is optional for every account type.',
           'Project and support information, including requirements, messages, files, and communications you choose to send us.',
           'Technical and usage data such as device and browser details, pages visited, approximate diagnostic information, and security logs.',
           'Information needed to provide a feature you choose to use, such as messages submitted to an AI tool or documents submitted for processing.',
@@ -84,7 +85,7 @@ export const legalDocuments = {
       },
       {
         heading: 'Retention and security',
-        paragraphs: ['We retain information for as long as needed for the purposes described here, to provide services, resolve disputes, maintain required business records, and meet legal obligations. We use reasonable technical and organisational safeguards, but no online service can guarantee absolute security.'],
+        paragraphs: ['We retain information for as long as needed for the purposes described here, to provide services, resolve disputes, maintain required business records, and meet legal obligations. Account profile photos are stored in private account storage and are available only to the account holder and authorised staff. We use reasonable technical and organisational safeguards, but no online service can guarantee absolute security.'],
       },
       {
         heading: 'Your choices and privacy rights',
