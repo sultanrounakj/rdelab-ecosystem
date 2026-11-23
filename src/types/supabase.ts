@@ -277,6 +277,28 @@ type ScanHistoryRow = {
   status: 'started' | 'success' | 'error';
 };
 
+type SocialSettingsRow = {
+  user_id: string;
+  settings: Json;
+  updated_at: string;
+};
+
+type SocialConnectionRow = {
+  id: string;
+  follower_id: string;
+  followee_id: string;
+  status: 'pending' | 'accepted';
+  inner_circle: boolean;
+  muted_until: string | null;
+  created_at: string;
+};
+
+type SocialBlockRow = {
+  blocker_id: string;
+  blocked_id: string;
+  created_at: string;
+};
+
 export interface Database {
   public: {
     Tables: {
@@ -322,6 +344,21 @@ export interface Database {
         GenzProfileRow,
         Partial<GenzProfileRow> & Pick<GenzProfileRow, 'user_id' | 'phone' | 'country' | 'city' | 'age_range' | 'interests'>,
         Partial<GenzProfileRow>
+      >;
+      social_settings: TableDefinition<
+        SocialSettingsRow,
+        { user_id: string; settings?: Json; updated_at?: string },
+        Partial<SocialSettingsRow>
+      >;
+      social_connections: TableDefinition<
+        SocialConnectionRow,
+        Partial<SocialConnectionRow> & Pick<SocialConnectionRow, 'follower_id' | 'followee_id' | 'status'>,
+        Partial<SocialConnectionRow>
+      >;
+      social_blocks: TableDefinition<
+        SocialBlockRow,
+        Pick<SocialBlockRow, 'blocker_id' | 'blocked_id'> & Partial<Pick<SocialBlockRow, 'created_at'>>,
+        Partial<SocialBlockRow>
       >;
       projects: TableDefinition<
         ProjectRow,
@@ -533,6 +570,69 @@ export interface Database {
       };
       complete_seo_scan: {
         Args: { p_scan_id: string; p_status: 'success' | 'error' };
+        Returns: boolean;
+      };
+      search_social_profiles: {
+        Args: { search_text: string };
+        Returns: Array<{
+          user_id: string;
+          display_name: string;
+          handle: string | null;
+          avatar_url: string | null;
+        }>;
+      };
+      list_social_connections: {
+        Args: Record<PropertyKey, never>;
+        Returns: Array<{
+          id: string;
+          follower_id: string;
+          followee_id: string;
+          person_id: string;
+          direction: string;
+          status: string;
+          inner_circle: boolean;
+          muted_until: string | null;
+          is_mutual: boolean;
+          display_name: string;
+          handle: string | null;
+          avatar_url: string | null;
+        }>;
+      };
+      list_social_blocks: {
+        Args: Record<PropertyKey, never>;
+        Returns: Array<{
+          user_id: string;
+          display_name: string;
+          handle: string | null;
+          avatar_url: string | null;
+        }>;
+      };
+      follow_social_user: {
+        Args: { target_user_id: string };
+        Returns: string;
+      };
+      unfollow_social_user: {
+        Args: { target_user_id: string };
+        Returns: boolean;
+      };
+      respond_social_follow_request: {
+        Args: { requester_id: string; accept_request: boolean };
+        Returns: boolean;
+      };
+      set_social_connection_options: {
+        Args: {
+          target_user_id: string;
+          add_to_inner_circle: boolean;
+          mute_until: string | null;
+        };
+        Returns: boolean;
+      };
+      block_social_user: {
+        Args: { target_user_id: string };
+        Returns: boolean;
+      };
+      unblock_social_user: {
+        Args: { target_user_id: string };
         Returns: boolean;
       };
     };

@@ -12,9 +12,11 @@ const { role = 'genz', userName, userEmail, userInitial } = Astro.props;
 const menus = {
   genz: [
     { section: 'MAIN', items: [
-      { name: 'Flow', icon: '🏠', href: `/dashboard/${role}` },
-      { name: 'AI Mates', icon: '🤖', href: `/dashboard/${role}/ai-mates` },
-      { name: 'Fitness & Diet', icon: '🥗', href: `/dashboard/${role}/fitness` },
+      { name: 'Home', icon: '⌂', href: '/social' },
+      { name: 'Explore / Vibes', icon: '◉', href: '#vibe-bar' },
+      { name: 'Drops / Create', icon: '＋', href: '#drop-composer' },
+      { name: 'Alerts', icon: '◌', href: '#alerts' },
+      { name: 'Circle settings', icon: '◎', href: '/social/settings' },
     ]},
   ],
   student: [

@@ -28,7 +28,10 @@ export const POST: APIRoute = async ({ request, cookies, redirect }) => {
   }
 
   clearSupabaseAuthCookies(request.headers.get('cookie'), cookies);
-  const response = redirect('/login', 303);
+  const returnTo = new URL(request.url).searchParams.get('returnTo') === '/social/auth'
+    ? '/social/auth?mode=login&next=%2Fsocial'
+    : '/login';
+  const response = redirect(returnTo, 303);
   for (const [name, value] of Object.entries(responseHeaders)) {
     if (name.toLowerCase() !== 'set-cookie') response.headers.set(name, value);
   }
