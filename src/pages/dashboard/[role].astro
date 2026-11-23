@@ -391,75 +391,83 @@ const dateLabel = new Intl.DateTimeFormat('en-US', {
     <!-- 🕺 GEN-Z DASHBOARD -->
     <!-- ========================================== -->
     {userRole === 'genz' && (
-      <div id="social-experience" class="mx-auto grid min-h-full w-full max-w-[1200px] grid-cols-1 items-start gap-5 bg-gray-50 px-4 py-4 transition-colors duration-500 sm:px-6 md:grid-cols-[64px_minmax(0,1fr)] md:gap-6 md:py-7 xl:grid-cols-[250px_minmax(0,1fr)] xl:gap-8">
-        <aside class="sticky top-5 hidden h-[calc(100dvh-2.5rem)] flex-col md:flex" aria-label="Social navigation">
-          <div class="mb-8 flex justify-center xl:justify-start">
-            <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-brand-primary to-fuchsia-500 text-xl font-black text-white xl:hidden" aria-label="Rdelab">R</span>
-            <div class="hidden xl:block"><Logo size="sm" href="/social" /></div>
+      <div id="social-experience" data-active-vibe="All" class="vibe-canvas-bg mx-auto grid min-h-full w-full max-w-[900px] grid-cols-1 items-start gap-4 px-3 py-3 transition-colors duration-500 sm:px-6 md:grid-cols-[64px_minmax(0,700px)] md:justify-center md:gap-8 md:py-5">
+        <aside class="sticky top-20 hidden h-[calc(100dvh-6rem)] flex-col items-center md:flex" aria-label="Social navigation">
+          <div class="mb-8 flex justify-center">
+            <a href="/social" aria-label="Rdelab Social home" class="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-primary to-fuchsia-500 text-xl font-black text-white shadow-lg shadow-indigo-300/30">R</a>
           </div>
-          <nav class="flex-1 space-y-2" aria-label="Community">
-            <a href="/social" aria-current="page" class="flex items-center justify-center gap-4 rounded-xl bg-gray-100 px-3 py-3.5 text-gray-900 xl:justify-start">
-              <svg class="h-6 w-6 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1V10Z"></path></svg><span class="hidden text-sm font-bold xl:inline">Home</span>
+          <nav class="flex flex-1 flex-col items-center gap-2" aria-label="Community">
+            <a href="/social" aria-current="page" aria-label="Home" title="Home" class="rail-link group relative flex h-11 w-11 items-center justify-center rounded-2xl bg-indigo-100/80 text-indigo-700 transition hover:bg-indigo-100">
+              <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1V10Z"></path></svg><span class="rail-tooltip">Home</span>
             </a>
-            <a href="#vibe-bar" class="flex items-center justify-center gap-4 rounded-xl px-3 py-3.5 text-gray-700 transition hover:bg-gray-100 xl:justify-start">
-              <svg class="h-6 w-6 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path stroke-linecap="round" d="m20 20-4-4"></path></svg><span class="hidden text-sm xl:inline">Explore</span>
+            <a href="#vibe-bar" aria-label="Explore vibes" title="Explore vibes" class="rail-link group relative flex h-11 w-11 items-center justify-center rounded-2xl text-gray-600 transition hover:bg-white/75 hover:text-indigo-700">
+              <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path stroke-linecap="round" d="m20 20-4-4"></path></svg><span class="rail-tooltip">Explore</span>
             </a>
-            <a href="#drop-composer" class="flex items-center justify-center gap-4 rounded-xl px-3 py-3.5 text-gray-700 transition hover:bg-gray-100 xl:justify-start">
-              <svg class="h-6 w-6 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"></rect><path stroke-linecap="round" d="M12 8v8M8 12h8"></path></svg><span class="hidden text-sm xl:inline">Drops</span>
+            <a href="#drop-composer" aria-label="Create a Drop" title="Drops" class="rail-link group relative flex h-11 w-11 items-center justify-center rounded-2xl text-gray-600 transition hover:bg-white/75 hover:text-indigo-700">
+              <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"></rect><path stroke-linecap="round" d="M12 8v8M8 12h8"></path></svg><span class="rail-tooltip">Drops</span>
             </a>
-            <a href="#alerts" class="flex items-center justify-center gap-4 rounded-xl px-3 py-3.5 text-gray-700 transition hover:bg-gray-100 xl:justify-start">
-              <svg class="h-6 w-6 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4"></path></svg><span class="hidden text-sm xl:inline">Alerts</span>
+            <a href="#alerts" aria-label="Alerts" title="Alerts" class="rail-link group relative flex h-11 w-11 items-center justify-center rounded-2xl text-gray-600 transition hover:bg-white/75 hover:text-indigo-700">
+              <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4"></path></svg><span class="rail-tooltip">Alerts</span>
             </a>
-            <a href="/social/settings" class="flex items-center justify-center gap-4 rounded-xl px-3 py-3.5 text-gray-700 transition hover:bg-gray-100 xl:justify-start">
-              <svg class="h-6 w-6 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path stroke-linecap="round" stroke-linejoin="round" d="M4 21a8 8 0 0 1 16 0"></path></svg><span class="hidden text-sm xl:inline">Profile</span>
+            <a href="/social/settings" aria-label="Profile and settings" title="Profile" class="rail-link group relative flex h-11 w-11 items-center justify-center rounded-2xl text-gray-600 transition hover:bg-white/75 hover:text-indigo-700">
+              <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path stroke-linecap="round" stroke-linejoin="round" d="M4 21a8 8 0 0 1 16 0"></path></svg><span class="rail-tooltip">Profile</span>
             </a>
-            <p class="px-3 pb-1 pt-5 text-[10px] font-bold uppercase tracking-[0.18em] text-gray-400 xl:px-3">MY STUFF</p>
-            <a href="#snaps" data-locked-tab="true" data-lock-target="snaps" title="Snaps · locked" class="flex items-center justify-center gap-3 rounded-xl px-3 py-3.5 text-gray-700 transition hover:bg-gray-100 xl:justify-start">
+            <span class="my-2 h-px w-8 bg-indigo-200/80" aria-hidden="true"></span>
+            <a href="#snaps" data-locked-tab="true" data-lock-target="snaps" aria-label="Snaps · locked" title="Snaps · locked" class="rail-link group relative flex h-11 w-11 items-center justify-center rounded-2xl text-gray-600 transition hover:bg-white/75 hover:text-indigo-700">
               <svg class="h-6 w-6 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><path stroke-linecap="round" stroke-linejoin="round" d="m21 15-5-5L5 21"></path></svg>
-              <span class="hidden flex-1 text-sm xl:inline">Snaps</span><span class="text-xs" aria-label="Locked">🔒</span>
+              <span class="absolute bottom-1 right-1 text-[9px]" aria-hidden="true">🔒</span><span class="rail-tooltip">Snaps · locked</span>
             </a>
-            <a href="#clips" data-locked-tab="true" data-lock-target="clips" title="Clips · locked" class="flex items-center justify-center gap-3 rounded-xl px-3 py-3.5 text-gray-700 transition hover:bg-gray-100 xl:justify-start">
+            <a href="#clips" data-locked-tab="true" data-lock-target="clips" aria-label="Clips · locked" title="Clips · locked" class="rail-link group relative flex h-11 w-11 items-center justify-center rounded-2xl text-gray-600 transition hover:bg-white/75 hover:text-indigo-700">
               <svg class="h-6 w-6 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"></rect><path stroke-linecap="round" stroke-linejoin="round" d="m10 8 6 4-6 4V8Z"></path></svg>
-              <span class="hidden flex-1 text-sm xl:inline">Clips</span><span class="text-xs" aria-label="Locked">🔒</span>
+              <span class="absolute bottom-1 right-1 text-[9px]" aria-hidden="true">🔒</span><span class="rail-tooltip">Clips · locked</span>
             </a>
           </nav>
-          <a href="#drop-composer" class="mt-6 hidden rounded-full bg-brand-primary px-5 py-3 text-center text-sm font-bold text-white shadow-sm transition hover:bg-indigo-700 xl:block">Drop</a>
-          <a href="/social/settings" class="mt-5 flex items-center justify-center gap-3 rounded-xl p-2 text-gray-600 hover:bg-gray-100 xl:justify-start">
-            <span class="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-gradient-to-tr from-brand-primary to-fuchsia-500 text-sm font-bold text-white">
-              {genzAvatar ? <img src={genzAvatar} alt="" class="h-full w-full object-cover" /> : genzName.charAt(0).toUpperCase()}
-            </span>
-            <span class="hidden min-w-0 xl:block"><span class="block truncate text-sm font-bold text-gray-900">{genzName}</span><span class="block truncate text-xs text-gray-500">@{genzHandle}</span></span>
+          <a href="/social/settings" aria-label={`${genzName}'s profile`} title={`${genzName}'s profile`} class="rail-link group relative mt-5 flex h-11 w-11 items-center justify-center overflow-hidden rounded-full bg-gradient-to-tr from-brand-primary to-fuchsia-500 text-sm font-bold text-white">
+            {genzAvatar ? <img src={genzAvatar} alt="" class="h-full w-full object-cover" /> : genzName.charAt(0).toUpperCase()}
+            <span class="rail-tooltip">{genzName}</span>
           </a>
         </aside>
 
-        <section id="home" class="mx-auto w-full min-w-0 max-w-[980px] xl:mx-0">
-          <header class="mb-3 flex items-center justify-between border-b border-white/60 bg-white/75 px-2 py-3 backdrop-blur-xl md:hidden">
-            <Logo size="sm" href="/social" />
-            <button type="button" data-lock-target="panic" title="Panic Lock (Ctrl+Shift+L)" aria-label="Panic Lock (Ctrl+Shift+L)" class="flex h-9 w-9 items-center justify-center rounded-full bg-red-600 text-lg font-black text-white shadow-sm transition hover:bg-red-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-300">!</button>
+        <section id="home" class="mx-auto w-full min-w-0 max-w-[700px]">
+          <header class="sticky top-0 z-40 -mx-3 mb-3 flex items-center justify-between border-b border-white/70 bg-white/70 px-4 py-3 shadow-sm backdrop-blur-xl sm:-mx-6 sm:px-6">
+            <div class="flex items-center gap-3">
+              <Logo size="sm" href="/social" />
+              <span class="hidden h-5 w-px bg-indigo-200 sm:block" aria-hidden="true"></span>
+              <p class="hidden text-xs font-semibold tracking-wide text-gray-500 sm:block">Vibe Canvas</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button id="open-social-sidecar" type="button" aria-expanded="false" aria-controls="social-sidecar" aria-label="Open The Sidecar" title="The Sidecar" class="flex h-9 w-9 items-center justify-center rounded-xl border border-indigo-100 bg-white/70 text-gray-600 transition hover:border-indigo-200 hover:bg-white hover:text-indigo-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-300">
+                <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"></rect><path stroke-linecap="round" d="M15 4v16"></path><path stroke-linecap="round" stroke-linejoin="round" d="m18 9 2 3-2 3"></path></svg>
+              </button>
+              <button type="button" data-lock-target="panic" title="Panic Lock (Ctrl+Shift+L)" aria-label="Panic Lock (Ctrl+Shift+L)" class="flex h-9 w-9 items-center justify-center rounded-full bg-red-600 text-lg font-black text-white shadow-sm transition hover:bg-red-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-300">!</button>
+            </div>
           </header>
 
-          <section id="vibe-bar" class="sticky top-0 z-30 -mx-4 mb-4 border-b border-white/60 bg-white/75 px-4 py-3 shadow-sm backdrop-blur-xl sm:-mx-6 sm:px-6 xl:rounded-b-2xl" aria-labelledby="vibe-title">
-            <div class="mx-auto flex max-w-[980px] flex-wrap items-center gap-3">
-              <h2 id="vibe-title" class="shrink-0 text-xs font-extrabold uppercase tracking-[0.16em] text-gray-500">Vibe</h2>
-              <div class="flex min-w-0 flex-1 gap-2 overflow-x-auto pb-1" role="group" aria-label="Filter Drops by vibe">
+          <section id="vibe-bar" class="sticky top-[57px] z-30 -mx-3 mb-4 border-b border-white/60 bg-white/55 px-3 py-3 backdrop-blur-xl sm:-mx-6 sm:px-6" aria-labelledby="vibe-title">
+            <div class="mb-2 flex items-center justify-between px-1">
+              <h2 id="vibe-title" class="text-[10px] font-extrabold uppercase tracking-[0.2em] text-gray-500">Vibe capsules</h2>
+              <span class="text-[10px] font-medium text-gray-400">pick your frequency</span>
+            </div>
+            <div class="flex min-w-0 gap-2.5 overflow-x-auto px-1 pb-1" role="group" aria-label="Filter Drops by vibe">
               {[
-                { label: 'All', emoji: '✦' },
-                { label: 'Building', emoji: '🛠️' },
-                { label: 'Exam Grind', emoji: '📚' },
-                { label: 'Chill', emoji: '🌿' },
-                { label: 'Hot Take', emoji: '🔥' },
+                { label: 'All', emoji: '✦', style: 'from-slate-700 to-slate-900' },
+                { label: 'Building', emoji: '🛠️', style: 'from-blue-500 to-indigo-600' },
+                { label: 'Exam Grind', emoji: '📚', style: 'from-amber-400 to-orange-500' },
+                { label: 'Chill', emoji: '🌿', style: 'from-emerald-400 to-teal-600' },
+                { label: 'Hot Take', emoji: '🔥', style: 'from-rose-400 to-pink-600' },
+                { label: 'Late Night', emoji: '🌙', style: 'from-violet-500 to-purple-800' },
               ].map((vibe, index) => (
                 <button
                   type="button"
                   data-vibe-filter={vibe.label}
                   aria-pressed={index === 0 ? 'true' : 'false'}
-                  class:list={[
-                    'shrink-0 rounded-full border px-4 py-2 text-xs font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary/30',
-                    index === 0 ? 'border-gray-900 bg-gray-900 text-white shadow-sm' : 'border-gray-200/80 bg-white/70 text-gray-600 hover:bg-white',
-                  ]}
-                >{vibe.emoji} {vibe.label}</button>
+                  class:list={['vibe-capsule group relative flex h-20 w-[150px] shrink-0 items-end justify-between overflow-hidden rounded-2xl border border-white/50 bg-gradient-to-br p-3 text-left text-white shadow-md transition duration-200 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary/40', vibe.style]}
+                >
+                  <span class="absolute -right-4 -top-5 h-16 w-16 rounded-full bg-white/20 blur-xl transition group-hover:scale-125" aria-hidden="true"></span>
+                  <span class="relative flex h-8 w-8 items-center justify-center rounded-xl border border-white/20 bg-white/15 text-base backdrop-blur-sm" aria-hidden="true">{vibe.emoji}</span>
+                  <span class="relative max-w-[88px] text-xs font-extrabold leading-tight">{vibe.label}</span>
+                </button>
               ))}
-              </div>
             </div>
           </section>
 
@@ -478,13 +486,13 @@ const dateLabel = new Intl.DateTimeFormat('en-US', {
             )}
           </div>
 
-          <details id="profile" class="mb-3 overflow-hidden border-b border-gray-200 bg-white px-3 sm:rounded-xl sm:border xl:hidden">
-            <summary class="cursor-pointer list-none py-3 text-xs font-semibold text-gray-700">Profile settings · update photo</summary>
-            <div class="border-t border-gray-100 py-3">
-              <AccountPhotoUploadForm role="genz" />
-              <a href="/social/settings" class="mt-3 inline-block text-xs font-bold text-brand-primary">Settings &amp; Circle →</a>
-            </div>
-          </details>
+          <button id="open-drop-composer" type="button" class="launchpad mb-4 flex w-full items-center gap-3 rounded-2xl border border-white/80 bg-white/80 p-3 text-left shadow-lg shadow-indigo-950/5 backdrop-blur-md transition hover:bg-white sm:p-4">
+            <span class="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-gradient-to-tr from-brand-primary to-fuchsia-500 text-sm font-bold text-white">
+              {genzAvatar ? <img src={genzAvatar} alt="" class="h-full w-full object-cover" /> : genzName.charAt(0).toUpperCase()}
+            </span>
+            <span class="min-w-0 flex-1 rounded-full border border-gray-100 bg-gray-50/90 px-4 py-2.5 text-sm text-gray-400">Drop a thought into the stream…</span>
+            <span class="drop-it-button shrink-0 rounded-full bg-gradient-to-r from-indigo-600 to-fuchsia-600 px-4 py-2.5 text-xs font-extrabold text-white shadow-lg shadow-indigo-500/25">Drop it</span>
+          </button>
 
           <section id="drop-composer" class="fixed inset-0 z-[70] hidden items-center justify-center bg-slate-950/55 px-4 py-8 backdrop-blur-xl" role="dialog" aria-modal="true" aria-labelledby="composer-modal-title">
             <div class="w-full max-w-xl overflow-hidden rounded-3xl border border-white/60 bg-white/90 shadow-2xl backdrop-blur-xl">
@@ -524,7 +532,7 @@ const dateLabel = new Intl.DateTimeFormat('en-US', {
                     <button type="button" data-composer-mode="poll" aria-pressed="false" class="rounded-full px-3 py-1.5 text-[11px] font-semibold text-gray-500 hover:bg-gray-100">Poll</button>
                   </div>
                 </div>
-                <button type="submit" class="rounded-full bg-brand-primary px-5 py-2 text-xs font-bold text-white transition hover:bg-indigo-700">Drop</button>
+                <button type="submit" class="drop-it-button rounded-full bg-gradient-to-r from-indigo-600 to-fuchsia-600 px-5 py-2.5 text-xs font-extrabold text-white shadow-lg shadow-indigo-500/25">Drop it</button>
               </div>
                 <p data-composer-feedback class="mt-2 hidden text-xs leading-5 text-emerald-700" role="status"></p>
               </form>
@@ -538,9 +546,9 @@ const dateLabel = new Intl.DateTimeFormat('en-US', {
             </div>
           )}
 
-          <div id="drop-feed" class="grid grid-cols-1 gap-3 pb-36 sm:grid-cols-2 xl:grid-cols-3" style="grid-auto-rows: minmax(180px, auto)">
+          <div id="drop-feed" class="flex flex-col gap-4 pb-36">
             {feedState === 'empty' && (
-              <section data-feed-empty class="rounded-2xl border border-dashed border-gray-300 bg-white/90 px-5 py-8 text-center sm:col-span-2 sm:py-10 xl:col-span-3">
+              <section data-feed-empty class="rounded-3xl border border-dashed border-indigo-200 bg-white/65 px-5 py-8 text-center backdrop-blur-md sm:py-10">
                 <span class="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-50 text-2xl" aria-hidden="true">✦</span>
                 <h2 class="mt-4 text-lg font-extrabold text-brand-text">Quiet here. For now.</h2>
                 <p class="mx-auto mt-1 max-w-sm text-sm leading-6 text-gray-500">Be the first to share a thought, start a poll, or set the vibe for your circle.</p>
@@ -556,13 +564,12 @@ const dateLabel = new Intl.DateTimeFormat('en-US', {
                 data-drop-card
                 data-drop-category={post.category}
                 class:list={[
-                  'min-w-0 overflow-hidden rounded-2xl border border-gray-200/80 bg-white/90 backdrop-blur-xl',
-                  post.pollOptions || index % 4 === 1 ? 'sm:col-span-2 xl:col-span-2' : '',
-                  index % 4 === 2 ? 'sm:row-span-2' : '',
+                  'thought-bubble min-w-0 overflow-hidden rounded-[1.65rem] border border-indigo-200/70 bg-white/70 backdrop-blur-md',
+                  index % 2 === 1 ? 'sm:ml-8' : 'sm:mr-8',
                 ]}
               >
                 <div class="flex items-center gap-3 px-4 pb-3 pt-4">
-                  <div class="relative flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-gradient-to-tr from-brand-primary to-fuchsia-500 text-sm font-bold text-white">
+                  <div class="relative flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-gradient-to-tr from-brand-primary to-fuchsia-500 text-xs font-bold text-white">
                     <span aria-hidden="true">{post.author.charAt(0).toUpperCase()}</span>
                     {post.avatar && <img src={post.avatar} class="absolute inset-0 h-full w-full object-cover" alt="" loading="lazy" decoding="async" />}
                   </div>
@@ -575,7 +582,7 @@ const dateLabel = new Intl.DateTimeFormat('en-US', {
                 <div class="px-4 pb-4">
                   {post.pollOptions ? (
                     <>
-                      <h2 class="text-sm font-bold leading-6 text-gray-900">{post.title}</h2>
+                      <h2 class="text-base font-extrabold leading-7 text-gray-900 sm:text-lg">{post.title}</h2>
                       <div class="mt-3 space-y-2" data-poll-options>
                         {post.pollOptions.map((option) => (
                           <button type="button" data-poll-option data-votes={option.votes} class="relative flex w-full items-center justify-between gap-3 overflow-hidden rounded-xl border border-gray-200 px-3 py-2.5 text-left text-xs font-semibold text-gray-700 transition hover:border-brand-primary/50 hover:bg-indigo-50/40">
@@ -589,8 +596,8 @@ const dateLabel = new Intl.DateTimeFormat('en-US', {
                     </>
                   ) : (
                     <>
-                      <h2 class="text-sm font-bold leading-6 text-gray-900">{post.title}</h2>
-                      {post.excerpt && <p class="mt-1 whitespace-pre-wrap text-sm leading-6 text-gray-700">{post.excerpt}</p>}
+                      <h2 class="text-base font-extrabold leading-7 text-gray-900 sm:text-lg">{post.title}</h2>
+                      {post.excerpt && <p class="mt-2 whitespace-pre-wrap text-sm leading-7 text-gray-700 sm:text-[15px]">{post.excerpt}</p>}
                     </>
                   )}
                   <div class="mt-3 flex items-center gap-4 border-t border-gray-100 pt-3">
@@ -616,7 +623,7 @@ const dateLabel = new Intl.DateTimeFormat('en-US', {
                 </div>
               </article>
             ))}
-            <section data-filter-empty hidden class="rounded-2xl border border-dashed border-gray-300 bg-white/80 px-5 py-10 text-center sm:col-span-2 xl:col-span-3">
+            <section data-filter-empty hidden class="rounded-3xl border border-dashed border-indigo-200 bg-white/65 px-5 py-10 text-center backdrop-blur-md">
               <p class="text-sm font-bold text-gray-800">No Drops in this vibe yet.</p>
               <p class="mt-1 text-xs text-gray-500">Pick another vibe or start a new Drop.</p>
             </section>
@@ -629,8 +636,17 @@ const dateLabel = new Intl.DateTimeFormat('en-US', {
           </section>
         </section>
 
-        <div hidden aria-hidden="true">
-          <section class="rounded-xl border border-gray-200 bg-white p-4">
+        <button id="social-sidecar-backdrop" type="button" class="fixed inset-0 z-[80] hidden bg-slate-950/25 backdrop-blur-sm" aria-label="Close The Sidecar"></button>
+        <aside id="social-sidecar" aria-hidden="true" inert class="fixed inset-y-0 right-0 z-[90] flex w-[min(100vw,390px)] translate-x-full flex-col border-l border-white/60 bg-white/80 shadow-2xl shadow-indigo-950/20 backdrop-blur-2xl transition-transform duration-300">
+          <header class="flex items-center justify-between border-b border-indigo-100/80 px-5 py-4">
+            <div>
+              <p class="text-[10px] font-extrabold uppercase tracking-[0.2em] text-indigo-500">The Sidecar</p>
+              <h2 class="mt-1 text-lg font-extrabold text-gray-900">Your people, nearby.</h2>
+            </div>
+            <button id="close-social-sidecar" type="button" class="flex h-9 w-9 items-center justify-center rounded-full text-xl text-gray-500 transition hover:bg-white hover:text-gray-900" aria-label="Close The Sidecar">×</button>
+          </header>
+          <div class="flex-1 space-y-4 overflow-y-auto p-4">
+          <section class="rounded-2xl border border-white/80 bg-white/75 p-4 shadow-sm">
             <div class="flex items-center gap-3">
               <span class="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full bg-gradient-to-tr from-brand-primary to-fuchsia-500 text-base font-bold text-white">
                 {genzAvatar ? <img src={genzAvatar} alt="" class="h-full w-full object-cover" /> : genzName.charAt(0).toUpperCase()}
@@ -639,8 +655,7 @@ const dateLabel = new Intl.DateTimeFormat('en-US', {
                 <p class="truncate text-sm font-bold text-gray-900">{genzName}</p>
                 <p class="truncate text-xs text-gray-500">@{genzHandle}</p>
               </div>
-              <button type="button" class="text-xs font-bold text-brand-primary" title="Account switching is not available yet">Switch</button>
-              <button type="button" data-lock-target="panic" title="Panic Lock (Ctrl+Shift+L)" aria-label="Panic Lock (Ctrl+Shift+L)" class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-red-600 text-base font-black text-white shadow-sm transition hover:bg-red-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-300">!</button>
+              <a href="/social/settings" class="text-xs font-bold text-brand-primary">Settings</a>
             </div>
             <details class="mt-4 border-t border-gray-100 pt-3">
               <summary class="cursor-pointer list-none text-xs font-semibold text-gray-600">Update profile photo</summary>
@@ -648,10 +663,15 @@ const dateLabel = new Intl.DateTimeFormat('en-US', {
             </details>
           </section>
 
-          <section class="overflow-hidden rounded-xl border border-gray-200 bg-white">
+          <nav class="grid grid-cols-2 gap-2" aria-label="Private spaces">
+            <a href="#snaps" data-locked-tab="true" data-lock-target="snaps" class="flex items-center gap-2 rounded-xl border border-indigo-100 bg-white/70 px-3 py-3 text-xs font-bold text-gray-700 transition hover:border-indigo-200 hover:bg-white"><span aria-hidden="true">▧</span> Snaps <span class="ml-auto" aria-hidden="true">🔒</span></a>
+            <a href="#clips" data-locked-tab="true" data-lock-target="clips" class="flex items-center gap-2 rounded-xl border border-indigo-100 bg-white/70 px-3 py-3 text-xs font-bold text-gray-700 transition hover:border-indigo-200 hover:bg-white"><span aria-hidden="true">▷</span> Clips <span class="ml-auto" aria-hidden="true">🔒</span></a>
+          </nav>
+
+          <section class="overflow-hidden rounded-2xl border border-white/80 bg-white/75 shadow-sm">
             <div class="flex items-center justify-between px-4 pb-1 pt-4">
               <p class="text-xs font-bold text-gray-500">Your AI Mate</p>
-              <a href="/dashboard/genz/ai-mates" class="text-xs font-bold text-brand-primary">Open</a>
+              <button type="button" data-open-social-ai-from-sidecar class="text-xs font-bold text-brand-primary">Chat</button>
             </div>
             <div class="flex items-center gap-3 px-4 py-3">
               <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gradient-to-tr from-fuchsia-500 to-brand-primary text-sm font-bold text-white">{aiMateName.charAt(0)}</span>
@@ -690,6 +710,9 @@ const dateLabel = new Intl.DateTimeFormat('en-US', {
                 const composerLauncher = document.querySelector<HTMLButtonElement>('#open-drop-composer');
                 const aiMatePanel = document.querySelector<HTMLElement>('#social-ai-panel');
                 const aiMateLauncher = document.querySelector<HTMLButtonElement>('#open-social-ai');
+                const sidecar = document.querySelector<HTMLElement>('#social-sidecar');
+                const sidecarBackdrop = document.querySelector<HTMLButtonElement>('#social-sidecar-backdrop');
+                const sidecarLauncher = document.querySelector<HTMLButtonElement>('#open-social-sidecar');
                 let activeVibeFilter = 'All';
                 const lockedTabView = document.querySelector<HTMLElement>('#locked-tab-view');
                 const lockedTabTitle = document.querySelector<HTMLElement>('#locked-tab-title');
@@ -717,11 +740,12 @@ const dateLabel = new Intl.DateTimeFormat('en-US', {
                 });
 
                 const vibeBackgrounds: Record<string, string> = {
-                  All: 'bg-gray-50',
+                  All: 'bg-transparent',
                   Building: 'bg-indigo-50',
                   'Exam Grind': 'bg-amber-50',
                   Chill: 'bg-green-50',
                   'Hot Take': 'bg-rose-50',
+                  'Late Night': 'bg-violet-50',
                 };
                 const allVibeBackgrounds = Object.values(vibeBackgrounds);
 
@@ -745,11 +769,12 @@ const dateLabel = new Intl.DateTimeFormat('en-US', {
                   if (socialExperience) {
                     socialExperience.classList.remove(...allVibeBackgrounds);
                     socialExperience.classList.add(vibeBackgrounds[vibe] ?? vibeBackgrounds.All);
+                    socialExperience.dataset.activeVibe = vibe;
                   }
                   document.querySelectorAll<HTMLButtonElement>('[data-vibe-filter]').forEach((button) => {
                     const selected = button.dataset.vibeFilter === vibe;
                     button.setAttribute('aria-pressed', String(selected));
-                    button.className = `shrink-0 rounded-full border px-4 py-2 text-xs font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary/30 ${selected ? 'border-gray-900 bg-gray-900 text-white shadow-sm' : 'border-gray-200/80 bg-white/70 text-gray-600 hover:bg-white'}`;
+                    button.classList.toggle('is-active', selected);
                   });
                   if (vibe !== 'All') setComposerVibe(vibe);
                 }
@@ -770,6 +795,28 @@ const dateLabel = new Intl.DateTimeFormat('en-US', {
                   composerLauncher?.focus();
                 }
 
+                function openSidecar() {
+                  if (!sidecar || !sidecarBackdrop) return;
+                  sidecar.classList.remove('translate-x-full');
+                  sidecar.classList.add('translate-x-0');
+                  sidecar.inert = false;
+                  sidecar.setAttribute('aria-hidden', 'false');
+                  sidecarBackdrop.classList.remove('hidden');
+                  sidecarLauncher?.setAttribute('aria-expanded', 'true');
+                  document.querySelector<HTMLButtonElement>('#close-social-sidecar')?.focus();
+                }
+
+                function closeSidecar() {
+                  if (!sidecar || !sidecarBackdrop) return;
+                  sidecar.classList.add('translate-x-full');
+                  sidecar.classList.remove('translate-x-0');
+                  sidecar.inert = true;
+                  sidecar.setAttribute('aria-hidden', 'true');
+                  sidecarBackdrop.classList.add('hidden');
+                  sidecarLauncher?.setAttribute('aria-expanded', 'false');
+                  sidecarLauncher?.focus();
+                }
+
                 composerLauncher?.addEventListener('click', openComposer);
                 document.querySelector<HTMLButtonElement>('#close-drop-composer')?.addEventListener('click', closeComposer);
                 composerModal?.addEventListener('click', (event) => {
@@ -786,6 +833,15 @@ const dateLabel = new Intl.DateTimeFormat('en-US', {
                 document.querySelectorAll<HTMLButtonElement>('[data-vibe-filter]').forEach((button) => {
                   button.addEventListener('click', () => applyVibeFilter(button.dataset.vibeFilter ?? 'All'));
                 });
+                sidecarLauncher?.addEventListener('click', openSidecar);
+                document.querySelector<HTMLButtonElement>('#close-social-sidecar')?.addEventListener('click', closeSidecar);
+                sidecarBackdrop?.addEventListener('click', closeSidecar);
+                document.querySelector<HTMLButtonElement>('[data-open-social-ai-from-sidecar]')?.addEventListener('click', () => {
+                  closeSidecar();
+                  aiMatePanel?.classList.remove('hidden');
+                  aiMatePanel?.classList.add('flex');
+                  document.querySelector<HTMLButtonElement>('#close-social-ai')?.focus();
+                });
                 document.querySelector<HTMLButtonElement>('#open-social-ai')?.addEventListener('click', () => {
                   aiMatePanel?.classList.remove('hidden');
                   aiMatePanel?.classList.add('flex');
@@ -799,6 +855,7 @@ const dateLabel = new Intl.DateTimeFormat('en-US', {
                 document.addEventListener('keydown', (event) => {
                   if (event.key !== 'Escape') return;
                   if (composerModal && !composerModal.classList.contains('hidden')) closeComposer();
+                  if (sidecar && !sidecar.inert) closeSidecar();
                   if (aiMatePanel && !aiMatePanel.classList.contains('hidden')) {
                     aiMatePanel.classList.add('hidden');
                     aiMatePanel.classList.remove('flex');
@@ -822,8 +879,7 @@ const dateLabel = new Intl.DateTimeFormat('en-US', {
                   card.dataset.dropCard = '';
                   card.dataset.dropCategory = vibe;
                   card.id = `post-local-${Date.now()}`;
-                  card.className = 'min-w-0 overflow-hidden rounded-2xl border border-gray-200/80 bg-white/90 backdrop-blur-xl';
-                  if (pollOptions.length > 0) card.classList.add('sm:col-span-2', 'xl:col-span-2');
+                  card.className = 'thought-bubble min-w-0 overflow-hidden rounded-[1.65rem] border border-indigo-200/70 bg-white/70 backdrop-blur-md';
 
                   const header = makeTextElement('div', 'flex items-center gap-3 px-4 pb-3 pt-4', '');
                   header.append(makeTextElement('span', 'flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-tr from-brand-primary to-fuchsia-500 text-sm font-bold text-white', author.charAt(0).toUpperCase()));
@@ -1063,7 +1119,7 @@ const dateLabel = new Intl.DateTimeFormat('en-US', {
             <a href="/dashboard/genz/ai-mates" class="block border-t border-gray-100 px-4 py-3 text-center text-xs font-bold text-brand-primary hover:bg-indigo-50/50">{aiChatHistory.length > 0 ? 'Continue chatting' : 'Say hello'} →</a>
           </section>
 
-          <section class="rounded-xl border border-gray-200 bg-white p-4">
+          <section class="rounded-2xl border border-white/80 bg-white/75 p-4 shadow-sm">
             <div class="flex items-center justify-between">
               <h2 class="text-sm font-bold text-gray-500">Suggested for you</h2>
               <a href="/social/settings" class="text-xs font-semibold text-gray-900">See all</a>
@@ -1088,12 +1144,9 @@ const dateLabel = new Intl.DateTimeFormat('en-US', {
             </nav>
             <p class="mt-2">© {new Date().getFullYear()} Rdelab</p>
           </footer>
-        </div>
+          </div>
+        </aside>
       </div>
-      <button id="open-drop-composer" type="button" class="fixed bottom-20 left-1/2 z-40 flex max-w-[calc(100vw-9rem)] -translate-x-1/2 items-center gap-3 whitespace-nowrap rounded-full border border-white/70 bg-white/80 px-5 py-3 text-sm font-bold text-gray-700 shadow-xl shadow-indigo-950/10 backdrop-blur-xl transition hover:bg-white md:bottom-6 md:max-w-none">
-        <span class="flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-br from-brand-primary to-fuchsia-500 text-white" aria-hidden="true">＋</span>
-        <span class="truncate">Drop a thought...</span>
-      </button>
 
       <section id="social-ai-panel" class="fixed bottom-36 right-3 z-50 hidden max-h-[min(70dvh,520px)] w-[calc(100vw-1.5rem)] flex-col overflow-hidden rounded-3xl border border-white/60 bg-white/80 shadow-2xl shadow-indigo-950/15 backdrop-blur-xl sm:right-6 sm:w-[380px] md:bottom-24" aria-labelledby="social-ai-title">
         <header class="flex items-center justify-between border-b border-gray-200/70 px-4 py-3">
@@ -1127,8 +1180,86 @@ const dateLabel = new Intl.DateTimeFormat('en-US', {
       <button id="open-social-ai" type="button" class="fixed bottom-20 right-4 z-40 flex h-14 w-14 items-center justify-center rounded-full border border-white/50 bg-gradient-to-br from-brand-primary/90 to-fuchsia-500/90 text-white shadow-xl shadow-indigo-900/20 backdrop-blur-xl transition hover:scale-105 md:bottom-6 md:right-6" aria-label={`Open chat with ${aiMateName}`} title="Your AI Mate">
         <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8v.5Z"></path></svg>
       </button>
-      <button type="button" data-lock-target="panic" title="Panic Lock (Ctrl+Shift+L)" aria-label="Panic Lock (Ctrl+Shift+L)" class="fixed right-4 top-3 z-40 hidden h-9 w-9 items-center justify-center rounded-full bg-red-600 text-lg font-black text-white shadow-sm transition hover:bg-red-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-300 md:flex">!</button>
     )}
+    <style is:global>
+      #social-experience {
+        --vibe-rgb: 99, 102, 241;
+        background-color: rgba(var(--vibe-rgb), 0.06);
+        background-image:
+          radial-gradient(ellipse at 10% 5%, rgba(var(--vibe-rgb), 0.18), transparent 46%),
+          radial-gradient(ellipse at 90% 85%, rgba(217, 70, 239, 0.10), transparent 42%),
+          linear-gradient(135deg, #eef2ff 0%, #ffffff 52%, #faf5ff 100%);
+        background-size: 150% 150%;
+        animation: vibe-canvas-drift 28s ease-in-out infinite alternate;
+      }
+
+      #social-experience[data-active-vibe="Building"] { --vibe-rgb: 59, 130, 246; }
+      #social-experience[data-active-vibe="Exam Grind"] { --vibe-rgb: 245, 158, 11; }
+      #social-experience[data-active-vibe="Chill"] { --vibe-rgb: 16, 185, 129; }
+      #social-experience[data-active-vibe="Hot Take"] { --vibe-rgb: 244, 63, 94; }
+      #social-experience[data-active-vibe="Late Night"] { --vibe-rgb: 139, 92, 246; }
+
+      .rail-tooltip {
+        position: absolute;
+        left: calc(100% + 0.75rem);
+        z-index: 20;
+        white-space: nowrap;
+        border-radius: 0.5rem;
+        background: rgb(15 23 42 / 95%);
+        padding: 0.4rem 0.65rem;
+        color: white;
+        font-size: 0.7rem;
+        font-weight: 700;
+        opacity: 0;
+        pointer-events: none;
+        transform: translateX(-0.2rem);
+        transition: opacity 140ms ease, transform 140ms ease;
+      }
+
+      .rail-link:hover .rail-tooltip,
+      .rail-link:focus-visible .rail-tooltip {
+        opacity: 1;
+        transform: translateX(0);
+      }
+
+      .vibe-capsule.is-active {
+        outline: 2px solid rgb(255 255 255 / 90%);
+        outline-offset: 2px;
+        box-shadow: 0 10px 28px rgba(var(--vibe-rgb), 0.34);
+        transform: translateY(-2px) scale(1.025);
+      }
+
+      .thought-bubble {
+        border-color: rgba(var(--vibe-rgb), 0.22);
+        box-shadow: 0 12px 34px rgba(var(--vibe-rgb), 0.07);
+      }
+
+      .launchpad:focus-visible {
+        outline: 2px solid rgba(var(--vibe-rgb), 0.65);
+        outline-offset: 3px;
+      }
+
+      .drop-it-button {
+        animation: drop-it-glow 2.8s ease-in-out infinite;
+      }
+
+      @keyframes vibe-canvas-drift {
+        from { background-position: 0% 0%; }
+        to { background-position: 100% 100%; }
+      }
+
+      @keyframes drop-it-glow {
+        0%, 100% { box-shadow: 0 5px 16px rgba(99, 102, 241, 0.2); }
+        50% { box-shadow: 0 7px 24px rgba(217, 70, 239, 0.38); }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        #social-experience,
+        .drop-it-button {
+          animation: none;
+        }
+      }
+    </style>
 
     <!-- ========================================== -->
     <!-- Student dashboard -->
