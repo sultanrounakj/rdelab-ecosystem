@@ -32,5 +32,17 @@
 /disclaimer.html /disclaimer 301
 /refund-policy.html /refund-policy 301
 /gdpr-dpdp.html /gdpr-dpdp 301
+# Routes from the previous sitemap and careers site.
+/careers/jobs.html /careers/jobs 301
+/careers/scholarships.html /careers/scholarships 301
+/careers/exams.html /careers/exams 301
+/careers/admissions.html /careers/admissions 301
+/careers/job-detail.html /careers/job-detail 301
+/careers/scholarship-detail.html /careers/scholarship-detail 301
+/careers/institution-detail.html /careers/institution-detail 301
+/tools/voice-agent/ /tools/ai-voice-agent 301
+/tools/lead-extractor/ /tools/b2b-lead-extractor 301
+/tools/pricing-calculator/ /tools 301
+/tools/review-engine/ /tools 301
 # Legacy nested pages not listed above fall back to the main site.
 /*.html / 301

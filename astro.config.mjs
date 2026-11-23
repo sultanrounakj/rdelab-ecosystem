@@ -21,6 +21,7 @@ export default defineConfig({
     preact(),
     sitemap({
       filter: (page) => !nonIndexablePath.test(new URL(page).pathname),
+      customSitemaps: ['https://rdelab.in/sitemaps/sitemap_1.xml'],
       serialize(item) {
         if (new URL(item.url).pathname === '/seo-site-explorer') {
           return { ...item, changefreq: 'weekly', priority: 0.9 };

@@ -145,6 +145,9 @@ if (!supabase) {
                     <div class="min-w-0 flex-1">
                       <p class="text-xs font-bold uppercase tracking-wider text-brand-primary">{institution.type || 'Institution'}</p>
                       <h3 class="mt-1 text-lg font-extrabold leading-snug text-brand-text">{institution.name}</h3>
+                      <a href={`/careers/institutions/${encodeURIComponent(institution.id)}`} class="mt-2 inline-flex text-sm font-bold text-brand-primary hover:underline">
+                        View institution profile →
+                      </a>
                       <p class="mt-2 flex items-center gap-2 text-sm text-gray-500">
                         <svg class="h-4 w-4 shrink-0 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 21s7-4.5 7-11a7 7 0 10-14 0c0 6.5 7 11 7 11z"></path>

@@ -1,7 +1,6 @@
 ---
 import Layout from '../../layouts/Layout.astro';
 import Logo from '../../components/Logo.astro';
-import PublicFooter from '../../components/PublicFooter.astro';
 import PublicNav from '../../components/PublicNav.astro';
 import AccountPhotoUpload from '../../components/AccountPhotoUpload.astro';
 
@@ -49,10 +48,10 @@ const fieldClass = 'w-full rounded-xl border border-gray-300 bg-white px-4 py-3.
   noindex={true}
 >
   <PublicNav />
-  <main class="min-h-screen flex bg-brand-bg pt-20">
+  <main class="fixed inset-x-0 bottom-0 top-20 flex overflow-hidden bg-brand-bg">
     
     <!-- LEFT SIDE: Premium Branding & Value Proposition -->
-    <div class="hidden lg:flex flex-col justify-between w-1/2 p-16 bg-[#0A0A0A] text-white relative overflow-hidden">
+    <div class="relative hidden min-h-0 w-1/2 flex-col justify-between overflow-hidden bg-[#0A0A0A] p-16 text-white lg:flex">
       <!-- Subtle Background Gradient -->
       <div class="absolute top-0 right-0 w-[500px] h-[500px] bg-brand-primary/20 rounded-full blur-[120px] pointer-events-none"></div>
       <div class="absolute bottom-0 left-0 w-[500px] h-[500px] bg-brand-secondary/20 rounded-full blur-[120px] pointer-events-none"></div>
@@ -97,8 +96,8 @@ const fieldClass = 'w-full rounded-xl border border-gray-300 bg-white px-4 py-3.
     </div>
 
     <!-- RIGHT SIDE: Premium Form -->
-    <div class="flex-1 flex items-center justify-center p-6 lg:p-12 relative z-10">
-      <div class="w-full max-w-2xl">
+    <div class="relative z-10 min-h-0 flex-1 overflow-y-auto overscroll-contain">
+      <div class="mx-auto w-full max-w-2xl px-6 py-8 lg:px-12 lg:py-12">
         
         <!-- Mobile Logo -->
                 <!-- Mobile Logo -->
@@ -347,8 +346,12 @@ const fieldClass = 'w-full rounded-xl border border-gray-300 bg-white px-4 py-3.
             </fieldset>
           )}
 
-          <AccountPhotoUpload />
-          <p class="text-xs leading-5 text-gray-500">Photo upload is optional and private. If you are under the age of majority where you live, please provide guardian details and get their permission before creating an account.</p>
+          {role !== 'client' && role !== 'vendor' && (
+            <>
+              <AccountPhotoUpload />
+              <p class="text-xs leading-5 text-gray-500">Photo upload is optional and private. If you are under the age of majority where you live, please provide guardian details and get their permission before creating an account.</p>
+            </>
+          )}
           <label class="flex items-start gap-2.5 rounded-xl border border-gray-200 bg-white p-4 text-xs leading-relaxed text-gray-600">
             <input type="checkbox" name="profileDataConsent" required class="mt-1 rounded border-gray-300 text-brand-primary focus:ring-brand-primary" />
             <span>I confirm these details are accurate and, where required, my parent/guardian has reviewed and agreed to the information being used to create and manage this account.</span>
@@ -581,5 +584,4 @@ const fieldClass = 'w-full rounded-xl border border-gray-300 bg-white px-4 py-3.
     });
 
   </script>
-  <PublicFooter />
 </Layout>
