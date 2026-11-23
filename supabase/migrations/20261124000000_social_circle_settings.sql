@@ -127,6 +127,7 @@ as $$
   join auth.users u on u.id = p.id
   where p.role = 'genz'
     and p.id <> (select auth.uid())
+    and (select public.is_genz_social_member())
     and length(btrim(coalesce(search_text, ''))) between 2 and 80
     and (
       strpos(lower(coalesce(p.full_name, '')), lower(btrim(search_text))) > 0
