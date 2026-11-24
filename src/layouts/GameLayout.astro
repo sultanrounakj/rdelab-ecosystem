@@ -1,0 +1,429 @@
+---
+import '../styles/global.css';
+
+export interface Props {
+  title?: string;
+  description?: string;
+  playerId?: string | null;
+}
+
+const {
+  title = 'Brain Tycoon Arcade',
+  description = 'A daily dose of strategy, pattern play, and playful brain training.',
+  playerId = Astro.locals.user?.id ?? '',
+} = Astro.props;
+---
+
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#090b14" />
+    <meta name="description" content={description} />
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>{title} | Rdelab Games</title>
+  </head>
+  <body
+    class="min-h-screen overflow-x-hidden bg-[#090b14] font-sans text-slate-100 antialiased selection:bg-fuchsia-300/30"
+    data-game-player-id={playerId ?? ''}
+  >
+    <div class="game-atmosphere pointer-events-none fixed inset-0 z-0" aria-hidden="true"></div>
+    <div class="relative z-10 min-h-screen">
+      <header class="sticky top-0 z-30 border-b border-white/[0.08] bg-[#090b14]/85 px-3 py-3 shadow-[0_12px_40px_rgba(0,0,0,0.22)] backdrop-blur-2xl sm:px-6">
+        <div class="mx-auto grid max-w-7xl grid-cols-2 gap-3 lg:grid-cols-[minmax(140px,1fr)_auto_minmax(200px,1.15fr)_auto_auto_auto] lg:items-center lg:gap-4">
+          <a href="/games" class="group flex min-w-0 items-center gap-3" aria-label="Brain Tycoon Arcade home">
+            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-cyan-200/20 bg-gradient-to-br from-cyan-300/20 to-indigo-400/10 text-cyan-100 shadow-[inset_0_1px_0_rgba(255,255,255,0.16)] transition group-active:scale-[0.97]" aria-hidden="true">
+              <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path stroke-linecap="round" stroke-linejoin="round" d="M9 4.5a3 3 0 0 0-5.7 1.3A3.5 3.5 0 0 0 4 12.5a3 3 0 0 0 4.7 3.2A3 3 0 0 0 12 18V6a3 3 0 0 0-3-1.5ZM15 4.5a3 3 0 0 1 5.7 1.3A3.5 3.5 0 0 1 20 12.5a3 3 0 0 1-4.7 3.2A3 3 0 0 1 12 18V6a3 3 0 0 1 3-1.5Z"></path><path stroke-linecap="round" d="M8 9h1m6 0h1M8 13h1m6 0h1"></path></svg>
+            </span>
+            <span class="min-w-0">
+              <span class="block truncate text-[10px] font-black uppercase tracking-[0.2em] text-cyan-200/75">Rdelab // Play</span>
+              <span class="block truncate text-sm font-extrabold tracking-tight text-white sm:text-base">Brain Tycoon</span>
+            </span>
+          </a>
+
+          <a href="/tycoon" class="col-span-1 flex min-h-10 items-center justify-center gap-2 rounded-xl border border-fuchsia-200/15 bg-fuchsia-200/[0.05] px-3 text-xs font-extrabold text-fuchsia-100 transition hover:border-fuchsia-200/35 hover:bg-fuchsia-200/[0.09] active:scale-[0.97] lg:col-span-1" aria-current={Astro.url.pathname === '/tycoon' ? 'page' : undefined}>
+            <span aria-hidden="true">⌂</span><span>TycoonHQ</span>
+          </a>
+
+          <section class="col-span-2 flex min-w-0 items-center gap-3 rounded-xl border border-white/[0.08] bg-white/[0.035] px-3 py-2 lg:col-span-1" aria-label="Rank and experience">
+            <span class="flex h-9 shrink-0 items-center gap-1.5 rounded-lg border border-cyan-300/20 bg-cyan-300/[0.08] px-2.5 text-[10px] font-extrabold uppercase tracking-wide text-cyan-100">
+              <svg class="h-3.5 w-3.5 text-cyan-300" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 2 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 8.6l6.2-.9L12 2Z"></path></svg>
+              <span data-game-rank>Novice</span>
+            </span>
+            <div class="min-w-0 flex-1">
+              <div class="mb-1 flex items-center justify-between gap-2 text-[10px] font-semibold text-slate-400">
+                <span>Experience</span>
+                <span data-game-xp-label>0 / 300 XP</span>
+              </div>
+              <div class="h-1.5 overflow-hidden rounded-full bg-white/10">
+                <span data-game-xp-bar class="block h-full w-0 rounded-full bg-gradient-to-r from-cyan-300 via-sky-400 to-violet-400 transition-[width] duration-500"></span>
+              </div>
+            </div>
+          </section>
+
+          <div class="col-span-2 flex items-center justify-between gap-2 lg:col-span-1 lg:justify-start">
+            <div data-game-gem-counter class="relative flex min-w-0 items-center gap-2 rounded-xl border border-fuchsia-200/15 bg-fuchsia-300/[0.07] px-3 py-2 shadow-[inset_0_1px_0_rgba(255,255,255,0.07)] transition">
+              <svg class="h-5 w-5 shrink-0 text-fuchsia-200 drop-shadow-[0_0_8px_rgba(232,121,249,0.7)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path stroke-linejoin="round" d="m12 2 8 6-8 14L4 8l8-6Z"></path><path stroke-linejoin="round" d="m4 8 8 1.5L20 8M12 2l-2 7.5L12 22l2-12.5L12 2Z"></path></svg>
+              <span class="min-w-0">
+                <span class="block text-[9px] font-bold uppercase tracking-[0.16em] text-fuchsia-100/60">Gems</span>
+                <span data-game-gems class="block text-sm font-black tabular-nums text-white" aria-live="polite">—</span>
+              </span>
+              <span data-game-gem-delta aria-hidden="true" class="pointer-events-none absolute -right-2 -top-3"></span>
+              <span data-game-gem-sparkle aria-hidden="true" class="pointer-events-none absolute -right-1 -top-1 hidden text-xs text-fuchsia-100">✦</span>
+            </div>
+            <button type="button" data-open-gem-modal class="flex shrink-0 items-center gap-1.5 rounded-xl border border-fuchsia-200/25 bg-gradient-to-r from-fuchsia-500/15 to-indigo-400/10 px-3 py-2 text-xs font-extrabold text-fuchsia-100 transition hover:border-fuchsia-200/45 hover:from-fuchsia-500/25 active:scale-[0.97]" aria-haspopup="dialog">
+              <span class="text-base leading-none" aria-hidden="true">＋</span><span class="hidden sm:inline">Get Gems</span><span class="sm:hidden">Gems</span>
+            </button>
+          </div>
+
+          <div class="flex items-center justify-end gap-2 lg:contents">
+            <span class="flex items-center gap-2 rounded-xl border border-amber-200/15 bg-amber-200/[0.06] px-3 py-2 text-[10px] font-bold text-amber-100/90" title="Daily challenge seed">
+              <span class="h-1.5 w-1.5 animate-pulse rounded-full bg-amber-300" aria-hidden="true"></span>
+              <span class="hidden sm:inline">DAILY SEED</span>
+              <time data-daily-seed datetime="" class="tabular-nums">—</time>
+            </span>
+            <button id="game-sound-toggle" type="button" class="flex h-10 items-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-3 text-xs font-bold text-slate-300 transition hover:border-white/20 hover:bg-white/[0.08] active:scale-[0.97]" aria-label="Mute game sounds" aria-pressed="false" title="Mute game sounds">
+              <span data-sound-icon aria-hidden="true">♫</span>
+              <span data-sound-label class="hidden sm:inline">Sound on</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <main class="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 sm:py-12">
+        <slot />
+      </main>
+    </div>
+
+    <section id="game-gem-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#03040a]/75 px-4 py-6 backdrop-blur-md" role="dialog" aria-modal="true" aria-labelledby="gem-modal-title" aria-describedby="gem-modal-copy" aria-hidden="true">
+      <button type="button" data-close-gem-modal class="absolute inset-0 cursor-default" tabindex="-1" aria-label="Close Gems shop"></button>
+      <div class="relative z-10 max-h-full w-full max-w-xl overflow-y-auto rounded-3xl border border-white/15 bg-[#111421]/95 p-5 shadow-[0_32px_120px_rgba(0,0,0,0.65)] backdrop-blur-2xl sm:p-7">
+        <header class="flex items-start justify-between gap-4">
+          <div>
+            <p class="text-[10px] font-extrabold uppercase tracking-[0.22em] text-fuchsia-200/80">Economy // Gem vault</p>
+            <h2 id="gem-modal-title" class="mt-2 text-2xl font-black tracking-tight text-white">Quick top-up</h2>
+            <p id="gem-modal-copy" class="mt-2 max-w-md text-sm leading-6 text-slate-400">Choose a transparent Gem pack to keep your lab moving.</p>
+          </div>
+          <button type="button" data-close-gem-modal class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/[0.04] text-lg text-slate-400 transition hover:bg-white/10 hover:text-white" aria-label="Close Gems shop">×</button>
+        </header>
+
+        <div class="mt-5 grid grid-cols-3 gap-2 rounded-2xl border border-white/[0.08] bg-black/20 p-3 text-center sm:gap-4 sm:p-4">
+          <div><span class="block text-[9px] font-bold uppercase tracking-wider text-slate-500">Required</span><strong data-gem-required class="mt-1 block text-base font-black tabular-nums text-white">0</strong></div>
+          <div><span class="block text-[9px] font-bold uppercase tracking-wider text-slate-500">You have</span><strong data-gem-current class="mt-1 block text-base font-black tabular-nums text-cyan-100">0</strong></div>
+          <div><span class="block text-[9px] font-bold uppercase tracking-wider text-slate-500">Need</span><strong data-gem-deficit class="mt-1 block text-base font-black tabular-nums text-rose-200">0</strong></div>
+        </div>
+
+        <div class="mt-5 grid gap-3 sm:grid-cols-3" aria-label="Gem packs">
+          <button type="button" data-gem-pack="150" data-pack-price="49" class="rounded-2xl border border-white/10 bg-white/[0.035] p-4 text-left transition hover:border-fuchsia-200/35 hover:bg-fuchsia-200/[0.06] active:scale-[0.97]">
+            <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-500">Starter</span>
+            <strong class="mt-2 block text-lg font-black text-white">150 <span class="text-xs text-fuchsia-200">Gems</span></strong>
+            <span class="mt-1 block text-sm font-bold text-slate-300">₹49</span>
+            <span class="mt-4 block text-[10px] font-extrabold uppercase tracking-wide text-fuchsia-200">Select pack →</span>
+          </button>
+          <button type="button" data-gem-pack="500" data-pack-price="149" class="relative rounded-2xl border border-fuchsia-200/35 bg-gradient-to-b from-fuchsia-300/[0.1] to-indigo-300/[0.04] p-4 text-left shadow-[0_0_28px_rgba(217,70,239,0.08)] transition hover:border-fuchsia-100/60 active:scale-[0.97]">
+            <span class="absolute -right-1.5 -top-2 rounded-full bg-gradient-to-r from-fuchsia-500 to-indigo-500 px-2.5 py-1 text-[9px] font-black uppercase tracking-wide text-white shadow-lg">Popular</span>
+            <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Power pack</span>
+            <strong class="mt-2 block text-lg font-black text-white">500 <span class="text-xs text-fuchsia-200">Gems</span></strong>
+            <span class="mt-1 block text-sm font-bold text-slate-200">₹149</span>
+            <span class="mt-4 block text-[10px] font-extrabold uppercase tracking-wide text-fuchsia-100">Select pack →</span>
+          </button>
+          <button type="button" data-gem-pack="1200" data-pack-price="299" class="rounded-2xl border border-white/10 bg-white/[0.035] p-4 text-left transition hover:border-fuchsia-200/35 hover:bg-fuchsia-200/[0.06] active:scale-[0.97]">
+            <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-500">Deep focus</span>
+            <strong class="mt-2 block text-lg font-black text-white">1200 <span class="text-xs text-fuchsia-200">Gems</span></strong>
+            <span class="mt-1 block text-sm font-bold text-slate-300">₹299</span>
+            <span class="mt-4 block text-[10px] font-extrabold uppercase tracking-wide text-fuchsia-200">Select pack →</span>
+          </button>
+        </div>
+        <p data-gem-shop-status class="mt-4 min-h-5 text-xs leading-5 text-slate-400" role="status" aria-live="polite"></p>
+        <p class="mt-2 text-[10px] leading-5 text-slate-500">Continue to the store to complete a secure Razorpay checkout. Gems have no cash value and cannot be transferred or cashed out.</p>
+        <a href="/store" class="mt-3 inline-flex text-xs font-extrabold text-fuchsia-200 underline decoration-fuchsia-200/30 underline-offset-4 hover:text-fuchsia-100">View Pro Pass and purchase details →</a>
+      </div>
+    </section>
+
+    <div id="game-toast-region" class="pointer-events-none fixed right-4 top-20 z-[60] flex w-[min(22rem,calc(100vw-2rem))] flex-col gap-2" aria-live="polite" aria-atomic="false"></div>
+
+    <script>
+      import {
+        getDailySeed,
+        getRankProgress,
+        getState,
+        spendGems,
+        subscribe,
+      } from '../scripts/economyStore.js';
+      import { initializeCloudSync } from '../scripts/cloudSync.js';
+      import {
+        isMuted,
+        playClick,
+        playErrorPulse,
+        playGemClink,
+        playRankUp,
+        setMuted,
+      } from '../scripts/soundEngine.js';
+
+      const body = document.body;
+      const playerId = body.dataset.gamePlayerId || undefined;
+      const gemValue = document.querySelector<HTMLElement>('[data-game-gems]');
+      const rankValue = document.querySelector<HTMLElement>('[data-game-rank]');
+      const xpLabel = document.querySelector<HTMLElement>('[data-game-xp-label]');
+      const xpBar = document.querySelector<HTMLElement>('[data-game-xp-bar]');
+      const gemCounter = document.querySelector<HTMLElement>('[data-game-gem-counter]');
+      const deltaHost = document.querySelector<HTMLElement>('[data-game-gem-delta]');
+      const sparkle = document.querySelector<HTMLElement>('[data-game-gem-sparkle]');
+      const gemModal = document.querySelector<HTMLElement>('#game-gem-modal');
+      const gemModalCopy = document.querySelector<HTMLElement>('#gem-modal-copy');
+      const gemRequired = document.querySelector<HTMLElement>('[data-gem-required]');
+      const gemCurrent = document.querySelector<HTMLElement>('[data-gem-current]');
+      const gemDeficit = document.querySelector<HTMLElement>('[data-gem-deficit]');
+      const gemShopStatus = document.querySelector<HTMLElement>('[data-gem-shop-status]');
+      const soundToggle = document.querySelector<HTMLButtonElement>('#game-sound-toggle');
+      const toastRegion = document.querySelector<HTMLElement>('#game-toast-region');
+      const numberFormat = new Intl.NumberFormat('en-IN');
+      let modalReturnFocus: HTMLElement | null = null;
+      let toastId = 0;
+
+      function showToast(title, detail = '', tone = 'normal') {
+        if (!toastRegion) return;
+        const toast = document.createElement('div');
+        toast.className = `game-toast pointer-events-auto rounded-2xl border px-4 py-3 shadow-xl backdrop-blur-xl ${tone === 'error' ? 'border-rose-300/20 bg-rose-950/85 text-rose-100' : tone === 'success' ? 'border-emerald-300/20 bg-emerald-950/85 text-emerald-100' : 'border-white/10 bg-slate-900/90 text-slate-100'}`;
+        const heading = document.createElement('p');
+        heading.className = 'text-sm font-extrabold';
+        heading.textContent = title;
+        toast.append(heading);
+        if (detail) {
+          const description = document.createElement('p');
+          description.className = 'mt-1 text-xs leading-5 opacity-75';
+          description.textContent = detail;
+          toast.append(description);
+        }
+        toast.dataset.toastId = String(++toastId);
+        toastRegion.append(toast);
+        window.setTimeout(() => {
+          toast.classList.add('is-leaving');
+          toast.addEventListener('transitionend', () => toast.remove(), { once: true });
+          window.setTimeout(() => toast.remove(), 350);
+        }, 3600);
+      }
+
+      function renderEconomy(state) {
+        if (!state) return;
+        if (gemValue) gemValue.textContent = numberFormat.format(state.gems);
+        if (rankValue) rankValue.textContent = state.rank;
+        const progress = getRankProgress();
+        if (xpLabel) {
+          xpLabel.textContent = progress.nextRank
+            ? `${numberFormat.format(progress.currentXP)} / ${numberFormat.format(progress.nextRankXP ?? 0)} XP`
+            : `${numberFormat.format(progress.currentXP)} XP · MAX`;
+        }
+        if (xpBar) xpBar.style.width = `${progress.progress}%`;
+      }
+
+      function updateDailySeed() {
+        const seed = document.querySelector<HTMLTimeElement>('[data-daily-seed]');
+        if (!seed) return;
+        const value = getDailySeed();
+        seed.dateTime = value;
+        seed.textContent = value;
+      }
+
+      function renderSoundToggle() {
+        if (!soundToggle) return;
+        const muted = isMuted();
+        soundToggle.setAttribute('aria-pressed', String(muted));
+        soundToggle.setAttribute('aria-label', muted ? 'Unmute game sounds' : 'Mute game sounds');
+        soundToggle.title = muted ? 'Unmute game sounds' : 'Mute game sounds';
+        const label = soundToggle.querySelector<HTMLElement>('[data-sound-label]');
+        if (label) label.textContent = muted ? 'Sound off' : 'Sound on';
+        const icon = soundToggle.querySelector<HTMLElement>('[data-sound-icon]');
+        if (icon) icon.textContent = muted ? '×♫' : '♫';
+      }
+
+      function openGemShop({ requiredGems = 0, currentGems = getState()?.gems ?? 0, label = '' } = {}) {
+        if (!gemModal || !gemRequired || !gemCurrent || !gemDeficit || !gemModalCopy) return;
+        const deficit = Math.max(0, requiredGems - currentGems);
+        gemRequired.textContent = numberFormat.format(requiredGems);
+        gemCurrent.textContent = numberFormat.format(currentGems);
+        gemDeficit.textContent = numberFormat.format(deficit);
+        gemModalCopy.textContent = deficit > 0
+          ? `${label ? `${label} needs ` : 'This action needs '}${numberFormat.format(requiredGems)} Gems. You’re short by exactly ${numberFormat.format(deficit)}.`
+          : 'Choose a transparent Gem pack to keep your lab moving.';
+        if (gemShopStatus) {
+          gemShopStatus.textContent = deficit > 0
+            ? `You need ${numberFormat.format(deficit)} more ${deficit === 1 ? 'Gem' : 'Gems'} to continue.`
+            : '';
+        }
+        modalReturnFocus = document.activeElement;
+        gemModal.classList.remove('hidden');
+        gemModal.classList.add('flex');
+        gemModal.setAttribute('aria-hidden', 'false');
+        document.querySelector<HTMLButtonElement>('[data-close-gem-modal]')?.focus();
+      }
+
+      function closeGemShop() {
+        if (!gemModal) return;
+        gemModal.classList.add('hidden');
+        gemModal.classList.remove('flex');
+        gemModal.setAttribute('aria-hidden', 'true');
+        modalReturnFocus?.focus();
+      }
+
+      function showGemDelta(delta, label) {
+        if (!deltaHost || !delta || !gemCounter) return;
+        const badge = document.createElement('span');
+        badge.className = `game-gem-delta absolute right-0 top-0 whitespace-nowrap rounded-full px-2 py-1 text-[10px] font-black shadow-lg ${delta > 0 ? 'bg-emerald-300 text-emerald-950' : 'bg-rose-300 text-rose-950'}`;
+        badge.textContent = `${delta > 0 ? '+' : '−'}${numberFormat.format(Math.abs(delta))}`;
+        badge.title = label || '';
+        deltaHost.replaceChildren(badge);
+        sparkle?.classList.remove('hidden');
+        gemCounter.classList.add('gem-pulse');
+        badge.addEventListener('animationend', () => badge.remove(), { once: true });
+        window.setTimeout(() => {
+          sparkle?.classList.add('hidden');
+          gemCounter.classList.remove('gem-pulse');
+        }, 900);
+      }
+
+      document.querySelectorAll<HTMLButtonElement>('[data-spend-gems]').forEach((button) => {
+        button.disabled = true;
+      });
+      subscribe(renderEconomy);
+      updateDailySeed();
+      renderSoundToggle();
+
+      window.addEventListener('economy:transaction', (event) => {
+        const transaction = (event as CustomEvent<{ delta: number; label?: string }>).detail;
+        showGemDelta(transaction.delta, transaction.label);
+        if (transaction.delta > 0) playGemClink();
+      });
+      window.addEventListener('economy:welcome-bonus', (event) => {
+        const bonus = (event as CustomEvent<{ gems?: number }>).detail?.gems ?? 0;
+        showToast('Welcome to the lab!', `Your ${numberFormat.format(bonus)} free Gems are ready.`, 'success');
+      });
+      window.addEventListener('economy:insufficient-gems', (event) => {
+        const detail = (event as CustomEvent<{ requiredGems: number; currentGems: number; label: string }>).detail;
+        playErrorPulse();
+        openGemShop({
+          requiredGems: detail.requiredGems,
+          currentGems: detail.currentGems,
+          label: detail.label,
+        });
+      });
+      window.addEventListener('economy:rank-up', (event) => {
+        const detail = (event as CustomEvent<{ rank: string }>).detail;
+        playRankUp();
+        showToast(`Rank up: ${detail.rank}`, 'A new level of the lab is yours.', 'success');
+      });
+      window.addEventListener('economy:sync-error', () => {
+        showToast('Progress is saved on this device', 'Cloud sync is unavailable right now.', 'error');
+      });
+
+      document.querySelectorAll<HTMLButtonElement>('[data-open-gem-modal]').forEach((button) => {
+        button.addEventListener('click', () => {
+          playClick();
+          const gems = getState()?.gems ?? 0;
+          openGemShop({ currentGems: gems });
+          modalReturnFocus = button;
+        });
+      });
+      document.querySelectorAll<HTMLButtonElement>('[data-close-gem-modal]').forEach((button) => {
+        button.addEventListener('click', closeGemShop);
+      });
+      document.querySelectorAll<HTMLButtonElement>('[data-gem-pack]').forEach((button) => {
+        button.addEventListener('click', () => {
+          playClick();
+          const gems = Number(button.dataset.gemPack);
+          if (![150, 500, 1200].includes(gems)) {
+            if (gemShopStatus) gemShopStatus.textContent = 'This Gem pack is not available.';
+            return;
+          }
+          window.location.assign(`/store?product=gems_${gems}`);
+        });
+      });
+      soundToggle?.addEventListener('click', () => {
+        playClick();
+        setMuted(!isMuted());
+        renderSoundToggle();
+      });
+      document.addEventListener('click', (event) => {
+        if (!(event.target instanceof Element)) return;
+        const action = event.target.closest<HTMLButtonElement>('[data-spend-gems]');
+        if (!action) return;
+        playClick();
+        const cost = Number(action.dataset.spendGems);
+        if (!Number.isSafeInteger(cost) || cost <= 0) {
+          showToast('This upgrade is unavailable', 'The Gem cost is not configured correctly.', 'error');
+          return;
+        }
+        if (spendGems(cost, action.dataset.gemLabel || action.textContent?.trim() || 'Game action')) {
+          playGemClink();
+          showToast('Upgrade unlocked', `${numberFormat.format(cost)} Gems spent.`, 'success');
+        }
+      });
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && gemModal && !gemModal.classList.contains('hidden')) closeGemShop();
+      });
+      window.setInterval(updateDailySeed, 60_000);
+
+      try {
+        await initializeCloudSync(playerId);
+        document.querySelectorAll<HTMLButtonElement>('[data-spend-gems]').forEach((button) => {
+          button.disabled = false;
+        });
+      } catch (error) {
+        console.error('Game economy could not initialize.', error);
+        showToast('Game progress could not load', error instanceof Error ? error.message : 'Refresh and try again.', 'error');
+      }
+    </script>
+  </body>
+</html>
+
+<style is:global>
+  .game-atmosphere {
+    background:
+      radial-gradient(ellipse at 12% 0%, rgba(35, 122, 184, 0.18), transparent 38%),
+      radial-gradient(ellipse at 88% 18%, rgba(129, 59, 169, 0.16), transparent 34%),
+      radial-gradient(ellipse at 50% 100%, rgba(21, 64, 107, 0.16), transparent 46%),
+      #090b14;
+  }
+
+  .game-toast {
+    animation: game-toast-in 180ms ease-out both;
+    transition: opacity 180ms ease, transform 180ms ease;
+  }
+
+  .game-toast.is-leaving {
+    opacity: 0;
+    transform: translateX(0.75rem);
+  }
+
+  .game-gem-delta {
+    animation: game-gem-float 850ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .gem-pulse {
+    animation: game-gem-pulse 650ms ease-out;
+  }
+
+  @keyframes game-toast-in {
+    from { opacity: 0; transform: translateY(-0.5rem) scale(0.98); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  @keyframes game-gem-float {
+    0% { opacity: 0; transform: translateY(0.35rem) scale(0.85); }
+    25% { opacity: 1; }
+    100% { opacity: 0; transform: translateY(-1.5rem) scale(1); }
+  }
+
+  @keyframes game-gem-pulse {
+    45% { box-shadow: 0 0 26px rgba(232, 121, 249, 0.5); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .game-toast,
+    .game-gem-delta,
+    .gem-pulse {
+      animation: none;
+    }
+  }
+</style>

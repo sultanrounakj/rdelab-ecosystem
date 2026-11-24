@@ -548,6 +548,149 @@ export interface Database {
         Partial<AgreementRow>
       >;
       scan_history: TableDefinition<ScanHistoryRow, never, never>;
+      player_profiles: TableDefinition<
+        {
+          user_id: string;
+          username: string | null;
+          gems_balance: number;
+          gems_spent_total: number;
+          xp_total: number;
+          rank_tier: string;
+          streak_days: number;
+          last_streak_date: string | null;
+          is_pro_pass: boolean;
+          pro_expires_at: string | null;
+          adaptive_state: Json;
+          updated_at: string;
+        },
+        {
+          user_id: string;
+          username?: string | null;
+          xp_total?: number;
+          rank_tier?: string;
+          streak_days?: number;
+          last_streak_date?: string | null;
+          adaptive_state?: Json;
+          updated_at?: string;
+        },
+        Partial<{
+          user_id: string;
+          username: string | null;
+          xp_total: number;
+          rank_tier: string;
+          streak_days: number;
+          last_streak_date: string | null;
+          adaptive_state: Json;
+          updated_at: string;
+        }>
+      >;
+      campus_wings: TableDefinition<
+        {
+          id: string;
+          user_id: string;
+          wing_key: string;
+          level: number;
+          build_ends_at: string | null;
+          updated_at: string;
+        },
+        {
+          id?: string;
+          user_id: string;
+          wing_key: string;
+          level?: number;
+          build_ends_at?: string | null;
+          updated_at?: string;
+        },
+        Partial<{
+          id: string;
+          user_id: string;
+          wing_key: string;
+          level: number;
+          build_ends_at: string | null;
+          updated_at: string;
+        }>
+      >;
+      game_progress: TableDefinition<
+        {
+          id: string;
+          user_id: string;
+          game_slug: string;
+          best_score: number;
+          highest_level: number;
+          last_daily_seed: string | null;
+          stats: Json;
+          updated_at: string;
+        },
+        {
+          id?: string;
+          user_id: string;
+          game_slug: string;
+          best_score?: number;
+          highest_level?: number;
+          last_daily_seed?: string | null;
+          stats?: Json;
+          updated_at?: string;
+        },
+        Partial<{
+          id: string;
+          user_id: string;
+          game_slug: string;
+          best_score: number;
+          highest_level: number;
+          last_daily_seed: string | null;
+          stats: Json;
+          updated_at: string;
+        }>
+      >;
+      gem_ledger: TableDefinition<
+        {
+          id: string;
+          user_id: string;
+          delta_gems: number;
+          balance_after: number;
+          reason: string;
+          reference_id: string;
+          created_at: string;
+        },
+        never,
+        never
+      >;
+      razorpay_payment_receipts: TableDefinition<
+        {
+          payment_id: string;
+          user_id: string;
+          order_id: string | null;
+          subscription_id: string | null;
+          product_id: string;
+          amount_paise: number;
+          settled_at: string;
+        },
+        never,
+        never
+      >;
+      global_payment_receipts: TableDefinition<
+        {
+          transaction_id: string;
+          user_id: string;
+          product_id: string;
+          amount_usd_cents: number;
+          currency: string;
+          subscription_id: string | null;
+          settled_at: string;
+        },
+        never,
+        never
+      >;
+      global_subscription_owners: TableDefinition<
+        {
+          subscription_id: string;
+          user_id: string;
+          variant_id: string;
+          created_at: string;
+        },
+        never,
+        never
+      >;
     };
     Views: { [_ in never]: never };
     Functions: {
@@ -634,6 +777,59 @@ export interface Database {
       unblock_social_user: {
         Args: { target_user_id: string };
         Returns: boolean;
+      };
+      apply_gem_delta: {
+        Args: {
+          p_delta: number;
+          p_reason: string;
+          p_reference_id: string;
+          p_user_id?: string | null;
+        };
+        Returns: Array<{
+          balance_after: number;
+          gems_spent_total: number;
+          applied: boolean;
+        }>;
+      };
+      settle_razorpay_payment: {
+        Args: {
+          p_user_id: string;
+          p_payment_id: string;
+          p_order_id: string | null;
+          p_subscription_id: string | null;
+          p_product_id: string;
+          p_amount_paise: number;
+        };
+        Returns: Array<{
+          applied: boolean;
+          credited_gems: number;
+          gems_balance: number;
+          pro_expires_at: string | null;
+        }>;
+      };
+      register_global_subscription: {
+        Args: {
+          p_subscription_id: string;
+          p_user_id: string;
+          p_variant_id: string;
+        };
+        Returns: undefined;
+      };
+      settle_global_payment: {
+        Args: {
+          p_transaction_id: string;
+          p_user_id: string;
+          p_product_id: string;
+          p_amount_usd_cents: number;
+          p_currency: string;
+          p_subscription_id?: string | null;
+        };
+        Returns: Array<{
+          applied: boolean;
+          credited_gems: number;
+          gems_balance: number;
+          pro_expires_at: string | null;
+        }>;
       };
     };
     Enums: { [_ in never]: never };

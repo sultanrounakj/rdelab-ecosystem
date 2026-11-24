@@ -1,4 +1,4 @@
-const effectiveDate = 'November 21, 2026';
+const effectiveDate = 'November 24, 2026';
 
 export const legalDocuments = {
   'gdpr-dpdp': {
@@ -65,6 +65,14 @@ export const legalDocuments = {
           'Project and support information, including requirements, messages, files, and communications you choose to send us.',
           'Technical and usage data such as device and browser details, pages visited, approximate diagnostic information, and security logs.',
           'Information needed to provide a feature you choose to use, such as messages submitted to an AI tool or documents submitted for processing.',
+          'For Brain Tycoon and its games, gameplay progress such as puzzle levels, high scores, streaks, booster use, campus upgrades, and transaction status.',
+        ],
+      },
+      {
+        heading: 'Local storage, accounts, and cloud progress',
+        paragraphs: [
+          'Brain Tycoon can save guest progress and preferences in browser local storage on your device. This may include game progress, virtual Gem balance, selected store currency, sound preferences, and similar settings. Clearing browser storage can remove guest progress.',
+          'If you create an account or sign in, account and game progress may be synchronized to our Supabase-hosted database so it is available across sessions and devices. Account creation is optional for browsing, but purchases require an authenticated account so we can credit the correct player.',
         ],
       },
       {
@@ -73,7 +81,7 @@ export const legalDocuments = {
       },
       {
         heading: 'Cookies and analytics',
-        paragraphs: ['Our site may use essential cookies for authentication, security, and session continuity, as well as preference or analytics technologies. Google Analytics may be used to understand aggregate site usage. If AdSense is enabled, Google may use cookies or similar signals to deliver and measure ads in accordance with your choices and applicable requirements. Ads on editorial pages are identified as advertisements and do not determine our editorial content. You can manage cookies through your browser; disabling essential cookies may prevent sign-in or other features from working.'],
+        paragraphs: ['Our site may use essential cookies for authentication, security, and session continuity, as well as preference or analytics technologies. Product telemetry may include feature usage, game outcomes, performance diagnostics, and error reports to help us operate and improve the experience. Google Analytics may be used to understand aggregate site usage. If AdSense is enabled, Google may use cookies or similar signals to deliver and measure ads in accordance with your choices and applicable requirements. Ads on editorial pages are identified as advertisements and do not determine our editorial content. You can manage cookies through your browser; disabling essential cookies may prevent sign-in or other features from working.'],
       },
       {
         heading: 'Service providers and sharing',
@@ -84,12 +92,19 @@ export const legalDocuments = {
         paragraphs: ['If you use an AI feature, the text or files you submit may be sent to the model provider needed to produce the result. Do not submit passwords, payment-card data, confidential client information, or other sensitive information unless the specific feature expressly supports it. AI output can be inaccurate and should be reviewed before you rely on it.'],
       },
       {
+        heading: 'Payments and payment metadata',
+        paragraphs: [
+          'When you buy Gems or a Pro Pass, checkout is handled by the payment provider selected for your region, such as Razorpay or Lemon Squeezy. The provider may process payment credentials, billing details, tax information, and transaction data under its own privacy terms. We receive limited payment metadata needed to confirm and support a transaction, such as provider transaction or order IDs, product, amount, currency, payment status, and applicable tax totals.',
+          'We do not receive or store raw payment-card or UPI credentials on our servers. Do not email payment credentials to us. Contact the payment provider for its privacy practices and payment-method controls.',
+        ],
+      },
+      {
         heading: 'Retention and security',
         paragraphs: ['We retain information for as long as needed for the purposes described here, to provide services, resolve disputes, maintain required business records, and meet legal obligations. Account profile photos are stored in private account storage and are available only to the account holder and authorised staff. We use reasonable technical and organisational safeguards, but no online service can guarantee absolute security.'],
       },
       {
         heading: 'Your choices and privacy rights',
-        paragraphs: ['Depending on applicable law, you may request access to, correction of, or deletion of your personal information, withdraw consent, object to certain processing, or raise a privacy grievance. Contact hello@rdelab.in. We may need to verify your identity and may retain information where the law permits or requires it.'],
+        paragraphs: ['Depending on applicable law, you may request access to, correction of, or deletion of your personal information, withdraw consent, object to certain processing, or raise a privacy grievance. Contact hello@rdelab.in or support@rdelab.in. For an account deletion request, identify the account email and service; do not include passwords or payment credentials. We may need to verify your identity and may retain transaction, security, or other information where the law permits or requires it.'],
       },
       {
         heading: 'Children, changes, and contact',
@@ -101,14 +116,35 @@ export const legalDocuments = {
     ],
   },
   terms: {
-    title: 'Terms & Conditions',
-    description: 'Terms for using Rdelab websites, accounts, products, and software services.',
+    title: 'Terms of Service',
+    description: 'Terms for using Rdelab websites, accounts, Brain Tycoon, and other products and services.',
     effectiveDate,
     intro: 'These terms apply to your access to Rdelab websites and products. A signed proposal, statement of work, or product-specific agreement may add to or replace terms for that engagement.',
     sections: [
       {
         heading: 'Acceptance and eligibility',
         paragraphs: ['By using our website or creating an account, you agree to these terms and our Privacy Policy. You must be legally able to enter into a contract. If you use a service on behalf of an organisation, you confirm that you are authorised to bind it.'],
+      },
+      {
+        heading: 'Brain Tycoon entertainment experience',
+        paragraphs: [
+          'Brain Tycoon, TycoonHQ, and the arcade games are an entertainment and logic-puzzle experience with virtual campus progression. They are provided for recreation; they are not financial, investment, gambling, educational accreditation, or real-world campus services.',
+          'Scores, ranks, streaks, upgrades, and game rewards are in-app progress only. We do not promise that virtual progress or game outcomes have value outside the service.',
+        ],
+      },
+      {
+        heading: 'Gems and virtual items',
+        paragraphs: [
+          'Gems are non-transferable, non-redeemable virtual utility items used only for in-game boosters, timers, and virtual campus upgrades. Gems have zero cash or monetary value, cannot be sold, exchanged, gifted, or transferred between users, and cannot be withdrawn or cashed out. No peer-to-peer transfer or redemption mechanism is offered.',
+          'A Gems balance is not a bank, stored-value, or payment account. Purchases do not create ownership of cash or an entitlement to a cash-equivalent refund, except where mandatory law or the Refund & Cancellation Policy requires otherwise. Do not buy Gems as an investment or for resale.',
+        ],
+      },
+      {
+        heading: 'Purchases and recurring Pro Pass',
+        paragraphs: [
+          'Paid Gem packs and Pro Pass are optional digital products. Prices and currency are shown in the store before checkout; applicable taxes may be calculated by the payment provider. Purchases are credited to the authenticated account after provider confirmation and our server-side settlement.',
+          'Pro Pass is a recurring monthly subscription billed by the payment provider until cancelled. Use the subscription-management link supplied by the provider, or email support@rdelab.in if you cannot access it. Cancellation stops future renewals; access ordinarily continues until the end of the already-paid period. Refunds, failed payments, and duplicate charges are handled under the Refund & Cancellation Policy and applicable law.',
+        ],
       },
       {
         heading: 'Accounts and security',
@@ -136,13 +172,13 @@ export const legalDocuments = {
       },
       {
         heading: 'Changes and contact',
-        paragraphs: [`We may revise these terms by publishing an updated version. The current version is effective ${effectiveDate}. Questions about these terms can be sent to hello@rdelab.in.`],
+        paragraphs: [`We may revise these terms by publishing an updated version. The current version is effective ${effectiveDate}. Questions about these terms can be sent to support@rdelab.in.`],
       },
     ],
   },
   'refund-policy': {
-    title: 'Refund Policy',
-    description: 'How cancellations, refunds, and billing questions are handled for Rdelab services.',
+    title: 'Refund & Cancellation Policy',
+    description: 'Rules for Gems purchases, Pro Pass cancellation, refunds, and payment issues.',
     effectiveDate,
     intro: 'Refunds depend on the service purchased and the written terms agreed for it. This policy explains the general process; a signed project agreement or product checkout terms control where they are more specific.',
     sections: [
@@ -151,8 +187,25 @@ export const legalDocuments = {
         paragraphs: ['Project payments are tied to the milestones and cancellation terms in the accepted proposal or agreement. Fees for work already completed and non-recoverable third-party costs are generally not refundable, subject to that agreement and applicable law. If a project ends early, we will review work completed, payments received, committed costs, and any unused advance balance under the agreed terms.'],
       },
       {
-        heading: 'Subscriptions and digital products',
-        paragraphs: ['If a product is sold on a recurring subscription, cancellation instructions and any refund eligibility will be shown in the applicable checkout or product terms. Cancelling normally stops future renewal; it does not automatically refund a billing period already started unless the applicable terms or law provide otherwise.'],
+        heading: 'One-time Gem packs',
+        paragraphs: [
+          'A Gem pack is a one-time digital purchase. Once Gems have been credited or used, the purchase is generally non-refundable, except where required by applicable consumer law or where we approve a refund after reviewing a verified payment or service issue. Gems have no cash value and cannot be exchanged or cashed out.',
+          'If a verified purchase was charged but the Gems were not credited, contact support@rdelab.in with your account email and provider transaction or order reference. We will investigate and, where appropriate, credit the Gems or arrange a refund through the original payment provider.',
+        ],
+      },
+      {
+        heading: 'Pro Pass cancellation and refunds',
+        paragraphs: [
+          'Pro Pass renews monthly until cancelled. Cancel through the subscription-management link provided by Razorpay or Lemon Squeezy, or contact support@rdelab.in if you cannot find or use that link. Cancellation stops future renewals; access normally remains available through the paid billing period. Cancellation alone does not refund a period already started, except where applicable law or the provider’s terms require it.',
+          'If a renewal was charged after a timely cancellation, or you believe a subscription charge is duplicated, contact us with the account email and transaction reference so we can verify the provider record.',
+        ],
+      },
+      {
+        heading: 'Failed and duplicate payments',
+        paragraphs: [
+          'A pending or failed checkout does not grant Gems or Pro Pass. If a provider shows a charge but no purchase appears in your account, allow up to 24 hours for payment confirmation and webhook processing, then contact support if it remains unresolved.',
+          'Payment settlement is designed to prevent duplicate credits. If you were charged more than once for the same purchase, send the distinct transaction references to support@rdelab.in. We will investigate and, if a duplicate charge is confirmed, arrange a refund through the original provider where appropriate. Never email full card or UPI credentials.',
+        ],
       },
       {
         heading: 'How to request a review',

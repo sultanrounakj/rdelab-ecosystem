@@ -1,0 +1,845 @@
+---
+import GameLayout from '../../layouts/GameLayout.astro';
+
+export const prerender = true;
+---
+
+<GameLayout
+  title="PulseDrift"
+  description="Dodge incoming energy waves, collect data cores, and build a pulse combo in this Canvas arcade game."
+>
+  <div class="mx-auto max-w-6xl" data-pulse-drift>
+    <section class="relative overflow-hidden rounded-[2rem] border border-sky-100/10 bg-[#111522]/85 p-5 shadow-[0_28px_90px_rgba(0,0,0,0.3)] backdrop-blur-xl sm:p-8">
+      <div class="pointer-events-none absolute -right-20 -top-20 h-72 w-72 rounded-full bg-sky-300/[0.1] blur-3xl" aria-hidden="true"></div>
+      <div class="relative flex flex-wrap items-end justify-between gap-5">
+        <div class="min-w-0">
+          <a href="/arcade" class="inline-flex items-center gap-2 text-[10px] font-extrabold uppercase tracking-[0.18em] text-sky-100/65 transition hover:text-sky-100"><span aria-hidden="true">←</span> Arcade control center</a>
+          <p class="mt-5 inline-flex items-center gap-2 rounded-full border border-sky-200/15 bg-sky-200/[0.06] px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-[0.18em] text-sky-100"><span class="h-1.5 w-1.5 animate-pulse rounded-full bg-sky-300" aria-hidden="true"></span> Reflex lab // live</p>
+          <h1 class="mt-4 text-4xl font-black tracking-tight text-white sm:text-6xl">Pulse<span class="bg-gradient-to-r from-sky-200 via-cyan-200 to-indigo-300 bg-clip-text text-transparent">Drift</span></h1>
+          <p class="mt-3 max-w-2xl text-sm leading-6 text-slate-400">Slide across the energy lanes. Read the incoming wave, collect data cores, and keep your combo alive.</p>
+        </div>
+        <a href="/tycoon" class="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-xl border border-fuchsia-200/20 bg-fuchsia-200/[0.06] px-4 py-2.5 text-xs font-extrabold text-fuchsia-100 transition hover:border-fuchsia-200/35 hover:bg-fuchsia-200/[0.1] active:scale-[0.97]">Return to TycoonHQ <span aria-hidden="true">↗</span></a>
+      </div>
+    </section>
+
+    <section class="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4" aria-label="PulseDrift progress">
+      <div class="rounded-xl border border-white/[0.08] bg-[#111522]/75 px-3 py-3 backdrop-blur-xl sm:px-4"><p class="text-[9px] font-extrabold uppercase tracking-[0.16em] text-slate-500">Best score</p><p data-stat-best class="mt-1 text-lg font-black tabular-nums text-sky-100">0</p></div>
+      <div class="rounded-xl border border-white/[0.08] bg-[#111522]/75 px-3 py-3 backdrop-blur-xl sm:px-4"><p class="text-[9px] font-extrabold uppercase tracking-[0.16em] text-slate-500">Runs</p><p data-stat-runs class="mt-1 text-lg font-black tabular-nums text-cyan-100">0</p></div>
+      <div class="rounded-xl border border-white/[0.08] bg-[#111522]/75 px-3 py-3 backdrop-blur-xl sm:px-4"><p class="text-[9px] font-extrabold uppercase tracking-[0.16em] text-slate-500">Cores collected</p><p data-stat-cores class="mt-1 text-lg font-black tabular-nums text-emerald-100">0</p></div>
+      <div class="rounded-xl border border-white/[0.08] bg-[#111522]/75 px-3 py-3 backdrop-blur-xl sm:px-4"><p class="text-[9px] font-extrabold uppercase tracking-[0.16em] text-slate-500">Best combo</p><p data-stat-combo class="mt-1 text-lg font-black tabular-nums text-fuchsia-100">1×</p></div>
+    </section>
+
+    <section class="mt-5 grid gap-4 lg:grid-cols-[minmax(0,1.35fr)_minmax(280px,0.65fr)]">
+      <div class="min-w-0 overflow-hidden rounded-[1.8rem] border border-sky-100/10 bg-[#090d18]/90 shadow-[0_30px_90px_rgba(0,0,0,0.32)]">
+        <header class="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.08] px-4 py-4 sm:px-6">
+          <div class="min-w-0">
+            <p class="text-[9px] font-extrabold uppercase tracking-[0.18em] text-sky-100/55">Run signal</p>
+            <h2 class="mt-1 truncate text-sm font-black text-white"><span data-run-mode>Daily Drift</span> <time data-seed-label class="ml-1 font-mono text-sky-100/70">—</time></h2>
+          </div>
+          <div class="flex items-center gap-2">
+            <span data-combo-pill class="rounded-lg border border-fuchsia-200/15 bg-fuchsia-200/[0.06] px-3 py-1.5 text-[10px] font-black text-fuchsia-100">1× PULSE</span>
+            <time data-run-clock class="font-mono text-lg font-black tabular-nums text-white">01:00</time>
+          </div>
+        </header>
+
+        <div class="relative">
+          <canvas data-drift-canvas class="pulse-canvas block w-full" aria-label="PulseDrift arena. Use arrow keys, A and D, or drag to move between lanes." role="img" tabindex="0"></canvas>
+          <div class="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between gap-2 p-3 sm:p-4">
+            <div class="rounded-xl border border-white/10 bg-[#080d18]/75 px-3 py-2 backdrop-blur-md">
+              <span class="block text-[8px] font-extrabold uppercase tracking-[0.15em] text-slate-500">Score</span>
+              <strong data-live-score class="mt-0.5 block font-mono text-sm font-black tabular-nums text-white">0</strong>
+            </div>
+            <div class="flex min-w-0 items-center gap-2">
+              <span data-shield-indicator class="hidden rounded-xl border border-cyan-200/25 bg-cyan-200/[0.12] px-3 py-2 text-[9px] font-black uppercase tracking-wide text-cyan-100">Phase shield ready</span>
+              <span data-chrono-indicator class="hidden rounded-xl border border-sky-200/25 bg-sky-200/[0.12] px-3 py-2 text-[9px] font-black uppercase tracking-wide text-sky-100"><span data-chrono-seconds>0.0</span>s slow <span class="ml-1 inline-block h-1 w-12 overflow-hidden rounded-full bg-sky-100/20 align-middle"><span data-chrono-bar class="block h-full w-full rounded-full bg-sky-200 transition-[width] duration-100"></span></span></span>
+            </div>
+          </div>
+          <div data-run-overlay class="absolute inset-0 flex items-center justify-center bg-[#080d18]/70 p-4 text-center backdrop-blur-[3px]">
+            <div class="w-full max-w-md rounded-[1.5rem] border border-sky-100/15 bg-[#111827]/85 p-5 shadow-[0_18px_70px_rgba(0,0,0,0.4)] backdrop-blur-xl sm:p-7">
+              <p data-overlay-eyebrow class="text-[9px] font-extrabold uppercase tracking-[0.22em] text-sky-100/70">Daily signal // —</p>
+              <h3 data-overlay-title class="mt-3 text-2xl font-black tracking-tight text-white sm:text-3xl">Ride the pulse.</h3>
+              <p data-overlay-copy class="mx-auto mt-2 max-w-sm text-xs leading-5 text-slate-400">Shift lanes to avoid red waves and collect cyan cores. Daily Drift is a 60-second seed; Endless keeps going until a hit.</p>
+              <div data-start-options class="mt-5 grid gap-2 sm:grid-cols-2">
+                <button data-start-mode="daily" type="button" class="min-h-11 rounded-xl bg-gradient-to-r from-sky-300 to-cyan-200 px-4 py-2.5 text-xs font-black text-slate-950 shadow-[0_0_24px_rgba(56,189,248,0.18)] transition hover:brightness-110 active:scale-[0.97]">Daily Drift</button>
+                <button data-start-mode="endless" type="button" class="min-h-11 rounded-xl border border-sky-100/15 bg-white/[0.045] px-4 py-2.5 text-xs font-black text-sky-100 transition hover:border-sky-100/35 hover:bg-sky-100/[0.08] active:scale-[0.97]">Endless Mode</button>
+              </div>
+              <button data-replay-run type="button" class="mt-5 hidden min-h-11 w-full rounded-xl bg-gradient-to-r from-sky-300 to-cyan-200 px-4 py-2.5 text-xs font-black text-slate-950 transition hover:brightness-110 active:scale-[0.97]">Run again ↻</button>
+              <p data-overlay-result class="mt-3 hidden text-xs font-semibold text-emerald-200" role="status" aria-live="polite"></p>
+            </div>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.08] px-4 py-3 sm:px-6">
+          <p class="text-[10px] leading-5 text-slate-500">← → / A D to drift · Drag or tap a lane on touch screens</p>
+          <div class="flex gap-2" role="group" aria-label="Lane controls">
+            <button data-lane-step="-1" type="button" class="flex h-10 w-11 items-center justify-center rounded-xl border border-white/10 bg-white/[0.035] text-lg font-black text-sky-100 transition hover:bg-sky-100/[0.08] active:scale-95 disabled:opacity-40" aria-label="Move one lane left" disabled>←</button>
+            <button data-lane-step="1" type="button" class="flex h-10 w-11 items-center justify-center rounded-xl border border-white/10 bg-white/[0.035] text-lg font-black text-sky-100 transition hover:bg-sky-100/[0.08] active:scale-95 disabled:opacity-40" aria-label="Move one lane right" disabled>→</button>
+          </div>
+        </div>
+      </div>
+
+      <aside class="min-w-0 space-y-4">
+        <section class="rounded-[1.6rem] border border-white/[0.08] bg-[#111522]/80 p-4 shadow-[0_18px_55px_rgba(0,0,0,0.2)] backdrop-blur-xl sm:p-5" aria-labelledby="drift-boosters-title">
+          <div class="flex items-center justify-between gap-3">
+            <div><p class="text-[9px] font-extrabold uppercase tracking-[0.18em] text-fuchsia-100/60">Gem-powered tools</p><h2 id="drift-boosters-title" class="mt-1 text-base font-black text-white">Drift boosters</h2></div>
+            <span class="rounded-lg border border-fuchsia-200/15 bg-fuchsia-200/[0.06] px-2.5 py-1.5 text-[9px] font-black uppercase tracking-wide text-fuchsia-100">Gems</span>
+          </div>
+          <div class="mt-4 space-y-2.5">
+            <button data-booster="shield" type="button" disabled class="flex min-h-14 w-full items-center gap-3 rounded-xl border border-white/[0.07] bg-white/[0.025] p-3 text-left transition hover:border-cyan-200/20 hover:bg-cyan-200/[0.035] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-45">
+              <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-cyan-200/15 bg-cyan-200/[0.06] text-cyan-100" aria-hidden="true">◇</span>
+              <span class="min-w-0 flex-1"><strong class="block text-[11px] font-extrabold text-slate-200">Phase Shield</strong><span class="mt-1 block text-[9px] text-slate-500">Absorb one hazard collision</span></span>
+              <span class="shrink-0 text-[10px] font-black text-fuchsia-100">35</span>
+            </button>
+            <button data-booster="chrono" type="button" disabled class="flex min-h-14 w-full items-center gap-3 rounded-xl border border-white/[0.07] bg-white/[0.025] p-3 text-left transition hover:border-sky-200/20 hover:bg-sky-200/[0.035] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-45">
+              <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-sky-200/15 bg-sky-200/[0.06] text-sky-100" aria-hidden="true">◷</span>
+              <span class="min-w-0 flex-1"><strong class="block text-[11px] font-extrabold text-slate-200">Chrono Slow</strong><span class="mt-1 block text-[9px] text-slate-500">Slow the incoming wave for 8 seconds</span></span>
+              <span class="shrink-0 text-[10px] font-black text-fuchsia-100">40</span>
+            </button>
+          </div>
+          <div class="mt-4 grid grid-cols-2 gap-2">
+            <div class="rounded-xl border border-white/[0.06] bg-black/15 p-3"><span class="block text-[8px] font-extrabold uppercase tracking-wide text-slate-600">Shield</span><strong data-shield-state class="mt-1 block text-[10px] font-extrabold text-slate-400">Offline</strong></div>
+            <div class="rounded-xl border border-white/[0.06] bg-black/15 p-3"><span class="block text-[8px] font-extrabold uppercase tracking-wide text-slate-600">Chrono</span><strong data-chrono-state class="mt-1 block text-[10px] font-extrabold text-slate-400">Offline</strong></div>
+          </div>
+          <p data-booster-status class="mt-3 min-h-5 text-[10px] leading-5 text-slate-500" role="status" aria-live="polite"></p>
+        </section>
+
+        <section class="rounded-[1.6rem] border border-sky-200/10 bg-gradient-to-br from-sky-200/[0.06] to-indigo-300/[0.025] p-4 sm:p-5" aria-labelledby="drift-loop-title">
+          <p class="text-[9px] font-extrabold uppercase tracking-[0.18em] text-sky-100/60">Signal readout</p>
+          <h2 id="drift-loop-title" class="mt-1 text-base font-black text-white">Stay in the flow</h2>
+          <p class="mt-2 text-xs leading-5 text-slate-400">Hazards arrive in waves; a clean core pickup raises your pulse multiplier. The adaptive pace uses your current streak and struggle signals.</p>
+          <div class="mt-4 flex items-center justify-between gap-2 rounded-xl border border-white/[0.06] bg-black/15 p-3">
+            <span class="text-[9px] font-extrabold uppercase tracking-wide text-slate-500">Adaptive pace</span>
+            <strong data-pace-label class="font-mono text-xs font-black text-cyan-100">1.00×</strong>
+          </div>
+          <p data-run-status class="mt-3 min-h-6 text-xs font-semibold text-slate-400" role="status" aria-live="polite">Ready when you are. Choose a seeded run to begin.</p>
+        </section>
+      </aside>
+    </section>
+  </div>
+
+  <script>
+    import {
+      completePulseDriftRun,
+      getDailySeed,
+      getState,
+      recordPulseDriftBooster,
+      spendGems,
+      subscribe,
+    } from '../../scripts/economyStore.js';
+    import { initializeCloudSync } from '../../scripts/cloudSync.js';
+    import { playClick, playCombo, playErrorPulse, playGemClink, playVaultTumblers } from '../../scripts/soundEngine.js';
+
+    const canvas = document.querySelector<HTMLCanvasElement>('[data-drift-canvas]');
+    const context = canvas?.getContext('2d', { alpha: false });
+    const playerId = document.body.dataset.gamePlayerId || undefined;
+    const GAME_DURATION_MS = 60_000;
+    const CHRONO_DURATION_MS = 8_000;
+    const BOOSTER_COSTS = Object.freeze({ shield: 35, chrono: 40 });
+    const LANE_POSITIONS = [0.2, 0.5, 0.8];
+    const allStartButtons = [...document.querySelectorAll<HTMLButtonElement>('[data-start-mode]')];
+    const overlay = document.querySelector<HTMLElement>('[data-run-overlay]');
+    const overlayTitle = document.querySelector<HTMLElement>('[data-overlay-title]');
+    const overlayCopy = document.querySelector<HTMLElement>('[data-overlay-copy]');
+    const overlayEyebrow = document.querySelector<HTMLElement>('[data-overlay-eyebrow]');
+    const overlayResult = document.querySelector<HTMLElement>('[data-overlay-result]');
+    const replayButton = document.querySelector<HTMLButtonElement>('[data-replay-run]');
+    const runStatus = document.querySelector<HTMLElement>('[data-run-status]');
+    const runClock = document.querySelector<HTMLTimeElement>('[data-run-clock]');
+    const seedLabel = document.querySelector<HTMLTimeElement>('[data-seed-label]');
+    const root = document.querySelector<HTMLElement>('[data-pulse-drift]');
+
+    if (!canvas || !context || !overlay || !root) {
+      throw new Error('PulseDrift could not initialize its Canvas arena.');
+    }
+
+    let latestState: ReturnType<typeof getState> = null;
+    let width = 0;
+    let height = 0;
+    let pixelRatio = 1;
+    let lane = 1;
+    let playerX = 0;
+    let playerY = 0;
+    let runMode: 'daily' | 'endless' = 'daily';
+    let runSeed = '';
+    let activeRandom = Math.random;
+    let runActive = false;
+    let elapsedMs = 0;
+    let scoreClock = 0;
+    let coreScore = 0;
+    let score = 0;
+    let coresCollected = 0;
+    let comboCount = 0;
+    let bestCombo = 1;
+    let shieldActive = false;
+    let shieldSpent = false;
+    let chronoRemaining = 0;
+    let waveTimer = 0;
+    let gridOffset = 0;
+    let screenShakeMs = 0;
+    let lastFrameTime = 0;
+    let uiTime = 0;
+    const entities: Array<{ kind: 'hazard' | 'core'; lane: number; y: number; size: number; speed: number; phase: number }> = [];
+    const particles: Array<{ x: number; y: number; vx: number; vy: number; size: number; color: string; life: number; maxLife: number }> = [];
+    const rings: Array<{ x: number; y: number; radius: number; life: number; color: string }> = [];
+    const trail: Array<{ x: number; y: number; life: number }> = [];
+    const stars = Array.from({ length: 48 }, (_, index) => ({
+      x: ((index * 0.61803398875) % 1),
+      y: ((index * 0.38196601125 + 0.11) % 1),
+      size: 0.5 + (index % 4) * 0.35,
+      speed: 0.04 + (index % 5) * 0.015,
+      phase: index * 0.7,
+    }));
+
+    function hashSeed(value: string) {
+      let hash = 2166136261;
+      for (let index = 0; index < value.length; index += 1) {
+        hash ^= value.charCodeAt(index);
+        hash = Math.imul(hash, 16777619);
+      }
+      return hash >>> 0;
+    }
+
+    function mulberry32(seed: number) {
+      let value = seed >>> 0;
+      return function nextRandom() {
+        value += 0x6D2B79F5;
+        let output = value;
+        output = Math.imul(output ^ (output >>> 15), output | 1);
+        output ^= output + Math.imul(output ^ (output >>> 7), output | 61);
+        return ((output ^ (output >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    function resizeCanvas() {
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return;
+      width = rect.width;
+      height = rect.height;
+      pixelRatio = Math.min(3, window.devicePixelRatio || 1);
+      const pixelWidth = Math.round(width * pixelRatio);
+      const pixelHeight = Math.round(height * pixelRatio);
+      if (canvas.width !== pixelWidth || canvas.height !== pixelHeight) {
+        canvas.width = pixelWidth;
+        canvas.height = pixelHeight;
+      }
+      context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+      playerY = height * 0.78;
+      playerX = laneX(lane);
+    }
+
+    function laneX(index: number) {
+      return width * LANE_POSITIONS[Math.max(0, Math.min(2, index))];
+    }
+
+    function multiplier() {
+      return Math.min(4, 1 + Math.floor(comboCount / 3));
+    }
+
+    function paceFactor() {
+      const state = latestState ?? getState();
+      const streakBoost = Math.min(4, state?.winStreak ?? 0) * 0.035;
+      const skillBoost = Math.min(4, state?.fastSolveCount ?? 0) * 0.025;
+      const easeBack = Math.min(3, state?.struggleCount ?? 0) * 0.07;
+      return Math.max(0.78, Math.min(1.95, 1 + score / 280 + streakBoost + skillBoost - easeBack));
+    }
+
+    function setRunStatus(message: string, tone: 'normal' | 'success' | 'error' = 'normal') {
+      if (!runStatus) return;
+      runStatus.textContent = message;
+      runStatus.className = `mt-3 min-h-6 text-xs font-semibold ${tone === 'success' ? 'text-emerald-200' : tone === 'error' ? 'text-rose-200' : 'text-slate-400'}`;
+    }
+
+    function renderStats(state: NonNullable<ReturnType<typeof getState>>) {
+      const stats = state.pulseDrift;
+      const values: Record<string, string> = {
+        '[data-stat-best]': String(stats.bestScore),
+        '[data-stat-runs]': String(stats.runsCompleted),
+        '[data-stat-cores]': String(stats.totalCores),
+        '[data-stat-combo]': `${stats.bestCombo}×`,
+      };
+      Object.entries(values).forEach(([selector, value]) => {
+        const element = document.querySelector<HTMLElement>(selector);
+        if (element) element.textContent = value;
+      });
+    }
+
+    function updateControls() {
+      const shieldButton = document.querySelector<HTMLButtonElement>('[data-booster="shield"]');
+      const chronoButton = document.querySelector<HTMLButtonElement>('[data-booster="chrono"]');
+      const shieldLabel = document.querySelector<HTMLElement>('[data-shield-state]');
+      const chronoLabel = document.querySelector<HTMLElement>('[data-chrono-state]');
+      const shieldIndicator = document.querySelector<HTMLElement>('[data-shield-indicator]');
+      const chronoIndicator = document.querySelector<HTMLElement>('[data-chrono-indicator]');
+      const left = document.querySelector<HTMLButtonElement>('[data-lane-step="-1"]');
+      const right = document.querySelector<HTMLButtonElement>('[data-lane-step="1"]');
+      if (shieldButton) shieldButton.disabled = !runActive || shieldActive;
+      if (chronoButton) chronoButton.disabled = !runActive || chronoRemaining > 0;
+      if (left) left.disabled = !runActive || lane === 0;
+      if (right) right.disabled = !runActive || lane === 2;
+      if (shieldLabel) {
+        shieldLabel.textContent = shieldActive ? 'Ready · absorbs next hit' : shieldSpent ? 'Absorbed · recharge anytime' : 'Offline';
+        shieldLabel.className = `mt-1 block text-[10px] font-extrabold ${shieldActive || shieldSpent ? 'text-cyan-100' : 'text-slate-400'}`;
+      }
+      if (chronoLabel) {
+        chronoLabel.textContent = chronoRemaining > 0 ? `${(chronoRemaining / 1000).toFixed(1)}s active` : 'Offline';
+        chronoLabel.className = `mt-1 block text-[10px] font-extrabold ${chronoRemaining > 0 ? 'text-sky-100' : 'text-slate-400'}`;
+      }
+      shieldIndicator?.classList.toggle('hidden', !shieldActive);
+      chronoIndicator?.classList.toggle('hidden', chronoRemaining <= 0);
+      const chronoSeconds = document.querySelector<HTMLElement>('[data-chrono-seconds]');
+      if (chronoSeconds) chronoSeconds.textContent = (chronoRemaining / 1000).toFixed(1);
+      const chronoBar = document.querySelector<HTMLElement>('[data-chrono-bar]');
+      if (chronoBar) chronoBar.style.width = `${Math.max(0, Math.min(100, (chronoRemaining / CHRONO_DURATION_MS) * 100))}%`;
+    }
+
+    function updateHUD() {
+      const scoreLabel = document.querySelector<HTMLElement>('[data-live-score]');
+      const combo = document.querySelector<HTMLElement>('[data-combo-pill]');
+      const pace = document.querySelector<HTMLElement>('[data-pace-label]');
+      const modeLabel = document.querySelector<HTMLElement>('[data-run-mode]');
+      const displayedSeconds = runMode === 'daily'
+        ? Math.max(0, Math.ceil((GAME_DURATION_MS - elapsedMs) / 1000))
+        : Math.floor(elapsedMs / 1000);
+      if (scoreLabel) scoreLabel.textContent = String(score);
+      if (combo) combo.textContent = `${multiplier()}× PULSE`;
+      if (pace) pace.textContent = `${paceFactor().toFixed(2)}×`;
+      if (modeLabel) modeLabel.textContent = runMode === 'daily' ? 'Daily Drift' : 'Endless Mode';
+      if (runClock) runClock.textContent = `${String(Math.floor(displayedSeconds / 60)).padStart(2, '0')}:${String(displayedSeconds % 60).padStart(2, '0')}`;
+      updateControls();
+    }
+
+    function addBurst(x: number, y: number, color: string, count = 18) {
+      for (let index = 0; index < count; index += 1) {
+        const angle = (Math.PI * 2 * index) / count + (activeRandom() - 0.5) * 0.4;
+        const speed = 1.2 + activeRandom() * 4.2;
+        const life = 420 + activeRandom() * 420;
+        particles.push({
+          x,
+          y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          size: 1.5 + activeRandom() * 3.2,
+          color,
+          life,
+          maxLife: life,
+        });
+      }
+      rings.push({ x, y, radius: 5, life: 480, color });
+    }
+
+    function spawnWave() {
+      const difficulty = paceFactor();
+      const hazardLane = Math.floor(activeRandom() * 3);
+      entities.push({
+        kind: 'hazard',
+        lane: hazardLane,
+        y: -28,
+        size: 13 + activeRandom() * 3,
+        speed: 2.15 + activeRandom() * 0.55,
+        phase: activeRandom() * Math.PI * 2,
+      });
+      const remainingLanes = [0, 1, 2].filter((candidate) => candidate !== hazardLane);
+      if (activeRandom() < 0.78) {
+        const coreLane = remainingLanes[Math.floor(activeRandom() * remainingLanes.length)];
+        entities.push({
+          kind: 'core',
+          lane: coreLane,
+          y: -28 - activeRandom() * 14,
+          size: 10 + activeRandom() * 2,
+          speed: 1.8 + activeRandom() * 0.5,
+          phase: activeRandom() * Math.PI * 2,
+        });
+      }
+      if (difficulty > 1.32 && activeRandom() < Math.min(0.55, (difficulty - 1.2) * 0.48)) {
+        const openLane = remainingLanes.find((candidate) => !entities.some((entity) => entity.kind === 'core' && entity.lane === candidate && entity.y < 0));
+        if (openLane !== undefined) {
+          entities.push({
+            kind: 'hazard',
+            lane: openLane,
+            y: -28 - activeRandom() * 48,
+            size: 12 + activeRandom() * 3,
+            speed: 2.1 + activeRandom() * 0.6,
+            phase: activeRandom() * Math.PI * 2,
+          });
+        }
+      }
+    }
+
+    function startRun(mode: 'daily' | 'endless') {
+      const state = latestState ?? getState();
+      if (!state) {
+        setRunStatus('Your game profile is still loading. Try again in a moment.', 'error');
+        return;
+      }
+      runMode = mode;
+      const dailySeed = getDailySeed();
+      runSeed = mode === 'daily'
+        ? dailySeed
+        : `${dailySeed}|${state.playerId}|run-${state.pulseDrift.runsCompleted + 1}`;
+      activeRandom = mulberry32(hashSeed(`pulse-drift|${runSeed}`));
+      lane = 1;
+      playerX = laneX(lane);
+      elapsedMs = 0;
+      scoreClock = 0;
+      coreScore = 0;
+      score = 0;
+      coresCollected = 0;
+      comboCount = 0;
+      bestCombo = 1;
+      shieldActive = false;
+      shieldSpent = false;
+      chronoRemaining = 0;
+      waveTimer = 0;
+      screenShakeMs = 0;
+      entities.length = 0;
+      particles.length = 0;
+      rings.length = 0;
+      trail.length = 0;
+      runActive = true;
+      if (seedLabel) seedLabel.textContent = mode === 'daily' ? dailySeed : `ENDLESS ${state.pulseDrift.runsCompleted + 1}`;
+      if (overlayEyebrow) overlayEyebrow.textContent = mode === 'daily' ? `Daily signal // ${dailySeed}` : `Endless seed // ${dailySeed}`;
+      overlay.classList.add('hidden');
+      document.querySelector<HTMLElement>('[data-start-options]')?.classList.add('hidden');
+      replayButton?.classList.add('hidden');
+      overlayResult?.classList.add('hidden');
+      setRunStatus('Drift active. Read the next wave and collect the open-lane core.', 'success');
+      playClick();
+      canvas.focus({ preventScroll: true });
+      updateHUD();
+    }
+
+    function finishRun(reason: string) {
+      if (!runActive) return;
+      runActive = false;
+      const finalCombo = multiplier();
+      const result = completePulseDriftRun({
+        mode: runMode,
+        seed: runMode === 'daily' ? runSeed : '',
+        score,
+        combo: finalCombo,
+        coresCollected,
+        fastSolve: score >= 100,
+      });
+      if (overlayTitle) overlayTitle.textContent = reason === 'clear' ? 'Wave cleared.' : 'Signal interrupted.';
+      if (overlayCopy) overlayCopy.textContent = reason === 'clear'
+        ? 'Clean 60-second run. Your best and combo are now saved.'
+        : 'The pulse can reset. Pick a lane, read the wave, and drift back in.';
+      if (overlayResult) {
+        overlayResult.classList.remove('hidden');
+        overlayResult.textContent = result
+          ? `Score ${score} · ${coresCollected} cores · ${finalCombo}× combo · +${result.gemReward} Gems · +${result.xpReward} XP${result.dailyBonus ? ' · Daily bonus included' : ''}.`
+          : `Score ${score} · ${coresCollected} cores. Daily seed changed before results could be saved.`;
+      }
+      document.querySelector<HTMLElement>('[data-start-options]')?.classList.add('hidden');
+      replayButton?.classList.remove('hidden');
+      overlay.classList.remove('hidden');
+      setRunStatus(result ? 'Run saved. Your drift stats and rewards are persistent.' : 'Run ended, but the daily seed rolled over before saving.', result ? 'success' : 'error');
+      if (result) renderStats(result.state);
+      if (reason === 'clear') playCombo();
+      else playErrorPulse();
+      updateHUD();
+    }
+
+    function changeLane(step: number) {
+      if (!runActive) return;
+      const nextLane = Math.max(0, Math.min(2, lane + step));
+      if (nextLane === lane) return;
+      lane = nextLane;
+      playClick();
+      updateControls();
+    }
+
+    function setLaneFromPointer(event: PointerEvent) {
+      if (!runActive) return;
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width <= 0) return;
+      const ratio = Math.max(0, Math.min(0.999, (event.clientX - rect.left) / rect.width));
+      const nextLane = Math.min(2, Math.floor(ratio * 3));
+      if (nextLane !== lane) {
+        lane = nextLane;
+        playClick();
+        updateControls();
+      }
+    }
+
+    function useBooster(kind: 'shield' | 'chrono') {
+      if (!runActive || (kind === 'shield' && shieldActive) || (kind === 'chrono' && chronoRemaining > 0)) return;
+      const cost = BOOSTER_COSTS[kind];
+      if (!spendGems(cost, `PulseDrift ${kind === 'shield' ? 'Phase Shield' : 'Chrono Slow'}`)) return;
+      recordPulseDriftBooster(kind);
+      if (kind === 'shield') {
+        shieldActive = true;
+        shieldSpent = false;
+        addBurst(playerX, playerY, '#67e8f9', 26);
+        const status = document.querySelector<HTMLElement>('[data-booster-status]');
+        if (status) status.textContent = 'Phase Shield armed · the next hit will be absorbed.';
+        setRunStatus('Phase shield online. One collision is protected.', 'success');
+        playVaultTumblers();
+      } else {
+        chronoRemaining = CHRONO_DURATION_MS;
+        const status = document.querySelector<HTMLElement>('[data-booster-status]');
+        if (status) status.textContent = 'Chrono Slow active · the hazard wave is moving at half pace.';
+        setRunStatus('Chrono Slow online · wave speed reduced for 8 seconds.', 'success');
+        playVaultTumblers();
+      }
+      updateControls();
+    }
+
+    function updateSimulation(deltaTimeMs: number, deltaTime: number) {
+      if (runActive) {
+        elapsedMs += deltaTimeMs;
+        scoreClock += deltaTimeMs * 0.0007;
+        score = Math.floor(scoreClock) + coreScore;
+        if (chronoRemaining > 0) {
+          chronoRemaining = Math.max(0, chronoRemaining - deltaTimeMs);
+          if (chronoRemaining === 0) {
+            const status = document.querySelector<HTMLElement>('[data-booster-status]');
+            if (status) status.textContent = 'Chrono Slow ended · normal wave pace restored.';
+            setRunStatus('Chrono Slow ended. Watch for the next wave.', 'normal');
+          }
+        }
+        const pace = paceFactor();
+        waveTimer += deltaTimeMs;
+        const waveInterval = Math.max(390, 1050 / pace);
+        if (waveTimer >= waveInterval) {
+          waveTimer %= waveInterval;
+          spawnWave();
+        }
+
+        const targetX = laneX(lane);
+        playerX += (targetX - playerX) * Math.min(1, 0.23 * deltaTime);
+        playerY = height * 0.78;
+        trail.push({ x: playerX, y: playerY, life: 260 });
+        if (trail.length > 18) trail.shift();
+
+        const slowFactor = chronoRemaining > 0 ? 0.48 : 1;
+        for (let index = entities.length - 1; index >= 0; index -= 1) {
+          const entity = entities[index];
+          entity.y += entity.speed * deltaTime * pace * slowFactor;
+          entity.phase += deltaTime * 0.045;
+          const nearPlayer = Math.abs(entity.y - playerY) < entity.size + 15;
+          if (nearPlayer && entity.lane === lane) {
+            if (entity.kind === 'core') {
+              const previousMultiplier = multiplier();
+              coresCollected += 1;
+              comboCount += 1;
+              const currentMultiplier = multiplier();
+              bestCombo = Math.max(bestCombo, currentMultiplier);
+              coreScore += 12 * currentMultiplier;
+              score = Math.floor(scoreClock) + coreScore;
+              addBurst(laneX(entity.lane), entity.y, '#67e8f9', 16);
+              entities.splice(index, 1);
+              playGemClink();
+              if (currentMultiplier > previousMultiplier) playCombo();
+              setRunStatus(`${currentMultiplier}× pulse · core collected for +${12 * currentMultiplier} points.`, 'success');
+              continue;
+            }
+            entities.splice(index, 1);
+            if (shieldActive) {
+              shieldActive = false;
+              shieldSpent = true;
+              addBurst(laneX(entity.lane), entity.y, '#a5f3fc', 30);
+              const status = document.querySelector<HTMLElement>('[data-booster-status]');
+              if (status) status.textContent = 'Phase Shield absorbed one hazard · you are back in the wave.';
+              setRunStatus('Phase Shield absorbed the wave. Keep drifting.', 'success');
+              playVaultTumblers();
+              continue;
+            }
+            addBurst(laneX(entity.lane), entity.y, '#fb7185', 30);
+            screenShakeMs = 300;
+            playErrorPulse();
+            finishRun('hit');
+            break;
+          }
+          if (entity.y > height + 40) entities.splice(index, 1);
+        }
+        if (runActive && runMode === 'daily' && elapsedMs >= GAME_DURATION_MS) finishRun('clear');
+      } else {
+        playerX += (laneX(lane) - playerX) * Math.min(1, 0.08 * deltaTime);
+        playerY = height * 0.78;
+      }
+      gridOffset = (gridOffset + deltaTime * (runActive ? 0.55 * paceFactor() : 0.15)) % 34;
+      if (chronoRemaining > 0) chronoRemaining = Math.max(0, chronoRemaining - (runActive ? 0 : deltaTimeMs));
+      for (let index = trail.length - 1; index >= 0; index -= 1) {
+        trail[index].life -= deltaTimeMs;
+        if (trail[index].life <= 0) trail.splice(index, 1);
+      }
+      for (let index = particles.length - 1; index >= 0; index -= 1) {
+        const particle = particles[index];
+        particle.x += particle.vx * deltaTime;
+        particle.y += particle.vy * deltaTime;
+        particle.vy += 0.035 * deltaTime;
+        particle.life -= deltaTimeMs;
+        if (particle.life <= 0) particles.splice(index, 1);
+      }
+      for (let index = rings.length - 1; index >= 0; index -= 1) {
+        rings[index].radius += 2.2 * deltaTime;
+        rings[index].life -= deltaTimeMs;
+        if (rings[index].life <= 0) rings.splice(index, 1);
+      }
+      if (screenShakeMs > 0) screenShakeMs = Math.max(0, screenShakeMs - deltaTimeMs);
+      uiTime += deltaTimeMs;
+      if (uiTime >= 100) {
+        uiTime %= 100;
+        updateHUD();
+      }
+    }
+
+    function drawDiamond(x: number, y: number, size: number, color: string, rotation = 0) {
+      context.save();
+      context.translate(x, y);
+      context.rotate(rotation);
+      context.shadowBlur = size * 2.8;
+      context.shadowColor = color;
+      context.fillStyle = color;
+      context.beginPath();
+      context.moveTo(0, -size);
+      context.lineTo(size * 0.76, 0);
+      context.lineTo(0, size);
+      context.lineTo(-size * 0.76, 0);
+      context.closePath();
+      context.fill();
+      context.restore();
+    }
+
+    function renderCanvas(deltaTime: number, deltaTimeMs: number) {
+      context.save();
+      if (screenShakeMs > 0) {
+        const shake = (screenShakeMs / 300) * 5;
+        context.translate(Math.sin(screenShakeMs * 0.09) * shake, Math.cos(screenShakeMs * 0.12) * shake);
+      }
+      context.clearRect(0, 0, width, height);
+      const background = context.createLinearGradient(0, 0, 0, height);
+      background.addColorStop(0, '#081426');
+      background.addColorStop(0.52, '#0b1325');
+      background.addColorStop(1, '#080d18');
+      context.fillStyle = background;
+      context.fillRect(0, 0, width, height);
+
+      const glow = context.createRadialGradient(width * 0.5, height * 0.75, 4, width * 0.5, height * 0.75, height * 0.8);
+      glow.addColorStop(0, chronoRemaining > 0 ? 'rgba(34,211,238,0.19)' : 'rgba(56,189,248,0.11)');
+      glow.addColorStop(1, 'rgba(8,13,24,0)');
+      context.fillStyle = glow;
+      context.fillRect(0, 0, width, height);
+
+      for (const star of stars) {
+        star.y = (star.y + star.speed * deltaTimeMs * 0.000025) % 1;
+        const alpha = 0.24 + (Math.sin(performance.now() * 0.001 + star.phase) + 1) * 0.2;
+        context.globalAlpha = alpha;
+        context.fillStyle = '#bdeafe';
+        context.fillRect(star.x * width, star.y * height, star.size, star.size);
+      }
+      context.globalAlpha = 1;
+
+      for (let laneIndex = 0; laneIndex < 3; laneIndex += 1) {
+        const x = laneX(laneIndex);
+        const laneGradient = context.createLinearGradient(0, 0, 0, height);
+        laneGradient.addColorStop(0, 'rgba(125,211,252,0)');
+        laneGradient.addColorStop(0.52, laneIndex === lane ? 'rgba(125,211,252,0.12)' : 'rgba(125,211,252,0.035)');
+        laneGradient.addColorStop(1, 'rgba(125,211,252,0)');
+        context.fillStyle = laneGradient;
+        context.fillRect(x - width * 0.1, 0, width * 0.2, height);
+        context.strokeStyle = laneIndex === lane ? 'rgba(125,211,252,0.21)' : 'rgba(148,163,184,0.1)';
+        context.lineWidth = 1;
+        context.beginPath();
+        context.moveTo(x, 0);
+        context.lineTo(x, height);
+        context.stroke();
+        for (let y = -34 + gridOffset; y < height; y += 34) {
+          context.strokeStyle = 'rgba(125,211,252,0.065)';
+          context.beginPath();
+          context.moveTo(x - width * 0.07, y);
+          context.lineTo(x + width * 0.07, y);
+          context.stroke();
+        }
+      }
+
+      if (chronoRemaining > 0) {
+        context.fillStyle = `rgba(34,211,238,${0.025 + Math.sin(performance.now() * 0.012) * 0.012})`;
+        context.fillRect(0, 0, width, height);
+      }
+
+      for (const entity of entities) {
+        const x = laneX(entity.lane);
+        if (entity.kind === 'hazard') {
+          const pulse = 0.85 + Math.sin(entity.phase) * 0.15;
+          drawDiamond(x, entity.y, entity.size * pulse, '#fb7185', entity.phase * 0.2);
+          context.strokeStyle = 'rgba(251,113,133,0.34)';
+          context.lineWidth = 1;
+          context.beginPath();
+          context.arc(x, entity.y, entity.size * 1.55, 0, Math.PI * 2);
+          context.stroke();
+        } else {
+          context.save();
+          context.translate(x, entity.y);
+          context.rotate(entity.phase * 0.25);
+          context.shadowBlur = 22;
+          context.shadowColor = '#67e8f9';
+          context.strokeStyle = '#a5f3fc';
+          context.lineWidth = 2;
+          context.beginPath();
+          context.arc(0, 0, entity.size, 0, Math.PI * 2);
+          context.stroke();
+          context.fillStyle = 'rgba(103,232,249,0.34)';
+          context.fill();
+          context.fillStyle = '#ecfeff';
+          context.beginPath();
+          context.arc(0, 0, entity.size * 0.27, 0, Math.PI * 2);
+          context.fill();
+          context.restore();
+        }
+      }
+
+      for (const ring of rings) {
+        context.globalAlpha = Math.max(0, ring.life / 480);
+        context.strokeStyle = ring.color;
+        context.lineWidth = 2;
+        context.shadowBlur = 18;
+        context.shadowColor = ring.color;
+        context.beginPath();
+        context.arc(ring.x, ring.y, ring.radius, 0, Math.PI * 2);
+        context.stroke();
+      }
+      context.globalAlpha = 1;
+      context.shadowBlur = 0;
+
+      if (trail.length > 1) {
+        context.lineCap = 'round';
+        context.lineJoin = 'round';
+        for (let index = 1; index < trail.length; index += 1) {
+          const previous = trail[index - 1];
+          const point = trail[index];
+          context.strokeStyle = `rgba(103,232,249,${Math.max(0.02, point.life / 320) * 0.28})`;
+          context.lineWidth = 2 + (index / trail.length) * 8;
+          context.shadowBlur = 14;
+          context.shadowColor = '#38bdf8';
+          context.beginPath();
+          context.moveTo(previous.x, previous.y);
+          context.lineTo(point.x, point.y);
+          context.stroke();
+        }
+        context.shadowBlur = 0;
+      }
+
+      if (shieldActive) {
+        const shieldPulse = 1 + Math.sin(performance.now() * 0.008) * 0.04;
+        context.strokeStyle = 'rgba(165,243,252,0.84)';
+        context.lineWidth = 2;
+        context.shadowBlur = 22;
+        context.shadowColor = '#67e8f9';
+        context.beginPath();
+        context.arc(playerX, playerY, 26 * shieldPulse, 0, Math.PI * 2);
+        context.stroke();
+        context.shadowBlur = 0;
+      }
+      context.save();
+      context.translate(playerX, playerY);
+      const corePulse = 1 + Math.sin(performance.now() * 0.007) * 0.09;
+      context.shadowBlur = 32;
+      context.shadowColor = '#7dd3fc';
+      context.fillStyle = '#e0f2fe';
+      context.beginPath();
+      context.arc(0, 0, 10 * corePulse, 0, Math.PI * 2);
+      context.fill();
+      context.fillStyle = '#38bdf8';
+      context.beginPath();
+      context.arc(0, 0, 5.2 * corePulse, 0, Math.PI * 2);
+      context.fill();
+      context.restore();
+
+      for (const particle of particles) {
+        context.globalAlpha = Math.max(0, particle.life / particle.maxLife);
+        context.fillStyle = particle.color;
+        context.shadowBlur = 12;
+        context.shadowColor = particle.color;
+        context.beginPath();
+        context.arc(particle.x, particle.y, particle.size, 0, Math.PI * 2);
+        context.fill();
+      }
+      context.globalAlpha = 1;
+      context.shadowBlur = 0;
+      context.restore();
+    }
+
+    function animationLoop(timestamp: number) {
+      if (!lastFrameTime) lastFrameTime = timestamp;
+      const deltaTimeMs = Math.min(50, Math.max(0, timestamp - lastFrameTime));
+      lastFrameTime = timestamp;
+      const deltaTime = deltaTimeMs / (1000 / 60);
+      updateSimulation(deltaTimeMs, deltaTime);
+      renderCanvas(deltaTime, deltaTimeMs);
+      window.requestAnimationFrame(animationLoop);
+    }
+
+    function bindControls() {
+      allStartButtons.forEach((button) => {
+        button.addEventListener('click', () => {
+          const mode = button.dataset.startMode;
+          if (mode === 'daily' || mode === 'endless') startRun(mode);
+        });
+      });
+      replayButton?.addEventListener('click', () => startRun(runMode));
+      document.querySelectorAll<HTMLButtonElement>('[data-lane-step]').forEach((button) => {
+        button.addEventListener('click', () => changeLane(Number(button.dataset.laneStep)));
+      });
+      document.querySelectorAll<HTMLButtonElement>('[data-booster]').forEach((button) => {
+        button.addEventListener('click', () => {
+          const kind = button.dataset.booster;
+          if (kind === 'shield' || kind === 'chrono') useBooster(kind);
+        });
+      });
+      canvas.addEventListener('pointerdown', (event) => {
+        if (!event.isPrimary || event.button > 0) return;
+        if (runActive) {
+          canvas.setPointerCapture(event.pointerId);
+          setLaneFromPointer(event);
+        }
+      });
+      canvas.addEventListener('pointermove', (event) => {
+        if (runActive && (event.buttons > 0 || event.pointerType === 'touch')) setLaneFromPointer(event);
+      });
+      document.addEventListener('keydown', (event) => {
+        if (!runActive || !root.contains(document.activeElement)) return;
+        if (event.key === 'ArrowLeft' || event.key.toLowerCase() === 'a') {
+          event.preventDefault();
+          changeLane(-1);
+        } else if (event.key === 'ArrowRight' || event.key.toLowerCase() === 'd') {
+          event.preventDefault();
+          changeLane(1);
+        }
+      });
+    }
+
+    bindControls();
+    const resizeObserver = new ResizeObserver(resizeCanvas);
+    resizeObserver.observe(canvas);
+    window.addEventListener('resize', resizeCanvas, { passive: true });
+
+    subscribe((state) => {
+      latestState = state;
+      renderStats(state);
+    });
+    try {
+      latestState = await initializeCloudSync(playerId || undefined);
+      renderStats(latestState);
+    } catch (error) {
+      console.error('Unable to initialize PulseDrift progression.', error);
+      setRunStatus('PulseDrift could not load your saved Gems profile. Refresh to try again.', 'error');
+      allStartButtons.forEach((button) => { button.disabled = true; });
+      throw error;
+    }
+
+    if (seedLabel) seedLabel.textContent = getDailySeed();
+    if (overlayEyebrow) overlayEyebrow.textContent = `Daily signal // ${getDailySeed()}`;
+    resizeCanvas();
+    updateHUD();
+    window.requestAnimationFrame(animationLoop);
+  </script>
+</GameLayout>
+
+<style is:global>
+  .pulse-canvas {
+    height: clamp(280px, 58vw, 520px);
+    touch-action: none;
+    user-select: none;
+  }
+</style>

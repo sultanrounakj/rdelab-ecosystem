@@ -1,0 +1,124 @@
+---
+import GameLayout from '../layouts/GameLayout.astro';
+
+const isSignedIn = Boolean(Astro.locals.user);
+const country = Astro.request.headers.get('cf-ipcountry')?.trim().toUpperCase();
+const defaultCurrency = country ? (country === 'IN' ? 'INR' : 'USD') : '';
+---
+
+<GameLayout
+  title="Gems Store"
+  description="Choose regional pricing for Gems packs or Pro Pass Monthly."
+>
+  <div
+    data-store-root
+    data-store-authenticated={String(isSignedIn)}
+    data-default-currency={defaultCurrency}
+    class="mx-auto max-w-5xl"
+  >
+    <header class="mx-auto max-w-3xl text-center">
+      <p class="inline-flex items-center gap-2 rounded-full border border-fuchsia-200/15 bg-fuchsia-200/[0.05] px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-[0.18em] text-fuchsia-100">
+        <span aria-hidden="true">✦</span> TycoonHQ // Store
+      </p>
+      <h1 class="mt-5 text-4xl font-black tracking-tight text-white sm:text-6xl">Power your next run.</h1>
+      <p class="mx-auto mt-4 max-w-2xl text-sm leading-7 text-slate-400 sm:text-base">
+        Choose your regional checkout for in-game Gems and an optional recurring Pro Pass.
+      </p>
+    </header>
+
+    <section class="mt-8 flex flex-col gap-3 rounded-2xl border border-white/10 bg-white/[0.035] p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5" aria-label="Store currency">
+      <div>
+        <h2 class="text-sm font-extrabold text-white">Choose your currency</h2>
+        <p data-store-route-hint class="mt-1 text-xs leading-5 text-slate-400">India checkout uses Razorpay. Global checkout uses Lemon Squeezy, which calculates applicable VAT and sales tax.</p>
+      </div>
+      <label class="flex shrink-0 items-center gap-3 text-xs font-bold text-slate-300">
+        <span>Currency</span>
+        <select data-store-currency-select class="min-h-11 rounded-xl border border-white/15 bg-[#111522] px-3 text-sm font-extrabold text-white outline-none focus:border-fuchsia-200/50">
+          <option value="INR">INR · India</option>
+          <option value="USD">USD · Global</option>
+        </select>
+      </label>
+    </section>
+
+    <aside class="mt-8 rounded-2xl border border-cyan-200/15 bg-cyan-200/[0.045] p-4 text-sm leading-6 text-cyan-50/90 sm:p-5" role="note">
+      <strong class="block text-xs font-black uppercase tracking-wide text-cyan-100">Virtual-currency notice</strong>
+      <p class="mt-2">Gems are strictly for in-game boosters, timers, and virtual campus upgrades. Zero real-money value, no cashout, and no peer-to-peer transfer.</p>
+    </aside>
+
+    <section class="mt-10" aria-labelledby="gem-packs-title">
+      <div class="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <p class="text-[10px] font-extrabold uppercase tracking-[0.18em] text-slate-500">One-time purchase</p>
+          <h2 id="gem-packs-title" class="mt-1 text-2xl font-black text-white">Gems packs</h2>
+        </div>
+        <p class="text-xs text-slate-500">Gems are credited after the payment provider confirms the purchase.</p>
+      </div>
+
+      <div class="mt-5 grid gap-4 md:grid-cols-3">
+        <article class="rounded-3xl border border-white/10 bg-white/[0.035] p-5 shadow-xl shadow-black/10">
+          <p class="text-[10px] font-extrabold uppercase tracking-[0.16em] text-slate-500">Starter</p>
+          <h3 class="mt-3 text-3xl font-black text-white">150 <span class="text-sm font-bold text-fuchsia-200">Gems</span></h3>
+          <p class="mt-2 text-sm font-bold text-slate-300"><span data-price-inr>₹49</span><span data-price-usd hidden>$1.99</span></p>
+          <button data-purchase-product="gems_150" type="button" disabled={!isSignedIn} class="mt-6 min-h-11 w-full rounded-xl border border-fuchsia-200/20 bg-fuchsia-200/[0.06] px-4 py-2.5 text-sm font-extrabold text-fuchsia-100 transition hover:border-fuchsia-200/40 hover:bg-fuchsia-200/[0.11] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40">
+            <span data-purchase-button-label>Buy 150 Gems · ₹49</span>
+          </button>
+        </article>
+
+        <article class="relative rounded-3xl border border-fuchsia-200/30 bg-gradient-to-b from-fuchsia-300/[0.11] to-indigo-300/[0.035] p-5 shadow-[0_20px_70px_rgba(217,70,239,0.08)]">
+          <span class="absolute right-4 top-4 rounded-full bg-gradient-to-r from-fuchsia-500 to-indigo-500 px-2.5 py-1 text-[9px] font-black uppercase tracking-wide text-white">Popular</span>
+          <p class="text-[10px] font-extrabold uppercase tracking-[0.16em] text-fuchsia-100/70">Power pack</p>
+          <h3 class="mt-3 text-3xl font-black text-white">500 <span class="text-sm font-bold text-fuchsia-200">Gems</span></h3>
+          <p class="mt-2 text-sm font-bold text-slate-200"><span data-price-inr>₹149</span><span data-price-usd hidden>$4.99</span></p>
+          <button data-purchase-product="gems_500" type="button" disabled={!isSignedIn} class="mt-6 min-h-11 w-full rounded-xl bg-gradient-to-r from-fuchsia-500 to-indigo-500 px-4 py-2.5 text-sm font-extrabold text-white shadow-lg shadow-fuchsia-900/20 transition hover:brightness-110 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40">
+            <span data-purchase-button-label>Buy 500 Gems · ₹149</span>
+          </button>
+        </article>
+
+        <article class="rounded-3xl border border-white/10 bg-white/[0.035] p-5 shadow-xl shadow-black/10">
+          <p class="text-[10px] font-extrabold uppercase tracking-[0.16em] text-slate-500">Deep focus</p>
+          <h3 class="mt-3 text-3xl font-black text-white">1200 <span class="text-sm font-bold text-fuchsia-200">Gems</span></h3>
+          <p class="mt-2 text-sm font-bold text-slate-300"><span data-price-inr>₹299</span><span data-price-usd hidden>$9.99</span></p>
+          <button data-purchase-product="gems_1200" type="button" disabled={!isSignedIn} class="mt-6 min-h-11 w-full rounded-xl border border-fuchsia-200/20 bg-fuchsia-200/[0.06] px-4 py-2.5 text-sm font-extrabold text-fuchsia-100 transition hover:border-fuchsia-200/40 hover:bg-fuchsia-200/[0.11] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40">
+            <span data-purchase-button-label>Buy 1200 Gems · ₹299</span>
+          </button>
+        </article>
+      </div>
+    </section>
+
+    <section class="mt-10 rounded-3xl border border-violet-200/15 bg-gradient-to-br from-violet-300/[0.07] via-white/[0.025] to-fuchsia-300/[0.06] p-5 sm:p-7" aria-labelledby="pro-pass-title">
+      <div class="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+        <div class="max-w-2xl">
+          <p class="text-[10px] font-extrabold uppercase tracking-[0.18em] text-violet-200/70">Recurring subscription</p>
+          <h2 id="pro-pass-title" class="mt-2 text-2xl font-black text-white">Pro Pass Monthly</h2>
+          <p class="mt-2 text-sm leading-6 text-slate-400"><span data-price-inr>₹199/mo through Razorpay.</span><span data-price-usd hidden>$5.99/mo through Lemon Squeezy.</span> Your pass activates after the provider confirms the first payment.</p>
+          <p class="mt-2 text-xs leading-5 text-slate-500">Later successful monthly payments extend the current paid period. Applicable international VAT/sales tax is calculated by Lemon Squeezy at checkout.</p>
+        </div>
+        <button data-purchase-product="pro_pass_monthly" type="button" disabled={!isSignedIn} class="min-h-12 shrink-0 rounded-xl border border-violet-200/25 bg-violet-200/[0.08] px-5 py-3 text-sm font-extrabold text-violet-100 transition hover:border-violet-200/45 hover:bg-violet-200/[0.13] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40">
+          <span data-purchase-button-label>Subscribe · ₹199/mo</span>
+        </button>
+      </div>
+    </section>
+
+    {!isSignedIn && (
+      <p class="mt-6 rounded-xl border border-amber-200/15 bg-amber-200/[0.04] p-4 text-sm text-amber-100/90">
+        Sign in to purchase.
+        <a href="/login?next=%2Fstore" class="ml-1 font-extrabold underline underline-offset-4">Sign in</a>
+      </p>
+    )}
+
+    <p data-store-status class="mt-6 min-h-12 rounded-xl border border-white/[0.08] bg-black/20 px-4 py-3 text-sm leading-6 text-slate-300" role="status" aria-live="polite">
+      Checkout opens securely with the provider selected for your currency.
+    </p>
+    <p class="mt-3 text-xs leading-5 text-slate-500">
+      By continuing, you agree to our <a href="/terms" class="font-semibold text-fuchsia-200 hover:underline">Terms of Service</a>
+      and <a href="/refund-policy" class="font-semibold text-fuchsia-200 hover:underline">Refund &amp; Cancellation Policy</a>.
+      See our <a href="/privacy" class="font-semibold text-fuchsia-200 hover:underline">Privacy Policy</a> or
+      <a href="/contact" class="font-semibold text-fuchsia-200 hover:underline">contact support</a>.
+    </p>
+  </div>
+
+  <script>
+    import '../scripts/razorpayCheckout.js';
+    import '../scripts/globalCheckout.js';
+  </script>
+</GameLayout>

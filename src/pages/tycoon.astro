@@ -1,0 +1,685 @@
+---
+import GameLayout from '../layouts/GameLayout.astro';
+
+export const prerender = true;
+
+const wings = [
+  { id: 'logic-core', name: 'Logic Core', focus: 'Reasoning engine', color: '#67e8f9', rgb: '103,232,249', glyph: '⌘' },
+  { id: 'cipher-vault', name: 'Cipher Vault', focus: 'Pattern security', color: '#c4b5fd', rgb: '196,181,253', glyph: '◈' },
+  { id: 'circuit-grid', name: 'Circuit Grid', focus: 'Systems thinking', color: '#6ee7b7', rgb: '110,231,183', glyph: '⌁' },
+  { id: 'neural-archive', name: 'Neural Archive', focus: 'Memory pathways', color: '#f9a8d4', rgb: '249,168,212', glyph: '✳' },
+  { id: 'quantum-observatory', name: 'Quantum Observatory', focus: 'Signal analysis', color: '#fde68a', rgb: '253,230,138', glyph: '✧' },
+  { id: 'grand-spire', name: 'Grand Spire', focus: 'Campus command', color: '#fdba74', rgb: '253,186,116', glyph: '⌂' },
+];
+---
+
+<GameLayout
+  title="TycoonHQ — Virtual Research Campus"
+  description="Build a living research campus, grow a daily streak, and put your Gems to work."
+>
+  <div class="mx-auto max-w-6xl" data-tycoon-hq>
+    <section class="relative overflow-hidden rounded-[2rem] border border-white/10 bg-[#111522]/80 p-5 shadow-[0_28px_90px_rgba(0,0,0,0.28)] backdrop-blur-xl sm:p-8 lg:p-10">
+      <div class="pointer-events-none absolute -right-16 -top-20 h-72 w-72 rounded-full bg-cyan-400/[0.09] blur-3xl" aria-hidden="true"></div>
+      <div class="pointer-events-none absolute -bottom-28 left-[38%] h-64 w-64 rounded-full bg-fuchsia-500/[0.08] blur-3xl" aria-hidden="true"></div>
+      <div class="relative grid gap-8 lg:grid-cols-[minmax(0,1.15fr)_minmax(250px,0.85fr)] lg:items-end">
+        <div>
+          <a href="/games" class="inline-flex items-center gap-2 text-[10px] font-extrabold uppercase tracking-[0.18em] text-cyan-100/65 transition hover:text-cyan-100">
+            <span aria-hidden="true">←</span> Brain Tycoon Arcade
+          </a>
+          <p class="mt-5 inline-flex items-center gap-2 rounded-full border border-cyan-200/15 bg-cyan-200/[0.06] px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-[0.18em] text-cyan-100">
+            <span class="h-1.5 w-1.5 animate-pulse rounded-full bg-cyan-300" aria-hidden="true"></span>
+            Virtual Research Campus // HQ
+          </p>
+          <h1 class="mt-5 max-w-3xl text-4xl font-black leading-[1.04] tracking-tight text-white sm:text-6xl">
+            Your ideas, <span class="bg-gradient-to-r from-cyan-200 via-indigo-200 to-fuchsia-200 bg-clip-text text-transparent">under construction.</span>
+          </h1>
+          <p class="mt-4 max-w-2xl text-sm leading-7 text-slate-400 sm:text-base">Six research wings. One evolving campus. Turn daily focus into a place that grows with you.</p>
+          <div class="mt-6 flex flex-wrap items-center gap-3">
+            <a href="#campus-grid" class="inline-flex min-h-11 items-center gap-2 rounded-xl bg-gradient-to-r from-cyan-300 to-indigo-400 px-4 py-2.5 text-sm font-black text-slate-950 shadow-lg shadow-cyan-950/20 transition hover:brightness-110 active:scale-[0.97]">
+              Explore campus <span aria-hidden="true">↓</span>
+            </a>
+            <span data-campus-rank class="rounded-xl border border-white/10 bg-black/20 px-3.5 py-2.5 text-xs font-bold text-slate-300">Novice researcher</span>
+          </div>
+        </div>
+
+        <div class="relative rounded-2xl border border-white/10 bg-black/20 p-4 sm:p-5">
+          <div class="flex items-center justify-between gap-3">
+            <div>
+              <p class="text-[10px] font-extrabold uppercase tracking-[0.18em] text-slate-500">Research signal</p>
+              <p class="mt-1 text-sm font-bold text-slate-200">Your campus is always on.</p>
+            </div>
+            <span class="flex h-10 w-10 items-center justify-center rounded-xl border border-cyan-200/15 bg-cyan-200/[0.06] text-lg text-cyan-100" aria-hidden="true">⌁</span>
+          </div>
+          <div class="mt-5 h-16 overflow-hidden rounded-xl border border-white/[0.06] bg-[#090b14]/70 px-2">
+            <svg class="h-full w-full" viewBox="0 0 480 64" fill="none" preserveAspectRatio="none" aria-hidden="true">
+              <path d="M0 42h54l12-15 18 27 21-40 20 31 16-9h47l13-14 17 20 18-31 22 31 17-11h61l17-17 17 34 19-25 16 19 17-10h48" stroke="url(#signal)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M0 54h480" stroke="white" stroke-opacity=".08" />
+              <defs><linearGradient id="signal" x1="0" y1="0" x2="480" y2="0" gradientUnits="userSpaceOnUse"><stop stop-color="#67e8f9" stop-opacity=".15" /><stop offset=".48" stop-color="#a5b4fc" /><stop offset="1" stop-color="#e879f9" stop-opacity=".25" /></linearGradient></defs>
+            </svg>
+          </div>
+          <div class="mt-3 flex items-center justify-between text-[10px] font-semibold text-slate-500">
+            <span>LIVE CAMPUS FEED</span><span data-campus-boost-copy>Focus boost offline</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="mt-5 grid grid-cols-2 gap-2 rounded-2xl border border-white/[0.08] bg-[#111522]/75 p-2 shadow-lg shadow-black/10 backdrop-blur-xl sm:grid-cols-4 sm:gap-3 sm:p-3" aria-label="Campus economy telemetry">
+      <div class="rounded-xl bg-white/[0.035] px-3 py-3 sm:px-4">
+        <p class="text-[9px] font-extrabold uppercase tracking-[0.16em] text-slate-500">Gems spent</p>
+        <p data-telemetry-gems-spent class="mt-1 text-xl font-black tabular-nums text-fuchsia-100">0</p>
+      </div>
+      <div class="rounded-xl bg-white/[0.035] px-3 py-3 sm:px-4">
+        <p class="text-[9px] font-extrabold uppercase tracking-[0.16em] text-slate-500">Puzzles solved</p>
+        <p data-telemetry-puzzles class="mt-1 text-xl font-black tabular-nums text-cyan-100">0</p>
+      </div>
+      <div class="rounded-xl bg-white/[0.035] px-3 py-3 sm:px-4">
+        <p class="text-[9px] font-extrabold uppercase tracking-[0.16em] text-slate-500">Multiplier</p>
+        <p data-telemetry-multiplier class="mt-1 text-xl font-black tabular-nums text-amber-100">1×</p>
+      </div>
+      <div class="rounded-xl bg-white/[0.035] px-3 py-3 sm:px-4">
+        <p class="text-[9px] font-extrabold uppercase tracking-[0.16em] text-slate-500">Active boosts</p>
+        <p data-telemetry-boosts class="mt-1 text-xl font-black tabular-nums text-emerald-100">0</p>
+      </div>
+    </section>
+
+    <div class="mt-5 grid gap-5 xl:grid-cols-[minmax(0,1.55fr)_minmax(290px,0.75fr)]">
+      <section id="campus-grid" class="scroll-mt-24" aria-labelledby="campus-heading">
+        <div class="mb-4 flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <p class="text-[10px] font-extrabold uppercase tracking-[0.18em] text-cyan-100/60">Research districts</p>
+            <h2 id="campus-heading" class="mt-1 text-2xl font-black tracking-tight text-white">Living campus grid</h2>
+          </div>
+          <p class="text-xs font-semibold text-slate-500"><span data-campus-level-total>6</span> wings online <span class="mx-1 text-slate-700">·</span> Lv.1–10</p>
+        </div>
+        <div class="grid gap-3 sm:grid-cols-2 2xl:grid-cols-3">
+          {wings.map((wing, index) => (
+            <article
+              data-wing-card={wing.id}
+              data-wing-index={index}
+              class="campus-wing group relative min-w-0 overflow-hidden rounded-[1.6rem] border border-white/[0.09] bg-[#111522]/85 p-4 shadow-[0_16px_50px_rgba(0,0,0,0.16)] backdrop-blur-xl transition duration-300 hover:-translate-y-0.5 hover:border-white/15 sm:p-5"
+              style={`--wing-color:${wing.color};--wing-rgb:${wing.rgb};`}
+            >
+              <div class="pointer-events-none absolute -right-10 -top-12 h-36 w-36 rounded-full opacity-0 blur-3xl transition-opacity duration-500 group-hover:opacity-20" style={`background:${wing.color}`} aria-hidden="true"></div>
+              <div class="relative flex items-start justify-between gap-3">
+                <div class="min-w-0">
+                  <p class="text-[9px] font-extrabold uppercase tracking-[0.18em] text-slate-500">District 0{index + 1}</p>
+                  <h3 class="mt-1 truncate text-base font-black tracking-tight text-white sm:text-lg">{wing.name}</h3>
+                  <p class="mt-1 text-[11px] font-semibold text-slate-400">{wing.focus}</p>
+                </div>
+                <div class="flex shrink-0 items-center gap-1.5">
+                  <span data-pro-badge class="hidden rounded-full border border-amber-200/20 bg-amber-100/[0.07] px-2 py-1 text-[8px] font-black uppercase tracking-wide text-amber-100">Pro</span>
+                  <span data-wing-level class="rounded-lg border border-white/10 bg-white/[0.04] px-2 py-1.5 text-[10px] font-black tabular-nums text-slate-200">Lv. 1</span>
+                </div>
+              </div>
+
+              <div data-wing-art class="campus-art relative mt-3 overflow-hidden rounded-2xl border border-white/[0.06] bg-[#090b14]/65" style="--wing-color:{wing.color};" aria-label={`${wing.name} campus illustration`}></div>
+
+              <div class="mt-3 flex items-center justify-between gap-2">
+                <p data-wing-status class="min-w-0 truncate text-[10px] font-semibold text-slate-400">Ready to expand</p>
+                <span data-wing-level-copy class="shrink-0 text-[9px] font-bold text-slate-500">1 / 10</span>
+              </div>
+
+              <div data-build-wrap class="mt-3 hidden rounded-xl border border-white/[0.07] bg-black/20 p-3">
+                <div class="flex items-center justify-between gap-2 text-[10px]">
+                  <span data-build-target class="font-bold text-slate-300">Building Lv. 2</span>
+                  <time data-build-time class="font-mono font-black tabular-nums text-cyan-100">00:00:00</time>
+                </div>
+                <div class="mt-2 h-1.5 overflow-hidden rounded-full bg-white/10">
+                  <span data-build-progress class="block h-full w-0 rounded-full bg-gradient-to-r from-cyan-300 to-fuchsia-300 transition-[width] duration-700"></span>
+                </div>
+                <button data-wing-boost type="button" class="mt-3 flex min-h-9 w-full items-center justify-center gap-2 rounded-lg border border-fuchsia-200/20 bg-fuchsia-200/[0.07] px-3 py-2 text-[10px] font-extrabold text-fuchsia-100 transition hover:border-fuchsia-200/40 hover:bg-fuchsia-200/[0.12] active:scale-[0.97]">
+                  <span aria-hidden="true">✦</span> Instant Boost (140 Gems)
+                </button>
+              </div>
+
+              <div class="mt-3 grid grid-cols-[minmax(0,1fr)_auto] gap-2">
+                <button data-wing-upgrade={wing.id} type="button" class="min-h-10 min-w-0 rounded-xl border border-white/10 bg-white/[0.045] px-3 py-2 text-xs font-extrabold text-white transition hover:border-[color:var(--wing-color)]/45 hover:bg-white/[0.08] active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50">
+                  <span data-upgrade-label>Upgrade · 85 Gems</span>
+                </button>
+                <a data-wing-gate href="/games#daily-challenge-title" class="hidden min-h-10 items-center justify-center rounded-xl border border-cyan-200/15 bg-cyan-200/[0.05] px-3 text-[10px] font-extrabold text-cyan-100 transition hover:bg-cyan-200/[0.1]" aria-label="Earn XP in Pattern Pulse">Earn XP</a>
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <aside class="space-y-4">
+        <section id="daily-mission" class="scroll-mt-24 overflow-hidden rounded-[1.65rem] border border-amber-200/15 bg-[#111522]/85 shadow-[0_20px_70px_rgba(0,0,0,0.2)] backdrop-blur-xl" aria-labelledby="mission-heading">
+          <div class="border-b border-white/[0.07] bg-gradient-to-r from-amber-200/[0.08] to-fuchsia-200/[0.025] px-5 py-4">
+            <div class="flex items-center justify-between gap-3">
+              <div>
+                <p class="text-[9px] font-extrabold uppercase tracking-[0.2em] text-amber-100/65">Daily seed mission</p>
+                <h2 id="mission-heading" class="mt-1 text-lg font-black text-white">Focus fuels the campus</h2>
+              </div>
+              <time data-mission-seed class="rounded-lg border border-amber-200/15 bg-black/20 px-2.5 py-1.5 font-mono text-[10px] font-bold tabular-nums text-amber-100">—</time>
+            </div>
+          </div>
+          <div class="p-5">
+            <div class="flex gap-3">
+              <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-cyan-200/15 bg-cyan-200/[0.06] text-lg text-cyan-100" aria-hidden="true">⌘</span>
+              <div class="min-w-0">
+                <p class="text-xs font-extrabold text-slate-100">Today’s objective</p>
+                <p data-mission-objective class="mt-1 text-xs leading-5 text-slate-400">Solve today’s Pattern Pulse in the arcade.</p>
+              </div>
+            </div>
+
+            <a href="/games#daily-challenge-title" data-mission-launch class="mt-4 flex min-h-10 items-center justify-center gap-2 rounded-xl border border-cyan-200/15 bg-cyan-200/[0.06] px-3 py-2 text-xs font-extrabold text-cyan-100 transition hover:border-cyan-200/30 hover:bg-cyan-200/[0.1]">
+              Open Pattern Pulse <span aria-hidden="true">↗</span>
+            </a>
+            <div class="mt-3 flex items-center justify-between gap-3 rounded-xl border border-white/[0.07] bg-black/20 px-3 py-2.5">
+              <div><p class="text-[9px] font-bold uppercase tracking-wide text-slate-500">Daily Gem drip</p><p data-daily-reward-amount class="mt-0.5 text-xs font-black text-fuchsia-100">15–30 Gems</p></div>
+              <button data-claim-daily type="button" disabled class="min-h-9 rounded-lg bg-gradient-to-r from-fuchsia-500 to-indigo-500 px-3 py-2 text-[10px] font-extrabold text-white shadow-lg shadow-fuchsia-950/20 transition hover:brightness-110 active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-45">Claim reward</button>
+            </div>
+            <p data-mission-status class="mt-2 min-h-5 text-[10px] leading-5 text-slate-500" role="status" aria-live="polite">Complete today’s Pattern Pulse to unlock your Gem drip.</p>
+
+            <div class="mt-4 rounded-xl border border-white/[0.07] bg-black/20 p-3">
+              <div class="flex items-center justify-between gap-2">
+                <p class="text-[9px] font-extrabold uppercase tracking-[0.16em] text-slate-500">7-day streak</p>
+                <p class="text-[10px] font-bold text-slate-300"><span data-daily-streak>0</span> days</p>
+              </div>
+              <div data-streak-track class="mt-3 grid grid-cols-7 gap-1.5" aria-label="Last seven daily rewards">
+                {Array.from({ length: 7 }, (_, index) => (
+                  <div data-streak-day={index} class="min-w-0 text-center">
+                    <span data-streak-dot class="mx-auto flex h-7 w-7 items-center justify-center rounded-full border border-white/10 bg-white/[0.035] text-[9px] font-black text-slate-600">·</span>
+                    <span data-streak-label class="mt-1 block truncate text-[8px] font-bold uppercase text-slate-600">—</span>
+                  </div>
+                ))}
+              </div>
+              <p class="mt-3 text-[10px] text-slate-500">Next reward window in <strong data-reward-countdown class="font-mono tabular-nums text-amber-100">--:--:--</strong></p>
+              <button data-protect-streak type="button" class="mt-3 hidden min-h-9 w-full items-center justify-center gap-2 rounded-lg border border-rose-200/15 bg-rose-200/[0.05] px-3 py-2 text-[10px] font-extrabold text-rose-100 transition hover:border-rose-200/30 hover:bg-rose-200/[0.09] active:scale-[0.97]">
+                Protect Streak (60 Gems)
+              </button>
+              <p data-streak-status class="mt-2 min-h-4 text-[9px] leading-4 text-slate-500" role="status"></p>
+            </div>
+          </div>
+        </section>
+
+        <section class="rounded-[1.65rem] border border-fuchsia-200/10 bg-[#111522]/80 p-5 shadow-[0_18px_60px_rgba(0,0,0,0.16)] backdrop-blur-xl" aria-labelledby="boost-heading">
+          <div class="flex items-center justify-between gap-3">
+            <div>
+              <p class="text-[9px] font-extrabold uppercase tracking-[0.18em] text-fuchsia-100/60">Short-term multiplier</p>
+              <h2 id="boost-heading" class="mt-1 text-base font-black text-white">Focus overdrive</h2>
+            </div>
+            <span class="flex h-9 w-9 items-center justify-center rounded-xl border border-fuchsia-200/15 bg-fuchsia-200/[0.06] text-fuchsia-100" aria-hidden="true">✦</span>
+          </div>
+          <p class="mt-3 text-xs leading-5 text-slate-400">Activate a five-minute 2× research multiplier. One boost can run at a time.</p>
+          <button data-focus-boost type="button" class="mt-4 flex min-h-10 w-full items-center justify-between gap-2 rounded-xl border border-fuchsia-200/15 bg-fuchsia-200/[0.05] px-3 py-2 text-xs font-extrabold text-fuchsia-100 transition hover:border-fuchsia-200/30 hover:bg-fuchsia-200/[0.1] active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50">
+            <span data-focus-boost-label>Activate · 90 Gems</span><span aria-hidden="true">↗</span>
+          </button>
+          <p data-focus-boost-time class="mt-2 min-h-4 text-[9px] text-slate-500" role="status"></p>
+        </section>
+
+        <section class="rounded-[1.65rem] border border-white/[0.08] bg-[#111522]/75 p-5 backdrop-blur-xl" aria-labelledby="launch-heading">
+          <div class="flex items-center justify-between gap-3">
+            <div>
+              <p class="text-[9px] font-extrabold uppercase tracking-[0.18em] text-slate-500">Jump back in</p>
+              <h2 id="launch-heading" class="mt-1 text-base font-black text-white">Quick launchers</h2>
+            </div>
+            <a href="/games" class="text-[10px] font-extrabold text-cyan-100 transition hover:text-white">Arcade ↗</a>
+          </div>
+          <div class="mt-4 space-y-2">
+            <a href="/games#daily-challenge-title" class="flex items-center gap-3 rounded-xl border border-white/[0.06] bg-black/15 p-3 transition hover:border-cyan-200/20 hover:bg-cyan-200/[0.04]">
+              <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-cyan-200/[0.08] text-cyan-100" aria-hidden="true">⌘</span>
+              <span class="min-w-0 flex-1"><span class="block text-xs font-extrabold text-slate-200">Pattern Pulse</span><span class="mt-1 block text-[9px] text-slate-500">Play today’s sequence</span></span>
+              <span class="text-slate-500" aria-hidden="true">→</span>
+            </a>
+            <a href="/games/cipher-vault" class="flex items-center gap-3 rounded-xl border border-cyan-200/10 bg-cyan-200/[0.025] p-3 transition hover:border-cyan-200/25 hover:bg-cyan-200/[0.055]">
+              <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-cyan-200/[0.08] text-cyan-100" aria-hidden="true">⌑</span>
+              <span class="min-w-0 flex-1"><span class="block text-xs font-extrabold text-slate-200">CipherVault</span><span class="mt-1 block text-[9px] text-slate-500">Daily code + endless decryption</span></span>
+              <span class="text-slate-500" aria-hidden="true">→</span>
+            </a>
+            <a href="/games/circuit-lab" class="flex items-center gap-3 rounded-xl border border-emerald-200/10 bg-emerald-200/[0.025] p-3 transition hover:border-emerald-200/25 hover:bg-emerald-200/[0.055]">
+              <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-emerald-200/[0.08] text-emerald-100" aria-hidden="true">⌁</span>
+              <span class="min-w-0 flex-1"><span class="block text-xs font-extrabold text-slate-200">CircuitLab</span><span class="mt-1 block text-[9px] text-slate-500">Route power through adaptive grids</span></span>
+              <span class="text-slate-500" aria-hidden="true">→</span>
+            </a>
+            <a href="/games/memory-matrix" class="flex items-center gap-3 rounded-xl border border-violet-200/10 bg-violet-200/[0.025] p-3 transition hover:border-violet-200/25 hover:bg-violet-200/[0.055]">
+              <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-violet-200/[0.08] text-violet-100" aria-hidden="true">◈</span>
+              <span class="min-w-0 flex-1"><span class="block text-xs font-extrabold text-slate-200">MemoryMatrix</span><span class="mt-1 block text-[9px] text-slate-500">Daily recall + endless rounds</span></span>
+              <span class="text-slate-500" aria-hidden="true">→</span>
+            </a>
+            <a href="/games/numera-sprint" class="flex items-center gap-3 rounded-xl border border-amber-200/10 bg-amber-200/[0.025] p-3 transition hover:border-amber-200/25 hover:bg-amber-200/[0.055]">
+              <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-amber-200/[0.08] text-amber-100" aria-hidden="true">∑</span>
+              <span class="min-w-0 flex-1"><span class="block text-xs font-extrabold text-slate-200">NumeraSprint</span><span class="mt-1 block text-[9px] text-slate-500">60-second math arena</span></span>
+              <span class="text-slate-500" aria-hidden="true">→</span>
+            </a>
+            <a href="/games/word-forge" class="flex items-center gap-3 rounded-xl border border-fuchsia-200/10 bg-fuchsia-200/[0.025] p-3 transition hover:border-fuchsia-200/25 hover:bg-fuchsia-200/[0.055]">
+              <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-fuchsia-200/[0.08] text-fuchsia-100" aria-hidden="true">Aa</span>
+              <span class="min-w-0 flex-1"><span class="block text-xs font-extrabold text-slate-200">WordForge</span><span class="mt-1 block text-[9px] text-slate-500">Daily + endless word paths</span></span>
+              <span class="text-slate-500" aria-hidden="true">→</span>
+            </a>
+            <a href="/games/pulse-drift" class="flex items-center gap-3 rounded-xl border border-sky-200/10 bg-sky-200/[0.025] p-3 transition hover:border-sky-200/25 hover:bg-sky-200/[0.055]">
+              <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-sky-200/[0.08] text-sky-100" aria-hidden="true">ϟ</span>
+              <span class="min-w-0 flex-1"><span class="block text-xs font-extrabold text-slate-200">PulseDrift</span><span class="mt-1 block text-[9px] text-slate-500">Dodge waves · collect energy cores</span></span>
+              <span class="text-slate-500" aria-hidden="true">→</span>
+            </a>
+            <a href="/arcade" class="flex items-center justify-between gap-3 rounded-xl border border-cyan-200/10 bg-cyan-200/[0.025] p-3 transition hover:border-cyan-200/25 hover:bg-cyan-200/[0.055]">
+              <span class="text-xs font-extrabold text-cyan-100">All games // Arcade Hub</span>
+              <span class="text-[9px] font-extrabold uppercase tracking-wide text-cyan-200">Open ↗</span>
+            </a>
+            <a href="#campus-grid" class="flex items-center gap-3 rounded-xl border border-white/[0.06] bg-black/15 p-3 transition hover:border-indigo-200/20 hover:bg-indigo-200/[0.04]">
+              <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-indigo-200/[0.08] text-indigo-100" aria-hidden="true">◈</span>
+              <span class="min-w-0 flex-1"><span class="block text-xs font-extrabold text-slate-200">Wing Builder</span><span class="mt-1 block text-[9px] text-slate-500">Spend Gems, grow the campus</span></span>
+              <span class="text-slate-500" aria-hidden="true">→</span>
+            </a>
+            <a href="/games#lab-title" class="flex items-center gap-3 rounded-xl border border-white/[0.06] bg-black/15 p-3 transition hover:border-fuchsia-200/20 hover:bg-fuchsia-200/[0.04]">
+              <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-fuchsia-200/[0.08] text-fuchsia-100" aria-hidden="true">✦</span>
+              <span class="min-w-0 flex-1"><span class="block text-xs font-extrabold text-slate-200">Strategy Lab</span><span class="mt-1 block text-[9px] text-slate-500">Boosters and focus tools</span></span>
+              <span class="text-slate-500" aria-hidden="true">→</span>
+            </a>
+          </div>
+        </section>
+      </aside>
+    </div>
+
+    <p data-hq-status class="mt-5 min-h-6 text-center text-xs font-semibold text-slate-400" role="status" aria-live="polite"></p>
+  </div>
+
+  <script>
+    import {
+      activateFocusBoost,
+      boostWingUpgrade,
+      CAMPUS_WING_IDS,
+      claimDailyReward,
+      completeWingUpgrade,
+      DAILY_STREAK_PROTECTION_COST,
+      getDailyMissionState,
+      getDailySeed,
+      getState,
+      INSTANT_WING_BOOST_COST,
+      protectDailyStreak,
+      startWingUpgrade,
+      subscribe,
+    } from '../scripts/economyStore.js';
+    import { playCombo, playGemClink, playVaultTumblers } from '../scripts/soundEngine.js';
+
+    const numberFormat = new Intl.NumberFormat('en-IN');
+    const seedTime = (seed, offset = 0) => new Date(Date.parse(`${seed}T00:00:00Z`) + offset * 86_400_000);
+    const dateSeed = (date) => date.toISOString().slice(0, 10);
+    const timeLabel = (milliseconds) => {
+      const seconds = Math.max(0, Math.ceil(milliseconds / 1000));
+      const hours = Math.floor(seconds / 3600);
+      const minutes = Math.floor((seconds % 3600) / 60);
+      return `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`;
+    };
+    const nodes = [
+      [120, 25], [177, 42], [201, 80], [177, 119], [120, 137],
+      [63, 119], [39, 80], [63, 42], [120, 51], [149, 80],
+    ];
+    const geometry = {
+      'logic-core': '<circle cx="120" cy="80" r="44"/><circle cx="120" cy="80" r="28"/><path d="M76 80h16m56 0h16M120 36v16m0 56v16M89 49l11 11m40 40 11 11m0-62-11 11m-40 40-11 11"/>',
+      'cipher-vault': '<path d="M75 41h90a10 10 0 0 1 10 10v58a10 10 0 0 1-10 10H75a10 10 0 0 1-10-10V51a10 10 0 0 1 10-10Z"/><circle cx="120" cy="80" r="28"/><circle cx="120" cy="80" r="9"/><path d="M120 52v19m0 18v19m-28-28h19m18 0h19"/>',
+      'circuit-grid': '<path d="M44 56h44l18 24h48l22-24h21M44 104h35l27-24m14 0 26 24h51"/><rect x="83" y="46" width="23" height="20" rx="4"/><rect x="136" y="94" width="23" height="20" rx="4"/><path d="M120 44v20m0 32v20"/>',
+      'neural-archive': '<path d="M120 115V83m0 0L83 57m37 26 37-26M83 57 65 91m18-34 7-22m67 22 18 34m-18-34-7-22M120 83l-29 30m29-30 29 30"/><circle cx="120" cy="76" r="14"/>',
+      'quantum-observatory': '<ellipse cx="120" cy="80" rx="72" ry="27"/><ellipse cx="120" cy="80" rx="72" ry="27" transform="rotate(58 120 80)"/><ellipse cx="120" cy="80" rx="72" ry="27" transform="rotate(-58 120 80)"/><circle cx="120" cy="80" r="13"/>',
+      'grand-spire': '<path d="M120 31 91 63h15L82 93h27l-18 25h58l-18-25h27l-24-30h15L120 31Z"/><path d="M120 31v87m-16-55h32m-44 30h56"/>',
+    };
+    const wingMeta = new Map([...document.querySelectorAll<HTMLElement>('[data-wing-card]')].map((card) => [
+      card.dataset.wingCard ?? '',
+      {
+        card,
+        art: card.querySelector<HTMLElement>('[data-wing-art]'),
+        level: card.querySelector<HTMLElement>('[data-wing-level]'),
+        levelCopy: card.querySelector<HTMLElement>('[data-wing-level-copy]'),
+        status: card.querySelector<HTMLElement>('[data-wing-status]'),
+        upgrade: card.querySelector<HTMLButtonElement>('[data-wing-upgrade]'),
+        upgradeLabel: card.querySelector<HTMLElement>('[data-upgrade-label]'),
+        gate: card.querySelector<HTMLAnchorElement>('[data-wing-gate]'),
+        proBadge: card.querySelector<HTMLElement>('[data-pro-badge]'),
+        buildWrap: card.querySelector<HTMLElement>('[data-build-wrap]'),
+        buildTime: card.querySelector<HTMLTimeElement>('[data-build-time]'),
+        buildTarget: card.querySelector<HTMLElement>('[data-build-target]'),
+        buildProgress: card.querySelector<HTMLElement>('[data-build-progress]'),
+        boost: card.querySelector<HTMLButtonElement>('[data-wing-boost]'),
+      },
+    ]));
+    const status = document.querySelector<HTMLElement>('[data-hq-status]');
+    const missionStatus = document.querySelector<HTMLElement>('[data-mission-status]');
+    const streakStatus = document.querySelector<HTMLElement>('[data-streak-status]');
+    const focusBoostButton = document.querySelector<HTMLButtonElement>('[data-focus-boost]');
+    const focusBoostLabel = document.querySelector<HTMLElement>('[data-focus-boost-label]');
+    const focusBoostTime = document.querySelector<HTMLElement>('[data-focus-boost-time]');
+    const focusBoostCopy = document.querySelector<HTMLElement>('[data-campus-boost-copy]');
+    let currentSeed = '';
+    let latestState: ReturnType<typeof getState> = null;
+
+    function setStatus(message, tone = 'normal') {
+      if (!status) return;
+      status.textContent = message;
+      status.className = `mt-5 min-h-6 text-center text-xs font-semibold ${tone === 'error' ? 'text-rose-200' : tone === 'success' ? 'text-emerald-200' : 'text-slate-400'}`;
+    }
+
+    function renderWingArt(wingId, wing, isPro) {
+      const meta = wingMeta.get(wingId);
+      if (!meta?.art) return;
+      const signature = `${wing.level}:${Boolean(wing.build)}:${isPro}`;
+      if (meta.art.dataset.artState === signature) return;
+      meta.art.dataset.artState = signature;
+      const color = meta.card?.style.getPropertyValue('--wing-color') || '#67e8f9';
+      const activeCount = Math.min(10, Math.max(1, wing.level));
+      const activeNodes = nodes.map(([x, y], index) => {
+        const active = index < activeCount;
+        const radius = active ? (index < 8 ? 4.2 : 3.2) : 2.4;
+        return `<circle cx="${x}" cy="${y}" r="${radius}" fill="${active ? color : '#64748b'}" fill-opacity="${active ? 0.96 : 0.28}" stroke="#090b14" stroke-width="2"/>`;
+      }).join('');
+      const buildOrbit = wing.build
+        ? `<circle class="campus-build-orbit" cx="120" cy="80" r="67" fill="none" stroke="${color}" stroke-width="1.5" stroke-dasharray="4 7" opacity=".8"/>`
+        : '';
+      const proOrbit = isPro
+        ? '<circle cx="120" cy="80" r="76" fill="none" stroke="#fbbf24" stroke-width="1.5" stroke-dasharray="2 8" opacity=".8"/>'
+        : '';
+      const details = Array.from({ length: Math.max(0, wing.level - 1) }, (_, index) => {
+        const radius = 54 + index * 3;
+        return `<circle cx="120" cy="80" r="${radius}" fill="none" stroke="${color}" stroke-opacity=".12" stroke-width="1"/>`;
+      }).join('');
+      meta.art.innerHTML = `<svg class="campus-art-svg ${wing.build ? 'is-building' : ''}" viewBox="0 0 240 160" role="img" aria-label="${wingId.replaceAll('-', ' ')} level ${wing.level}${isPro ? ', Pro glow' : ''}">
+        <defs><filter id="glow-${wingId}" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="${2 + wing.level * 0.32}" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+        <g fill="none" stroke="${color}" stroke-linecap="round" stroke-linejoin="round" stroke-width="${1.2 + wing.level * 0.08}" opacity=".72" filter="url(#glow-${wingId})">${geometry[wingId]}</g>
+        <g>${details}</g>${proOrbit}${buildOrbit}
+        <circle cx="120" cy="80" r="${8 + Math.min(wing.level, 5)}" fill="${color}" fill-opacity="${0.12 + wing.level * 0.035}" stroke="${color}" stroke-opacity=".88" stroke-width="1.2"/>
+        <circle cx="120" cy="80" r="3.5" fill="${isPro ? '#fbbf24' : color}" filter="url(#glow-${wingId})"/>
+        <g>${activeNodes}</g>
+      </svg>`;
+      meta.card?.style.setProperty('--wing-glow', String(0.06 + wing.level * 0.025));
+      meta.card?.toggleAttribute('data-building', Boolean(wing.build));
+      meta.card?.toggleAttribute('data-pro', isPro);
+    }
+
+    function renderStreak(state, seed) {
+      const streakNumber = document.querySelector<HTMLElement>('[data-daily-streak]');
+      const history = new Set(state.dailyStreakHistory);
+      if (state.streakProtectedSeed) history.add(state.streakProtectedSeed);
+      if (streakNumber) streakNumber.textContent = String(state.dailyStreak);
+      for (let index = 0; index < 7; index += 1) {
+        const day = seedTime(seed, index - 6);
+        const daySeed = dateSeed(day);
+        const row = document.querySelector<HTMLElement>(`[data-streak-day="${index}"]`);
+        const dot = row?.querySelector<HTMLElement>('[data-streak-dot]');
+        const label = row?.querySelector<HTMLElement>('[data-streak-label]');
+        const completed = history.has(daySeed);
+        const isToday = daySeed === seed;
+        if (dot) {
+          dot.textContent = completed ? '✓' : isToday ? '•' : '·';
+          dot.className = `mx-auto flex h-7 w-7 items-center justify-center rounded-full border text-[9px] font-black ${completed ? 'border-emerald-200/25 bg-emerald-200/[0.1] text-emerald-100' : isToday ? 'border-amber-200/25 bg-amber-200/[0.08] text-amber-100' : 'border-white/10 bg-white/[0.035] text-slate-600'}`;
+          dot.setAttribute('aria-label', `${daySeed}${completed ? ', reward collected or protected' : isToday ? ', today' : ', not collected'}`);
+        }
+        if (label) {
+          label.textContent = day.toLocaleDateString('en', { weekday: 'short', timeZone: 'UTC' });
+          label.className = `mt-1 block truncate text-[8px] font-bold uppercase ${isToday ? 'text-amber-100/80' : completed ? 'text-emerald-100/70' : 'text-slate-600'}`;
+        }
+      }
+
+      const daysSinceReward = state.dailyRewardSeed
+        ? Math.round((Date.parse(`${seed}T00:00:00Z`) - Date.parse(`${state.dailyRewardSeed}T00:00:00Z`)) / 86_400_000)
+        : 0;
+      const canProtect = state.dailyStreak > 0
+        && Boolean(state.dailyRewardSeed)
+        && daysSinceReward === 2
+        && state.streakProtectedSeed !== dateSeed(seedTime(seed, -1));
+      const protectButton = document.querySelector<HTMLButtonElement>('[data-protect-streak]');
+      protectButton?.classList.toggle('hidden', !canProtect);
+      protectButton?.classList.toggle('flex', canProtect);
+      if (streakStatus) {
+        streakStatus.textContent = state.streakProtectedSeed === dateSeed(seedTime(seed, -1))
+          ? 'Yesterday is protected. Claim today’s reward to restore your streak.'
+          : canProtect
+            ? 'One missed day detected. Recover it now to keep your streak alive.'
+            : '';
+      }
+    }
+
+    function render(state) {
+      if (!state) return;
+      latestState = state;
+      const mission = getDailyMissionState();
+      currentSeed = mission.seed;
+      const dateElement = document.querySelector<HTMLElement>('[data-mission-seed]');
+      if (dateElement) dateElement.textContent = currentSeed;
+      const objective = document.querySelector<HTMLElement>('[data-mission-objective]');
+      if (objective) objective.textContent = mission.objective;
+
+      const telemetry = [
+        ['[data-telemetry-gems-spent]', numberFormat.format(state.gemsSpent)],
+        ['[data-telemetry-puzzles]', numberFormat.format(state.puzzlesSolved)],
+        ['[data-telemetry-multiplier]', `${state.currentMultiplier}×`],
+        ['[data-telemetry-boosts]', String(state.activeBoosts)],
+        ['[data-campus-rank]', `${state.rank} researcher`],
+      ];
+      for (const [selector, value] of telemetry) {
+        const element = document.querySelector<HTMLElement>(selector);
+        if (element) element.textContent = value;
+      }
+
+      const claimedToday = state.dailyRewardSeed === currentSeed;
+      const claimButton = document.querySelector<HTMLButtonElement>('[data-claim-daily]');
+      if (claimButton) {
+        claimButton.disabled = !mission.completed || claimedToday;
+        claimButton.textContent = claimedToday ? `Collected · ${state.dailyRewardGems} Gems` : 'Claim reward';
+      }
+      if (missionStatus) {
+        missionStatus.textContent = claimedToday
+          ? `Today's ${state.dailyRewardGems}-Gem drip is already in your vault.`
+          : mission.completed
+            ? 'Mission complete. Claim your date-seeded Gem reward.'
+            : 'Complete today’s Pattern Pulse to unlock your Gem drip.';
+        missionStatus.className = `mt-2 min-h-5 text-[10px] leading-5 ${mission.completed ? 'text-emerald-200' : 'text-slate-500'}`;
+      }
+      renderStreak(state, currentSeed);
+
+      for (const wingId of CAMPUS_WING_IDS) {
+        const meta = wingMeta.get(wingId);
+        if (!meta) continue;
+        const wing = state.campusWings[wingId];
+        const requiredXP = wing.level * 40;
+        const gemCost = 50 + wing.level * 35;
+        const meetsXP = state.xp >= requiredXP;
+        if (meta.level) meta.level.textContent = `Lv. ${wing.level}`;
+        if (meta.levelCopy) meta.levelCopy.textContent = `${wing.level} / 10`;
+        if (meta.status) {
+          meta.status.textContent = wing.build
+            ? `Building toward Lv. ${wing.build.targetLevel}`
+            : wing.level >= 10
+              ? 'District fully researched'
+              : meetsXP
+                ? `Ready · ${requiredXP} XP research gate`
+                : `Needs ${requiredXP} XP · play Pattern Pulse`;
+          meta.status.className = `min-w-0 truncate text-[10px] font-semibold ${wing.build ? 'text-cyan-100' : wing.level >= 10 ? 'text-amber-100' : meetsXP ? 'text-slate-400' : 'text-slate-500'}`;
+        }
+        if (meta.upgrade) {
+          meta.upgrade.disabled = Boolean(wing.build) || wing.level >= 10 || !meetsXP;
+          meta.upgrade.setAttribute('aria-label', meetsXP
+            ? `Upgrade ${wingId.replaceAll('-', ' ')} for ${gemCost} Gems`
+            : `Requires ${requiredXP} XP to upgrade ${wingId.replaceAll('-', ' ')}`);
+        }
+        if (meta.upgradeLabel) {
+          meta.upgradeLabel.textContent = wing.level >= 10
+            ? 'Max level reached'
+            : meetsXP
+              ? `Upgrade · ${gemCost} Gems`
+              : `Need ${requiredXP} XP`;
+        }
+        meta.gate?.classList.toggle('hidden', meetsXP || wing.level >= 10 || Boolean(wing.build));
+        meta.gate?.classList.toggle('inline-flex', !meetsXP && wing.level < 10 && !wing.build);
+        meta.proBadge?.classList.toggle('hidden', !state.proPass);
+        if (meta.buildWrap) meta.buildWrap.classList.toggle('hidden', !wing.build);
+        if (meta.boost) {
+          meta.boost.disabled = !wing.build;
+          meta.boost.textContent = `✦ Instant Boost (${INSTANT_WING_BOOST_COST} Gems)`;
+        }
+        if (meta.buildTarget && wing.build) meta.buildTarget.textContent = `Building Lv. ${wing.build.targetLevel}`;
+        renderWingArt(wingId, wing, state.proPass);
+      }
+
+      renderTimers(state);
+    }
+
+    function renderTimers(state) {
+      if (!state) return;
+      const now = new Date();
+      const nextDay = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1);
+      const countdown = document.querySelector<HTMLElement>('[data-reward-countdown]');
+      if (countdown) countdown.textContent = timeLabel(nextDay - now.getTime());
+
+      for (const wingId of CAMPUS_WING_IDS) {
+        const meta = wingMeta.get(wingId);
+        const build = state.campusWings[wingId]?.build;
+        if (!meta || !build) continue;
+        const remaining = Date.parse(build.completesAt) - now.getTime();
+        if (meta.buildTime) {
+          meta.buildTime.textContent = timeLabel(remaining);
+          meta.buildTime.dateTime = build.completesAt;
+        }
+        if (meta.buildProgress) {
+          const start = Date.parse(build.startedAt);
+          const end = Date.parse(build.completesAt);
+          const progress = Math.max(0, Math.min(100, ((now.getTime() - start) / Math.max(1, end - start)) * 100));
+          meta.buildProgress.style.width = `${progress}%`;
+        }
+      }
+
+      const boostUntil = Date.parse(state.focusBoostUntil || '');
+      const active = Number.isFinite(boostUntil) && boostUntil > now.getTime();
+      if (focusBoostButton) focusBoostButton.disabled = active;
+      if (focusBoostLabel) focusBoostLabel.textContent = active ? 'Overdrive active' : 'Activate · 90 Gems';
+      if (focusBoostTime) focusBoostTime.textContent = active ? `Multiplier active for ${timeLabel(boostUntil - now.getTime())}` : '';
+      if (focusBoostCopy) focusBoostCopy.textContent = active ? `2× signal · ${timeLabel(boostUntil - now.getTime())}` : 'Focus boost offline';
+    }
+
+    document.querySelectorAll<HTMLButtonElement>('[data-wing-upgrade]').forEach((button) => {
+      button.addEventListener('click', () => {
+        const wingId = button.dataset.wingUpgrade;
+        if (!wingId || !startWingUpgrade(wingId)) return;
+        playVaultTumblers();
+        setStatus('Build sequence started. Your wing is now ticking in real time.', 'success');
+      });
+    });
+
+    for (const [wingId, meta] of wingMeta) {
+      meta.boost?.addEventListener('click', () => {
+        if (!boostWingUpgrade(wingId)) return;
+        meta.card?.classList.remove('campus-build-burst');
+        void meta.card?.offsetWidth;
+        meta.card?.classList.add('campus-build-burst');
+        playGemClink();
+        playCombo();
+      });
+    }
+
+    document.querySelector<HTMLButtonElement>('[data-claim-daily]')?.addEventListener('click', () => {
+      const reward = claimDailyReward();
+      if (!reward) return;
+      playGemClink();
+      playCombo();
+      if (missionStatus) missionStatus.textContent = `Daily seed secured. +${reward} Gems added to your vault.`;
+      setStatus(`Daily reward collected: +${reward} Gems.`, 'success');
+    });
+
+    document.querySelector<HTMLButtonElement>('[data-protect-streak]')?.addEventListener('click', () => {
+      if (!protectDailyStreak()) return;
+      playVaultTumblers();
+      if (streakStatus) streakStatus.textContent = 'Yesterday is protected. Claim today’s reward to restore your streak.';
+      setStatus(`Streak recovery activated for ${DAILY_STREAK_PROTECTION_COST} Gems.`, 'success');
+    });
+
+    focusBoostButton?.addEventListener('click', () => {
+      if (!activateFocusBoost()) return;
+      playGemClink();
+      setStatus('Focus overdrive is live: 2× multiplier for five minutes.', 'success');
+    });
+
+    window.addEventListener('economy:upgrade-requirement', (event) => {
+      const detail = (event as CustomEvent<{ requiredXP: number; currentXP: number }>).detail;
+      setStatus(`Research gate locked: earn ${detail.requiredXP - detail.currentXP} more XP in Pattern Pulse.`, 'error');
+    });
+    window.addEventListener('economy:daily-reward-locked', () => {
+      setStatus('Complete today’s Pattern Pulse before claiming the daily Gem drip.', 'error');
+    });
+    window.addEventListener('economy:wing-upgraded', (event) => {
+      const detail = (event as CustomEvent<{ wingId: string; level: number; xpEarned: number }>).detail;
+      setStatus(`${detail.wingId.replaceAll('-', ' ')} reached Lv. ${detail.level}. +${detail.xpEarned} XP.`, 'success');
+    });
+
+    document.querySelectorAll<HTMLAnchorElement>('[data-mission-launch]').forEach((link) => {
+      link.addEventListener('click', () => {
+        if (latestState && latestState.dailyChallengeSeed === currentSeed && latestState.dailyChallengeCompleted) {
+          link.href = '/games';
+          setStatus('Today’s Pattern Pulse is complete. Come back after the next daily seed.', 'normal');
+        }
+      });
+    });
+
+    subscribe(render);
+    window.setInterval(() => {
+      const seed = getDailySeed();
+      const freshState = getState();
+      if (seed !== currentSeed || freshState?.currentMultiplier !== latestState?.currentMultiplier) render(freshState);
+      for (const wingId of CAMPUS_WING_IDS) completeWingUpgrade(wingId);
+      renderTimers(getState());
+    }, 1000);
+  </script>
+</GameLayout>
+
+<style is:global>
+  .campus-wing {
+    box-shadow: 0 16px 50px rgba(0, 0, 0, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.025);
+  }
+
+  .campus-wing::after {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    content: "";
+    border-radius: inherit;
+    opacity: var(--wing-glow, 0.08);
+    box-shadow: inset 0 0 34px rgba(var(--wing-rgb), 0.18);
+  }
+
+  .campus-wing[data-building] {
+    border-color: rgba(var(--wing-rgb), 0.32);
+    box-shadow: 0 0 34px rgba(var(--wing-rgb), 0.07), 0 16px 50px rgba(0, 0, 0, 0.16);
+  }
+
+  .campus-wing[data-pro] {
+    border-color: rgba(251, 191, 36, 0.3);
+  }
+
+  .campus-art-svg {
+    display: block;
+    width: 100%;
+    height: 118px;
+  }
+
+  .campus-build-orbit {
+    transform-origin: 120px 80px;
+    animation: campus-orbit 8s linear infinite;
+  }
+
+  .campus-art-svg.is-building {
+    animation: campus-breathe 2.2s ease-in-out infinite;
+  }
+
+  .campus-build-burst {
+    animation: campus-burst 720ms ease-out;
+  }
+
+  @keyframes campus-orbit {
+    to { transform: rotate(360deg); }
+  }
+
+  @keyframes campus-breathe {
+    50% { filter: brightness(1.3); }
+  }
+
+  @keyframes campus-burst {
+    35% { box-shadow: 0 0 52px rgba(var(--wing-rgb), 0.28); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .campus-build-orbit,
+    .campus-art-svg.is-building,
+    .campus-build-burst {
+      animation: none;
+    }
+  }
+</style>

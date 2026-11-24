@@ -1,0 +1,607 @@
+---
+import GameLayout from '../../layouts/GameLayout.astro';
+
+export const prerender = true;
+---
+
+<GameLayout
+  title="WordForge"
+  description="Build valid words on a seeded letter matrix, use bonus tiles, and forge through endless rounds."
+>
+  <div class="mx-auto max-w-6xl" data-word-forge>
+    <section class="relative overflow-hidden rounded-[2rem] border border-fuchsia-100/10 bg-[#111522]/85 p-5 shadow-[0_28px_90px_rgba(0,0,0,0.3)] backdrop-blur-xl sm:p-8">
+      <div class="pointer-events-none absolute -right-20 -top-20 h-72 w-72 rounded-full bg-fuchsia-300/[0.09] blur-3xl" aria-hidden="true"></div>
+      <div class="relative flex flex-wrap items-end justify-between gap-5">
+        <div class="min-w-0">
+          <a href="/arcade" class="inline-flex items-center gap-2 text-[10px] font-extrabold uppercase tracking-[0.18em] text-fuchsia-100/65 transition hover:text-fuchsia-100"><span aria-hidden="true">←</span> Arcade control center</a>
+          <p class="mt-5 inline-flex items-center gap-2 rounded-full border border-fuchsia-200/15 bg-fuchsia-200/[0.06] px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-[0.18em] text-fuchsia-100"><span class="h-1.5 w-1.5 animate-pulse rounded-full bg-fuchsia-300" aria-hidden="true"></span> Word studio // active</p>
+          <h1 class="mt-4 text-4xl font-black tracking-tight text-white sm:text-6xl">Word<span class="bg-gradient-to-r from-fuchsia-200 to-violet-300 bg-clip-text text-transparent">Forge</span></h1>
+          <p class="mt-3 max-w-2xl text-sm leading-6 text-slate-400">Connect neighboring letters, build real words, and let bonus tiles turn a clean streak into a high-score round.</p>
+        </div>
+        <a href="/tycoon" class="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-xl border border-fuchsia-200/20 bg-fuchsia-200/[0.06] px-4 py-2.5 text-xs font-extrabold text-fuchsia-100 transition hover:border-fuchsia-200/35 hover:bg-fuchsia-200/[0.1] active:scale-[0.97]">Return to TycoonHQ <span aria-hidden="true">↗</span></a>
+      </div>
+    </section>
+
+    <section class="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4" aria-label="WordForge progress">
+      <div class="rounded-xl border border-white/[0.08] bg-[#111522]/75 px-3 py-3 backdrop-blur-xl sm:px-4"><p class="text-[9px] font-extrabold uppercase tracking-[0.16em] text-slate-500">Best score</p><p data-stat-best class="mt-1 text-lg font-black tabular-nums text-fuchsia-100">0</p></div>
+      <div class="rounded-xl border border-white/[0.08] bg-[#111522]/75 px-3 py-3 backdrop-blur-xl sm:px-4"><p class="text-[9px] font-extrabold uppercase tracking-[0.16em] text-slate-500">Endless round</p><p data-stat-round class="mt-1 text-lg font-black tabular-nums text-cyan-100">1</p></div>
+      <div class="rounded-xl border border-white/[0.08] bg-[#111522]/75 px-3 py-3 backdrop-blur-xl sm:px-4"><p class="text-[9px] font-extrabold uppercase tracking-[0.16em] text-slate-500">Words forged</p><p data-stat-words class="mt-1 text-lg font-black tabular-nums text-amber-100">0</p></div>
+      <div class="rounded-xl border border-white/[0.08] bg-[#111522]/75 px-3 py-3 backdrop-blur-xl sm:px-4"><p class="text-[9px] font-extrabold uppercase tracking-[0.16em] text-slate-500">Rounds cleared</p><p data-stat-cleared class="mt-1 text-lg font-black tabular-nums text-emerald-100">0</p></div>
+    </section>
+
+    <section data-forge-shell class="forge-shell mt-5 overflow-hidden rounded-[1.8rem] border border-white/10 bg-[#10131e]/90 shadow-[0_30px_90px_rgba(0,0,0,0.32)] backdrop-blur-2xl">
+      <header class="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.08] px-4 py-4 sm:px-6">
+        <div class="min-w-0"><p class="text-[9px] font-extrabold uppercase tracking-[0.18em] text-fuchsia-100/55">Letter matrix</p><h2 data-round-title class="mt-1 truncate text-sm font-black text-white sm:text-base">Daily Forge</h2></div>
+        <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Choose a WordForge mode">
+          <button data-mode-select="daily" type="button" class="min-h-9 rounded-lg border border-fuchsia-200/20 bg-fuchsia-200/[0.08] px-3 py-2 text-[10px] font-extrabold text-fuchsia-100 transition hover:bg-fuchsia-200/[0.14] active:scale-95">Daily Forge</button>
+          <button data-mode-select="endless" type="button" class="min-h-9 rounded-lg border border-white/10 bg-white/[0.035] px-3 py-2 text-[10px] font-extrabold text-slate-400 transition hover:border-violet-200/20 hover:text-violet-100 active:scale-95">Endless</button>
+        </div>
+      </header>
+
+      <div class="grid min-w-0 gap-4 p-4 sm:p-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(280px,0.85fr)]">
+        <div class="min-w-0">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="rounded-lg border border-white/[0.08] bg-white/[0.035] px-2.5 py-1.5 text-[10px] font-bold text-slate-400">ROUND <strong data-round-label class="ml-1 text-white">01</strong></span>
+              <time data-seed-label class="rounded-lg border border-fuchsia-200/10 bg-fuchsia-200/[0.04] px-2.5 py-1.5 font-mono text-[10px] font-bold tabular-nums text-fuchsia-100/75">—</time>
+            </div>
+            <span class="rounded-lg border border-amber-200/15 bg-amber-200/[0.05] px-2.5 py-1.5 text-[10px] font-extrabold text-amber-100">Target <strong data-target-score>30</strong></span>
+          </div>
+
+          <div class="mt-3 grid grid-cols-3 gap-2">
+            <div class="rounded-xl border border-white/[0.07] bg-white/[0.025] px-3 py-2.5"><p class="text-[9px] font-bold uppercase tracking-wide text-slate-500">Score</p><p data-score class="mt-1 text-lg font-black tabular-nums text-white">0</p></div>
+            <div class="rounded-xl border border-white/[0.07] bg-white/[0.025] px-3 py-2.5"><p class="text-[9px] font-bold uppercase tracking-wide text-slate-500">Combo</p><p data-combo class="mt-1 text-lg font-black tabular-nums text-fuchsia-100">1.0×</p></div>
+            <div class="rounded-xl border border-white/[0.07] bg-white/[0.025] px-3 py-2.5"><p class="text-[9px] font-bold uppercase tracking-wide text-slate-500">Words</p><p data-word-count class="mt-1 text-lg font-black tabular-nums text-cyan-100">0</p></div>
+          </div>
+          <div class="mt-3 h-2 overflow-hidden rounded-full bg-white/[0.06]" role="meter" aria-label="WordForge score progress" aria-valuemin="0" aria-valuemax="30" aria-valuenow="0"><span data-score-bar class="block h-full w-0 rounded-full bg-gradient-to-r from-fuchsia-300 to-cyan-300 transition-[width] duration-300"></span></div>
+
+          <div data-forge-board-frame class="forge-frame mt-4 rounded-[1.5rem] border border-fuchsia-200/10 bg-[#080b12] p-4 shadow-[inset_0_0_45px_rgba(217,70,239,0.045)] sm:p-6">
+            <div data-letter-grid class="letter-grid mx-auto" role="grid" aria-label="WordForge letter grid"></div>
+          </div>
+          <div class="mt-3 flex flex-wrap items-center justify-between gap-2">
+            <p class="text-[9px] font-extrabold uppercase tracking-[0.14em] text-slate-500">Selected word</p>
+            <button data-clear-selection type="button" class="rounded-lg border border-white/[0.08] px-2.5 py-1.5 text-[9px] font-bold text-slate-400 transition hover:bg-white/[0.05] active:scale-95">Clear path</button>
+          </div>
+          <div class="mt-2 flex min-h-12 items-center justify-between gap-3 rounded-xl border border-white/[0.08] bg-white/[0.03] px-3 py-2.5">
+            <output data-current-word class="min-w-0 flex-1 truncate font-mono text-lg font-black tracking-[0.14em] text-fuchsia-100" aria-live="polite">—</output>
+            <button data-submit-word type="button" disabled class="min-h-9 shrink-0 rounded-lg bg-gradient-to-r from-fuchsia-300 to-violet-300 px-3 py-2 text-[10px] font-black text-slate-950 transition hover:brightness-110 active:scale-95 disabled:cursor-not-allowed disabled:opacity-40">Forge word ↵</button>
+          </div>
+          <p data-forge-status class="mt-3 min-h-6 text-center text-xs font-semibold text-slate-400" role="status" aria-live="polite">Select at least three neighboring letters, then forge your word.</p>
+
+          <div data-forge-result class="hidden mt-3 rounded-2xl border border-emerald-200/20 bg-emerald-200/[0.055] p-4 text-center">
+            <h3 data-result-title class="text-lg font-black text-white">Round forged</h3>
+            <p data-result-copy class="mt-1 text-xs leading-5 text-emerald-100/80">Reward secured.</p>
+            <div class="mt-3 flex flex-wrap justify-center gap-2">
+              <button data-next-forge type="button" class="min-h-10 rounded-xl bg-gradient-to-r from-fuchsia-300 to-violet-300 px-4 py-2 text-xs font-black text-slate-950 transition hover:brightness-110 active:scale-95">Next Round →</button>
+              <button data-retry-forge type="button" class="hidden min-h-10 rounded-xl bg-gradient-to-r from-fuchsia-300 to-violet-300 px-4 py-2 text-xs font-black text-slate-950 transition hover:brightness-110 active:scale-95">Retry Round</button>
+              <a href="/arcade" class="inline-flex min-h-10 items-center justify-center rounded-xl border border-white/10 bg-white/[0.04] px-4 py-2 text-xs font-extrabold text-slate-200 transition hover:bg-white/[0.08] active:scale-95">Arcade hub</a>
+            </div>
+          </div>
+        </div>
+
+        <aside class="min-w-0 space-y-4">
+          <section class="rounded-2xl border border-white/[0.08] bg-black/15 p-4" aria-labelledby="forge-booster-title">
+            <div class="flex items-center justify-between gap-3"><div><p class="text-[9px] font-extrabold uppercase tracking-[0.18em] text-fuchsia-100/60">Gem-powered tools</p><h3 id="forge-booster-title" class="mt-1 text-sm font-black text-white">Forge boosters</h3></div><span class="text-[10px] font-bold text-fuchsia-100">Gems</span></div>
+            <div class="mt-3 space-y-2">
+              <button data-booster="hint" type="button" disabled class="flex min-h-14 w-full items-center gap-3 rounded-xl border border-white/[0.07] bg-white/[0.025] p-3 text-left transition hover:border-fuchsia-200/20 hover:bg-fuchsia-200/[0.035] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-45">
+                <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-fuchsia-200/15 bg-fuchsia-200/[0.06] text-fuchsia-100" aria-hidden="true">✦</span>
+                <span class="min-w-0 flex-1"><strong class="block text-[11px] font-extrabold text-slate-200">Forge Word Hint</strong><span class="mt-1 block text-[9px] text-slate-500">Highlight an unused word path</span></span><span class="shrink-0 text-[10px] font-black text-fuchsia-100">30</span>
+              </button>
+              <button data-booster="reshuffle" type="button" disabled class="flex min-h-14 w-full items-center gap-3 rounded-xl border border-white/[0.07] bg-white/[0.025] p-3 text-left transition hover:border-violet-200/20 hover:bg-violet-200/[0.035] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-45">
+                <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-violet-200/15 bg-violet-200/[0.06] text-violet-100" aria-hidden="true">⟳</span>
+                <span class="min-w-0 flex-1"><strong class="block text-[11px] font-extrabold text-slate-200">Reshuffle Matrix</strong><span class="mt-1 block text-[9px] text-slate-500">New letters · keep your round score</span></span><span class="shrink-0 text-[10px] font-black text-fuchsia-100">20</span>
+              </button>
+            </div>
+            <p data-booster-status class="mt-3 min-h-4 text-[9px] leading-4 text-slate-500" role="status" aria-live="polite"></p>
+          </section>
+          <section class="rounded-2xl border border-white/[0.08] bg-black/15 p-4" aria-labelledby="forge-guide-title">
+            <p class="text-[9px] font-extrabold uppercase tracking-[0.18em] text-slate-500">Bonus tiles</p>
+            <h3 id="forge-guide-title" class="mt-1 text-sm font-black text-white">Chain your letters</h3>
+            <div class="mt-3 space-y-2 text-[10px] leading-5 text-slate-400">
+              <p><span class="mr-2 rounded-md border border-amber-200/20 bg-amber-200/[0.07] px-1.5 py-0.5 text-[8px] font-black text-amber-100">2× L</span> Double that letter’s points.</p>
+              <p><span class="mr-2 rounded-md border border-fuchsia-200/20 bg-fuchsia-200/[0.07] px-1.5 py-0.5 text-[8px] font-black text-fuchsia-100">3× W</span> Triple the whole word score.</p>
+              <p>Use neighboring cells, avoid duplicate words, and reach the target score. Keyboard letters select, Enter forges, Backspace undoes.</p>
+            </div>
+          </section>
+        </aside>
+      </div>
+    </section>
+    <p data-game-message class="mt-4 min-h-5 text-center text-xs font-semibold text-slate-400" role="status" aria-live="polite"></p>
+  </div>
+
+  <script>
+    import {
+      completeWordForgeRound,
+      getDailySeed,
+      getState,
+      recordWordForgeBooster,
+      spendGems,
+      subscribe,
+    } from '../../scripts/economyStore.js';
+    import { initializeCloudSync } from '../../scripts/cloudSync.js';
+    import { playClick, playCombo, playErrorPulse, playVaultTumblers } from '../../scripts/soundEngine.js';
+
+    const root = document.querySelector<HTMLElement>('[data-word-forge]');
+    const grid = document.querySelector<HTMLElement>('[data-letter-grid]');
+    const playerId = document.body.dataset.gamePlayerId || undefined;
+    const BOARD_SIZE = 4;
+    const BOOSTER_COSTS = Object.freeze({ hint: 30, reshuffle: 20 });
+    const WORDS = new Set(`about above actor acute admit adopt adult after again agent agree ahead alarm album alert alien alike alive allow alone along alter among angel anger angle angry apart apple apply arena arise armor army arrow aside asset audio avoid award aware awful bacon badge badly baker bases basic basil basis beach began begin being below bench berry birth black blade blame blank blast blaze blend bless blind block bloom blush board boast body books booth bored bound brain brand brave bread break brick bride brief bring broad broke brown brush build built bunch burst buyer cable cabin cache camel candy carry carve catch cause chain chair charm chart chase cheap check cheek cheer chess chest chief child chill china choir civil claim class clean clear clerk click climb clock close cloud coach coast cocoa coral corner couch could count court cover craft crash cream creek crime crisp cross crowd crown curve cycle daily dance dated deals dealt debit delay delta dense devil diary digit diner dirty doubt dozen draft drama dream dress drift drive drone drops drown drunk eager eagle early earth elbow elder elect elite empty enemy enjoy enter entry equal error event every exact exist extra faith false fancy fault favor feast fence fetch fiber field fifth fifty fight final first fixed flash fleet floor flour focus force forge formal forth found frame frank fresh fried front fruit funny giant given glass globe glory going grace grade grain grand grass great green greet grief grind group grown guard guess guest guide habit happy harden hasty haven heart heavy hello hence hobby honey honor horse hotel house human humor hurry icon idea image index inner input ivory jelly joint judge juice july jump juror keenly keeps known label labor large laser later laugh layer learn lease legal lemon level light limit linen local logic loose lover lucky lunar lyric magic major maker march match maybe medal mercy metal meter might minor model money month moral motor mount mouse movie music nails never newly night noble noise north noted novel nurse occur ocean offer often older olive onset orbit order other ought owner paint panel panic paper party pasta peace phase phone photo piano piece pilot pitch place plain plane plant plate point polar pound power press price pride prime print prize proof prove pulse queen quick quiet quite radio raise range rapid ratio reach react ready realm relax reply reset reward rhyme rider right rival river robot rocky rough round route royal ruler sadly salad salty scale scare scene scope score scout sense serve seven shade shake shape share sharp sheep sheet shell shift shine shirt shock shore short shown sight since skill sleep slice slide slope small smart smoke snack snake solar solve sound south space spare speak speed spell spend spent spice spill split sport spray stack stage stair stake stand start state steam steel steep stick still stone store storm story strip sugar suite super table taken taste teach teeth terms their theme thick thing think third throw tiger tired title toast today token total touch tower trace track trade train trend trial trick tried trunk trust truth tutor ultra under union until upper upset urban usage usual valid value video visit vital voice voted voter waste watch water wave wealth whale wheel where which while white whole whose width woman women world worse worth would write wrong wrote yearn yeast yield young youth`.toUpperCase().split(/\s+/));
+    const LETTER_VALUES: Record<string, number> = {
+      A: 1, B: 3, C: 3, D: 2, E: 1, F: 4, G: 2, H: 4, I: 1,
+      J: 8, K: 5, L: 1, M: 3, N: 1, O: 1, P: 3, Q: 10, R: 1,
+      S: 1, T: 1, U: 1, V: 4, W: 4, X: 8, Y: 4, Z: 10,
+    };
+    let latestState: ReturnType<typeof getState> = null;
+    let mode: 'daily' | 'endless' = 'daily';
+    let round = 1;
+    let targetScore = 30;
+    let score = 0;
+    let combo = 0;
+    let wordsForged = 0;
+    let boardLetters: string[] = [];
+    let bonusTiles = new Map<number, 'letter' | 'word'>();
+    let featuredWords: Array<{ word: string; path: number[] }> = [];
+    let selectedPath: number[] = [];
+    let usedWords = new Set<string>();
+    let hintUsed = false;
+    let roundOver = false;
+    let reshuffleCount = 0;
+    let roundStartedAt = 0;
+    let seedLabel = '';
+    let random = Math.random;
+
+    function hashSeed(value: string) {
+      let hash = 2166136261;
+      for (let index = 0; index < value.length; index += 1) {
+        hash ^= value.charCodeAt(index);
+        hash = Math.imul(hash, 16777619);
+      }
+      return hash >>> 0;
+    }
+
+    function mulberry32(seed: number) {
+      let value = seed >>> 0;
+      return function nextRandom() {
+        value += 0x6D2B79F5;
+        let output = value;
+        output = Math.imul(output ^ (output >>> 15), output | 1);
+        output ^= output + Math.imul(output ^ (output >>> 7), output | 61);
+        return ((output ^ (output >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    function shuffle<T>(values: T[]) {
+      const result = [...values];
+      for (let index = result.length - 1; index > 0; index -= 1) {
+        const swap = Math.floor(random() * (index + 1));
+        [result[index], result[swap]] = [result[swap], result[index]];
+      }
+      return result;
+    }
+
+    function comboMultiplier() {
+      return Math.min(3, 1 + Math.floor(combo / 3) * 0.5);
+    }
+
+    function makeFeaturedWords() {
+      const candidates = shuffle([...WORDS].filter((word) => word.length === BOARD_SIZE && !usedWords.has(word)));
+      const words = candidates.slice(0, BOARD_SIZE);
+      if (words.length < BOARD_SIZE) throw new Error('WordForge does not have enough unused words for this board.');
+      const rows = shuffle([0, 1, 2, 3]);
+      const wordsForBoard: Array<{ word: string; path: number[] }> = [];
+      words.forEach((word, index) => {
+        const row = rows[index];
+        const reversed = random() < 0.5;
+        const path = Array.from({ length: BOARD_SIZE }, (_, col) => row * BOARD_SIZE + (reversed ? BOARD_SIZE - col - 1 : col));
+        const letters = [...word];
+        letters.forEach((letter, col) => { boardLetters[path[col]] = letter; });
+        wordsForBoard.push({ word, path });
+      });
+      featuredWords = wordsForBoard;
+    }
+
+    function makeBoard() {
+      const state = latestState ?? getState();
+      if (!state) return;
+      const base = mode === 'daily' ? seedLabel : `${state.playerId}|${round}`;
+      random = mulberry32(hashSeed(`word-forge|${mode}|${base}|shuffle:${reshuffleCount}`));
+      boardLetters = Array(BOARD_SIZE * BOARD_SIZE).fill('');
+      makeFeaturedWords();
+      const bag = 'AAAAAAAABBBBBCCCDDDDEEEEEEEEEEEEFFGGGHHIIIIIIJKLLLLMMNNNNNNOOOOOOOOPPRRRRRSSSSSSTTTTTTTUUUVVWWXYYZ';
+      boardLetters = boardLetters.map((letter) => letter || bag[Math.floor(random() * bag.length)]);
+      bonusTiles = new Map();
+      const letterBonus = Math.floor(random() * boardLetters.length);
+      let wordBonus = Math.floor(random() * boardLetters.length);
+      while (wordBonus === letterBonus) wordBonus = Math.floor(random() * boardLetters.length);
+      bonusTiles.set(letterBonus, 'letter');
+      bonusTiles.set(wordBonus, 'word');
+      selectedPath = [];
+      renderGrid();
+      updateScore();
+      updateBoosters();
+    }
+
+    function wordFromPath() {
+      return selectedPath.map((index) => boardLetters[index]).join('');
+    }
+
+    function renderSelectedWord() {
+      const output = document.querySelector<HTMLOutputElement>('[data-current-word]');
+      const button = document.querySelector<HTMLButtonElement>('[data-submit-word]');
+      if (output) output.textContent = wordFromPath() || '—';
+      if (button) button.disabled = roundOver || selectedPath.length < 3;
+    }
+
+    function renderGrid(focusIndex = -1) {
+      if (!grid) return;
+      grid.innerHTML = boardLetters.map((letter, index) => {
+        const bonus = bonusTiles.get(index);
+        const isSelected = selectedPath.includes(index);
+        const bonusLabel = bonus === 'letter' ? '2× letter' : bonus === 'word' ? '3× word' : '';
+        return `<button type="button" data-grid-cell="${index}" data-letter="${letter}" class="forge-cell${isSelected ? ' is-selected' : ''}" role="gridcell" aria-label="${letter}${bonusLabel ? `, ${bonusLabel}` : ''}${isSelected ? ', selected' : ''}" aria-pressed="${isSelected}" ${roundOver ? 'disabled' : ''}><span class="forge-letter">${letter}</span>${bonus ? `<span class="forge-bonus ${bonus === 'letter' ? 'bonus-letter' : 'bonus-word'}">${bonus === 'letter' ? '2× L' : '3× W'}</span>` : ''}</button>`;
+      }).join('');
+      grid.querySelectorAll<HTMLButtonElement>('[data-grid-cell]').forEach((button) => {
+        button.addEventListener('click', () => selectCell(Number(button.dataset.gridCell)));
+      });
+      renderSelectedWord();
+      if (focusIndex >= 0) grid.querySelector<HTMLButtonElement>(`[data-grid-cell="${focusIndex}"]`)?.focus({ preventScroll: true });
+    }
+
+    function isAdjacent(first: number, second: number) {
+      const rowA = Math.floor(first / BOARD_SIZE);
+      const colA = first % BOARD_SIZE;
+      const rowB = Math.floor(second / BOARD_SIZE);
+      const colB = second % BOARD_SIZE;
+      return Math.max(Math.abs(rowA - rowB), Math.abs(colA - colB)) === 1;
+    }
+
+    function setStatus(message: string, tone = 'normal') {
+      const status = document.querySelector<HTMLElement>('[data-forge-status]');
+      if (!status) return;
+      status.textContent = message;
+      status.className = `mt-3 min-h-6 text-center text-xs font-semibold ${tone === 'error' ? 'text-rose-200' : tone === 'success' ? 'text-emerald-200' : 'text-slate-400'}`;
+    }
+
+    function selectCell(index: number) {
+      if (roundOver) return;
+      const currentLast = selectedPath.at(-1);
+      if (currentLast === index) {
+        selectedPath.pop();
+      } else if (selectedPath.includes(index)) {
+        setStatus('A letter can only be used once in a word. Use Backspace or Clear path to undo.', 'error');
+        return;
+      } else if (currentLast !== undefined && !isAdjacent(currentLast, index)) {
+        playErrorPulse();
+        setStatus('Choose a neighboring tile to keep the word chain connected.', 'error');
+        return;
+      } else {
+        selectedPath.push(index);
+      }
+      playClick();
+      renderGrid(index);
+    }
+
+    function scoreWord(path: number[]) {
+      let points = 0;
+      let letterMultiplier = 1;
+      let wordMultiplier = 1;
+      for (const index of path) {
+        points += LETTER_VALUES[boardLetters[index]] ?? 1;
+        if (bonusTiles.get(index) === 'letter') letterMultiplier = 2;
+        if (bonusTiles.get(index) === 'word') wordMultiplier = 3;
+      }
+      return Math.round(points * letterMultiplier * wordMultiplier * comboMultiplier());
+    }
+
+    function updateScore() {
+      const scoreLabel = document.querySelector<HTMLElement>('[data-score]');
+      const comboLabel = document.querySelector<HTMLElement>('[data-combo]');
+      const wordLabel = document.querySelector<HTMLElement>('[data-word-count]');
+      const scoreBar = document.querySelector<HTMLElement>('[data-score-bar]');
+      if (scoreLabel) scoreLabel.textContent = String(score);
+      if (comboLabel) comboLabel.textContent = `${comboMultiplier().toFixed(1)}×`;
+      if (wordLabel) wordLabel.textContent = String(wordsForged);
+      const progress = Math.min(100, Math.round((score / targetScore) * 100));
+      if (scoreBar) scoreBar.style.width = `${progress}%`;
+      scoreBar?.parentElement?.setAttribute('aria-valuemax', String(targetScore));
+      scoreBar?.parentElement?.setAttribute('aria-valuenow', String(Math.min(score, targetScore)));
+    }
+
+    function submitWord() {
+      if (roundOver) return;
+      const word = wordFromPath();
+      if (word.length < 3) {
+        setStatus('Forge at least three letters to submit a word.', 'error');
+        return;
+      }
+      if (!WORDS.has(word)) {
+        playErrorPulse();
+        document.querySelector('[data-forge-board-frame]')?.classList.add('is-invalid');
+        window.setTimeout(() => document.querySelector('[data-forge-board-frame]')?.classList.remove('is-invalid'), 260);
+        setStatus(`${word} is not in the bundled word set. Try a different chain.`, 'error');
+        selectedPath = [];
+        renderGrid();
+        return;
+      }
+      if (usedWords.has(word)) {
+        setStatus(`${word} was already forged this round. Find a new word.`, 'error');
+        selectedPath = [];
+        renderGrid();
+        return;
+      }
+      const earned = scoreWord(selectedPath);
+      usedWords.add(word);
+      score += earned;
+      wordsForged += 1;
+      combo += 1;
+      const bonus = selectedPath.map((index) => bonusTiles.get(index)).filter(Boolean);
+      selectedPath = [];
+      playClick();
+      if (combo % 3 === 0) playCombo();
+      setStatus(`${word} forged · +${earned} points${bonus.includes('letter') ? ' · 2× letter' : ''}${bonus.includes('word') ? ' · 3× word' : ''}.`, 'success');
+      renderGrid();
+      updateScore();
+      if (score >= targetScore) finishRound();
+    }
+
+    function renderStats(state: NonNullable<ReturnType<typeof getState>>) {
+      const values: Record<string, string> = {
+        '[data-stat-best]': String(state.wordForge.bestScore),
+        '[data-stat-round]': String(state.wordForge.endlessRound),
+        '[data-stat-words]': String(state.wordForge.totalWords),
+        '[data-stat-cleared]': String(state.wordForge.roundsCompleted),
+      };
+      Object.entries(values).forEach(([selector, value]) => {
+        const element = document.querySelector<HTMLElement>(selector);
+        if (element) element.textContent = value;
+      });
+    }
+
+    function updateBoosters() {
+      const hint = document.querySelector<HTMLButtonElement>('[data-booster="hint"]');
+      const reshuffle = document.querySelector<HTMLButtonElement>('[data-booster="reshuffle"]');
+      if (hint) hint.disabled = roundOver || hintUsed || !featuredWords.some(({ word }) => !usedWords.has(word));
+      if (reshuffle) reshuffle.disabled = roundOver;
+    }
+
+    function startRound(state = getState(), selectedMode: 'daily' | 'endless' = mode, selectedRound = state?.wordForge.endlessRound ?? 1) {
+      if (!state) return;
+      mode = selectedMode;
+      round = selectedMode === 'daily' ? 1 : selectedRound;
+      targetScore = 30 + Math.min(40, (round - 1) * 5);
+      score = 0;
+      combo = 0;
+      wordsForged = 0;
+      usedWords = new Set();
+      selectedPath = [];
+      hintUsed = false;
+      reshuffleCount = 0;
+      roundOver = false;
+      roundStartedAt = Date.now();
+      seedLabel = selectedMode === 'daily' ? getDailySeed() : `${state.playerId} · ${round}`;
+      const title = document.querySelector<HTMLElement>('[data-round-title]');
+      const roundLabel = document.querySelector<HTMLElement>('[data-round-label]');
+      const seedElement = document.querySelector<HTMLTimeElement>('[data-seed-label]');
+      const target = document.querySelector<HTMLElement>('[data-target-score]');
+      if (title) title.textContent = selectedMode === 'daily' ? 'Daily Forge' : 'Endless Forge';
+      if (roundLabel) roundLabel.textContent = String(round).padStart(2, '0');
+      if (seedElement) {
+        seedElement.textContent = seedLabel;
+        seedElement.dateTime = selectedMode === 'daily' ? getDailySeed() : '';
+      }
+      if (target) target.textContent = String(targetScore);
+      document.querySelector('[data-forge-result]')?.classList.add('hidden');
+      document.querySelector('[data-forge-board-frame]')?.classList.remove('is-invalid');
+      const doneToday = selectedMode === 'daily' && state.wordForge.dailyCompletedSeed === getDailySeed();
+      const modeButtons = document.querySelectorAll<HTMLButtonElement>('[data-mode-select]');
+      modeButtons.forEach((button) => {
+        const active = button.dataset.modeSelect === mode;
+        button.setAttribute('aria-pressed', String(active));
+        button.className = `min-h-9 rounded-lg border px-3 py-2 text-[10px] font-extrabold transition active:scale-95 ${active ? 'border-fuchsia-200/20 bg-fuchsia-200/[0.08] text-fuchsia-100' : 'border-white/10 bg-white/[0.035] text-slate-400 hover:border-violet-200/20 hover:text-violet-100'}`;
+      });
+      makeBoard();
+      const message = document.querySelector<HTMLElement>('[data-game-message]');
+      if (message) message.textContent = selectedMode === 'daily'
+        ? `Daily seed ${getDailySeed()} · one round reward per seed.`
+        : `Endless round ${round} · clear the target score to advance.`;
+      if (doneToday) {
+        roundOver = true;
+        document.querySelector('[data-forge-result]')?.classList.remove('hidden');
+        const titleLabel = document.querySelector<HTMLElement>('[data-result-title]');
+        const copy = document.querySelector<HTMLElement>('[data-result-copy]');
+        if (titleLabel) titleLabel.textContent = 'Daily Forge cleared';
+        if (copy) copy.textContent = 'Today’s seeded reward has already been claimed. Endless mode is ready.';
+        document.querySelector<HTMLButtonElement>('[data-next-forge]')?.classList.remove('hidden');
+        document.querySelector<HTMLButtonElement>('[data-retry-forge]')?.classList.add('hidden');
+        setStatus('Daily Forge already cleared for today. Endless is ready when you are.', 'success');
+        renderGrid();
+        updateBoosters();
+      } else {
+        setStatus('Select at least three neighboring letters, then forge your word.');
+      }
+      updateScore();
+    }
+
+    function finishRound() {
+      if (roundOver) return;
+      roundOver = true;
+      renderGrid();
+      updateBoosters();
+      const result = completeWordForgeRound({
+        mode,
+        round,
+        seed: mode === 'daily' ? seedLabel : '',
+        score,
+        targetScore,
+        words: wordsForged,
+        comboMultiplier: comboMultiplier(),
+        fastSolve: Date.now() - roundStartedAt <= 60_000,
+      });
+      const panel = document.querySelector<HTMLElement>('[data-forge-result]');
+      const title = document.querySelector<HTMLElement>('[data-result-title]');
+      const copy = document.querySelector<HTMLElement>('[data-result-copy]');
+      if (panel) panel.classList.remove('hidden');
+      if (!result) {
+        setStatus('This seed or round was already claimed. Your progress is safe.', 'error');
+        return;
+      }
+      if (title) title.textContent = 'Round forged';
+      if (copy) copy.textContent = `Target ${targetScore} reached · ${wordsForged} words · +${result.gemReward} Gems · +${result.xpReward} XP.`;
+      document.querySelector<HTMLButtonElement>('[data-next-forge]')?.classList.remove('hidden');
+      document.querySelector<HTMLButtonElement>('[data-retry-forge]')?.classList.add('hidden');
+      playCombo();
+      setStatus('Target forged. Your progress and reward are saved.', 'success');
+      renderStats(result.state);
+    }
+
+    function useBooster(type: 'hint' | 'reshuffle') {
+      if (roundOver || (type === 'hint' && hintUsed)) return;
+      if (type === 'hint' && !featuredWords.some(({ word }) => !usedWords.has(word))) return;
+      const cost = BOOSTER_COSTS[type];
+      if (!spendGems(cost, `WordForge ${type === 'hint' ? 'Forge Word Hint' : 'Reshuffle Matrix'}`)) return;
+      recordWordForgeBooster();
+      playVaultTumblers();
+      const boosterStatus = document.querySelector<HTMLElement>('[data-booster-status]');
+      if (type === 'hint') {
+        hintUsed = true;
+        const target = featuredWords.find(({ word }) => !usedWords.has(word));
+        if (!target) return;
+        selectedPath = [...target.path];
+        renderGrid();
+        target.path.forEach((index) => grid?.querySelector(`[data-grid-cell="${index}"]`)?.classList.add('is-hinted'));
+        if (boosterStatus) boosterStatus.textContent = `Hint · ${target.word} is ready on the highlighted path.`;
+        setStatus(`Hint path found · ${target.word}. Forge it to claim the points.`, 'success');
+        window.setTimeout(() => grid?.querySelectorAll('.is-hinted').forEach((cell) => cell.classList.remove('is-hinted')), 1500);
+      } else {
+        reshuffleCount += 1;
+        selectedPath = [];
+        makeBoard();
+        if (boosterStatus) boosterStatus.textContent = 'Matrix reshuffled · current score, combo, and forged words are preserved.';
+        setStatus('Fresh matrix ready. Round progress is unchanged.', 'success');
+      }
+      updateBoosters();
+      const state = getState();
+      if (state) renderStats(state);
+    }
+
+    function undoSelection() {
+      if (roundOver || selectedPath.length === 0) return;
+      selectedPath.pop();
+      playClick();
+      renderGrid();
+    }
+
+    function clearSelection() {
+      if (roundOver) return;
+      selectedPath = [];
+      playClick();
+      renderGrid();
+    }
+
+    document.querySelectorAll<HTMLButtonElement>('[data-mode-select]').forEach((button) => {
+      button.addEventListener('click', () => {
+        const nextMode = button.dataset.modeSelect;
+        if (nextMode !== 'daily' && nextMode !== 'endless') return;
+        playClick();
+        const state = getState();
+        startRound(state, nextMode, nextMode === 'daily' ? 1 : state?.wordForge.endlessRound ?? 1);
+      });
+    });
+    document.querySelectorAll<HTMLButtonElement>('[data-booster]').forEach((button) => {
+      button.addEventListener('click', () => {
+        const type = button.dataset.booster;
+        if (type === 'hint' || type === 'reshuffle') useBooster(type);
+      });
+    });
+    document.querySelector<HTMLButtonElement>('[data-submit-word]')?.addEventListener('click', submitWord);
+    document.querySelector<HTMLButtonElement>('[data-clear-selection]')?.addEventListener('click', clearSelection);
+    document.querySelector<HTMLButtonElement>('[data-next-forge]')?.addEventListener('click', () => {
+      playClick();
+      const state = getState();
+      startRound(state, 'endless', state?.wordForge.endlessRound ?? 1);
+    });
+    document.querySelector<HTMLButtonElement>('[data-retry-forge]')?.addEventListener('click', () => {
+      playClick();
+      const state = getState();
+      startRound(state, mode, mode === 'daily' ? 1 : state?.wordForge.endlessRound ?? round);
+    });
+    document.addEventListener('keydown', (event) => {
+      if (!root || roundOver || (!root.contains(document.activeElement) && document.activeElement !== document.body)) return;
+      if (!document.querySelector('#game-gem-modal')?.classList.contains('hidden')) return;
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        submitWord();
+      } else if (event.key === 'Backspace') {
+        event.preventDefault();
+        undoSelection();
+      } else if (event.key === 'Escape') {
+        clearSelection();
+      } else if (/^[a-z]$/i.test(event.key)) {
+        event.preventDefault();
+        const wanted = event.key.toUpperCase();
+        const candidates = boardLetters
+          .map((letter, index) => ({ letter, index }))
+          .filter(({ letter, index }) => letter === wanted && !selectedPath.includes(index))
+          .filter(({ index }) => selectedPath.length === 0 || isAdjacent(selectedPath.at(-1)!, index));
+        if (candidates.length) selectCell(candidates[0].index);
+      }
+    });
+
+    subscribe((state) => {
+      latestState = state;
+      renderStats(state);
+      if (mode === 'daily' && state.wordForge.dailyCompletedSeed === getDailySeed() && !roundOver) {
+        roundOver = true;
+        renderGrid();
+        updateBoosters();
+        setStatus('Today’s Daily Forge was completed in another tab. Endless is ready.', 'success');
+      }
+    });
+
+    await initializeCloudSync(playerId);
+    const initializedState = latestState ?? getState();
+    if (!initializedState) throw new Error('WordForge could not load game progress.');
+    renderStats(initializedState);
+    const initialMode = initializedState.wordForge.dailyCompletedSeed === getDailySeed() ? 'endless' : 'daily';
+    startRound(initializedState, initialMode, initialMode === 'daily' ? 1 : initializedState.wordForge.endlessRound);
+  </script>
+</GameLayout>
+
+<style is:global>
+  .letter-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: clamp(0.45rem, 2vw, 0.8rem);
+    width: min(100%, 27rem);
+  }
+  .forge-cell {
+    position: relative;
+    display: grid;
+    aspect-ratio: 1;
+    min-width: 0;
+    place-items: center;
+    overflow: hidden;
+    border: 1px solid rgba(192, 132, 252, 0.15);
+    border-radius: clamp(0.8rem, 2vw, 1.2rem);
+    background: linear-gradient(145deg, rgba(33, 24, 48, 0.94), rgba(11, 12, 22, 0.96));
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.035);
+    color: #f5d0fe;
+    transition: transform 140ms ease, border-color 150ms ease, background-color 150ms ease, box-shadow 180ms ease;
+    touch-action: manipulation;
+  }
+  .forge-cell:not(:disabled) { cursor: pointer; }
+  .forge-cell:not(:disabled):active { transform: scale(.94); }
+  .forge-cell:focus-visible { outline: 2px solid rgba(232, 121, 249, .85); outline-offset: 3px; }
+  .forge-cell:disabled { cursor: default; }
+  .forge-letter { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: clamp(1.35rem, 7vw, 2.45rem); font-weight: 900; line-height: 1; text-shadow: 0 0 14px rgba(232,121,249,.18); }
+  .forge-cell.is-selected { border-color: rgba(232, 121, 249, .78); background: linear-gradient(145deg, rgba(126, 34, 206, .4), rgba(88, 28, 135, .36)); box-shadow: 0 0 22px rgba(192, 132, 252, .2), inset 0 0 18px rgba(232, 121, 249, .12); transform: scale(1.025); }
+  .forge-cell.is-hinted { border-color: rgba(253, 230, 138, .9); box-shadow: 0 0 24px rgba(251,191,36,.48), inset 0 0 18px rgba(251,191,36,.17); animation: forge-hint 400ms ease-in-out infinite alternate; }
+  .forge-bonus { position: absolute; right: 4px; top: 4px; border-radius: 5px; padding: 2px 4px; font-size: clamp(6px, 1.8vw, 8px); font-weight: 900; line-height: 1.1; }
+  .bonus-letter { border: 1px solid rgba(252,211,77,.25); background: rgba(252,211,77,.1); color: #fde68a; }
+  .bonus-word { border: 1px solid rgba(232,121,249,.25); background: rgba(232,121,249,.1); color: #f5d0fe; }
+  .forge-frame.is-invalid { animation: forge-shake 220ms ease-in-out; }
+  @keyframes forge-hint { to { transform: scale(1.045); } }
+  @keyframes forge-shake { 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
+  @media (prefers-reduced-motion: reduce) { .forge-cell.is-hinted, .forge-frame.is-invalid { animation: none; } }
+</style>

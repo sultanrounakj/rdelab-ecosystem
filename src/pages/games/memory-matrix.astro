@@ -1,0 +1,564 @@
+---
+import GameLayout from '../../layouts/GameLayout.astro';
+
+export const prerender = true;
+---
+
+<GameLayout
+  title="MemoryMatrix"
+  description="Listen to a seeded tile sequence, then replay it from memory in this adaptive spatial recall game."
+>
+  <div class="mx-auto max-w-6xl" data-memory-game>
+    <section class="relative overflow-hidden rounded-[2rem] border border-violet-100/10 bg-[#111522]/85 p-5 shadow-[0_28px_90px_rgba(0,0,0,0.3)] backdrop-blur-xl sm:p-8">
+      <div class="pointer-events-none absolute -right-20 -top-20 h-72 w-72 rounded-full bg-violet-300/[0.09] blur-3xl" aria-hidden="true"></div>
+      <div class="relative flex flex-wrap items-end justify-between gap-5">
+        <div class="min-w-0">
+          <a href="/games" class="inline-flex items-center gap-2 text-[10px] font-extrabold uppercase tracking-[0.18em] text-violet-100/65 transition hover:text-violet-100"><span aria-hidden="true">←</span> Brain Tycoon Arcade</a>
+          <p class="mt-5 inline-flex items-center gap-2 rounded-full border border-violet-200/15 bg-violet-200/[0.06] px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-[0.18em] text-violet-100"><span class="h-1.5 w-1.5 animate-pulse rounded-full bg-violet-300" aria-hidden="true"></span> Neural archive // active</p>
+          <h1 class="mt-4 text-4xl font-black tracking-tight text-white sm:text-6xl">Memory<span class="bg-gradient-to-r from-violet-200 to-fuchsia-300 bg-clip-text text-transparent">Matrix</span></h1>
+          <p class="mt-3 max-w-2xl text-sm leading-6 text-slate-400">Watch the lights. Hear the notes. Rebuild the spatial sequence and let your focus streak find its rhythm.</p>
+        </div>
+        <a href="/tycoon" class="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-xl border border-fuchsia-200/20 bg-fuchsia-200/[0.06] px-4 py-2.5 text-xs font-extrabold text-fuchsia-100 transition hover:border-fuchsia-200/35 hover:bg-fuchsia-200/[0.1] active:scale-[0.97]">Return to TycoonHQ <span aria-hidden="true">↗</span></a>
+      </div>
+    </section>
+
+    <section class="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4" aria-label="MemoryMatrix progress">
+      <div class="rounded-xl border border-white/[0.08] bg-[#111522]/75 px-3 py-3 backdrop-blur-xl sm:px-4"><p class="text-[9px] font-extrabold uppercase tracking-[0.16em] text-slate-500">Rounds cleared</p><p data-stat-cleared class="mt-1 text-lg font-black tabular-nums text-violet-100">0</p></div>
+      <div class="rounded-xl border border-white/[0.08] bg-[#111522]/75 px-3 py-3 backdrop-blur-xl sm:px-4"><p class="text-[9px] font-extrabold uppercase tracking-[0.16em] text-slate-500">Endless round</p><p data-stat-round class="mt-1 text-lg font-black tabular-nums text-cyan-100">1</p></div>
+      <div class="rounded-xl border border-white/[0.08] bg-[#111522]/75 px-3 py-3 backdrop-blur-xl sm:px-4"><p class="text-[9px] font-extrabold uppercase tracking-[0.16em] text-slate-500">Best round</p><p data-stat-best class="mt-1 text-lg font-black tabular-nums text-amber-100">—</p></div>
+      <div class="rounded-xl border border-white/[0.08] bg-[#111522]/75 px-3 py-3 backdrop-blur-xl sm:px-4"><p class="text-[9px] font-extrabold uppercase tracking-[0.16em] text-slate-500">Shield saves</p><p data-stat-shields class="mt-1 text-lg font-black tabular-nums text-emerald-100">0</p></div>
+    </section>
+
+    <section data-memory-shell class="memory-shell mt-5 overflow-hidden rounded-[1.8rem] border border-white/10 bg-[#10131e]/90 shadow-[0_30px_90px_rgba(0,0,0,0.32)] backdrop-blur-2xl">
+      <header class="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.08] px-4 py-4 sm:px-6">
+        <div class="flex min-w-0 items-center gap-3">
+          <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-violet-200/15 bg-violet-200/[0.06] text-xl text-violet-100" aria-hidden="true">◈</span>
+          <div class="min-w-0"><p class="truncate text-[9px] font-extrabold uppercase tracking-[0.18em] text-slate-500">Spatial recall chamber</p><h2 data-round-title class="truncate text-sm font-black text-white sm:text-base">Daily Sequence</h2></div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Choose a memory mode">
+          <button data-mode-select="daily" type="button" class="min-h-9 rounded-lg border border-violet-200/20 bg-violet-200/[0.08] px-3 py-2 text-[10px] font-extrabold text-violet-100 transition hover:bg-violet-200/[0.14] active:scale-95">Daily</button>
+          <button data-mode-select="endless" type="button" class="min-h-9 rounded-lg border border-white/10 bg-white/[0.035] px-3 py-2 text-[10px] font-extrabold text-slate-400 transition hover:border-fuchsia-200/20 hover:text-fuchsia-100 active:scale-95">Endless</button>
+        </div>
+      </header>
+
+      <div class="grid min-w-0 gap-4 p-4 sm:p-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(280px,0.85fr)]">
+        <div class="min-w-0">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="rounded-lg border border-white/[0.08] bg-white/[0.035] px-2.5 py-1.5 text-[10px] font-bold text-slate-400">ROUND <strong data-round-label class="ml-1 text-white">01</strong></span>
+              <time data-seed-label class="rounded-lg border border-violet-200/10 bg-violet-200/[0.04] px-2.5 py-1.5 font-mono text-[10px] font-bold tabular-nums text-violet-100/75">—</time>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span data-grid-label class="rounded-lg border border-cyan-200/15 bg-cyan-200/[0.05] px-2.5 py-1.5 text-[10px] font-extrabold text-cyan-100">3×3 · 4 notes</span>
+              <span data-combo-label class="rounded-lg border border-amber-200/15 bg-amber-200/[0.05] px-2.5 py-1.5 text-[10px] font-extrabold text-amber-100">Combo 1.0×</span>
+              <span class="flex items-center gap-2 rounded-lg border border-rose-200/15 bg-rose-200/[0.04] px-2.5 py-1.5 text-[10px] font-bold text-rose-100"><span data-memory-timer-led class="h-1.5 w-1.5 rounded-full bg-rose-300"></span><time data-memory-timer aria-live="off">—:—</time></span>
+            </div>
+          </div>
+
+          <div data-memory-frame class="memory-frame mt-4 rounded-[1.5rem] border border-violet-200/10 bg-[#080b12] p-4 shadow-[inset_0_0_45px_rgba(139,92,246,0.045)] sm:p-6">
+            <div data-memory-grid class="memory-grid mx-auto" role="grid" aria-label="Memory tile grid"></div>
+            <p data-memory-status class="mt-4 min-h-6 text-center text-xs font-semibold text-slate-400" role="status" aria-live="polite">Start the sequence when you’re ready.</p>
+            <div data-memory-result class="hidden rounded-2xl border border-violet-200/20 bg-violet-200/[0.055] p-4 text-center">
+              <div data-result-icon class="mx-auto flex h-11 w-11 items-center justify-center rounded-2xl border border-violet-200/25 bg-violet-200/[0.08] text-xl text-violet-100" aria-hidden="true">✓</div>
+              <h3 data-result-title class="mt-2 text-lg font-black text-white">Sequence recalled</h3>
+              <p data-result-copy class="mt-1 text-xs leading-5 text-violet-100/80">Reward secured.</p>
+              <div class="mt-3 flex flex-wrap justify-center gap-2">
+                <button data-next-round type="button" class="min-h-10 rounded-xl bg-gradient-to-r from-violet-300 to-fuchsia-300 px-4 py-2 text-xs font-black text-slate-950 transition hover:brightness-110 active:scale-95">Next Round →</button>
+                <button data-retry-round type="button" class="hidden min-h-10 rounded-xl bg-gradient-to-r from-violet-300 to-fuchsia-300 px-4 py-2 text-xs font-black text-slate-950 transition hover:brightness-110 active:scale-95">Retry Round</button>
+                <a href="/tycoon" class="inline-flex min-h-10 items-center justify-center rounded-xl border border-white/10 bg-white/[0.04] px-4 py-2 text-xs font-extrabold text-slate-200 transition hover:bg-white/[0.08] active:scale-95">Return to TycoonHQ</a>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-3 flex flex-wrap items-center justify-center gap-2">
+            <button data-play-sequence type="button" class="min-h-11 rounded-xl bg-gradient-to-r from-violet-300 to-fuchsia-300 px-5 py-2.5 text-xs font-black text-slate-950 shadow-[0_0_22px_rgba(167,139,250,0.15)] transition hover:brightness-110 active:scale-95 disabled:cursor-not-allowed disabled:opacity-40">▶ Play Sequence</button>
+            <span data-input-progress class="rounded-lg border border-white/[0.08] bg-white/[0.03] px-3 py-2.5 text-[10px] font-bold tabular-nums text-slate-400">0 / 4</span>
+          </div>
+        </div>
+
+        <aside class="min-w-0 space-y-4">
+          <section class="rounded-2xl border border-white/[0.08] bg-black/15 p-4" aria-labelledby="memory-boosters-title">
+            <div class="flex items-center justify-between gap-3"><div><p class="text-[9px] font-extrabold uppercase tracking-[0.18em] text-fuchsia-100/60">Gem-powered tools</p><h3 id="memory-boosters-title" class="mt-1 text-sm font-black text-white">Recall boosters</h3></div><span class="text-[10px] font-bold text-fuchsia-100">Gems</span></div>
+            <div class="mt-3 space-y-2">
+              <button data-booster="echo" type="button" disabled class="flex min-h-14 w-full items-center gap-3 rounded-xl border border-white/[0.07] bg-white/[0.025] p-3 text-left transition hover:border-violet-200/20 hover:bg-violet-200/[0.035] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-45">
+                <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-violet-200/15 bg-violet-200/[0.06] text-violet-100" aria-hidden="true">↻</span>
+                <span class="min-w-0 flex-1"><strong class="block text-[11px] font-extrabold text-slate-200">Echo Replay</strong><span class="mt-1 block text-[9px] text-slate-500">Replay the sequence once</span></span><span class="shrink-0 text-[10px] font-black text-fuchsia-100">30</span>
+              </button>
+              <button data-booster="shield" type="button" disabled class="flex min-h-14 w-full items-center gap-3 rounded-xl border border-white/[0.07] bg-white/[0.025] p-3 text-left transition hover:border-emerald-200/20 hover:bg-emerald-200/[0.035] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-45">
+                <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-emerald-200/15 bg-emerald-200/[0.06] text-emerald-100" aria-hidden="true">⬡</span>
+                <span class="min-w-0 flex-1"><strong class="block text-[11px] font-extrabold text-slate-200">Surge Shield</strong><span class="mt-1 block text-[9px] text-slate-500">Protect one mistake or timeout</span></span><span class="shrink-0 text-[10px] font-black text-fuchsia-100">50</span>
+              </button>
+            </div>
+            <p data-memory-booster-status class="mt-3 min-h-4 text-[9px] leading-4 text-slate-500" role="status" aria-live="polite"></p>
+          </section>
+          <section class="rounded-2xl border border-white/[0.08] bg-black/15 p-4" aria-labelledby="rhythm-title">
+            <p class="text-[9px] font-extrabold uppercase tracking-[0.18em] text-slate-500">How to play</p>
+            <h3 id="rhythm-title" class="mt-1 text-sm font-black text-white">Listen. Recall. Repeat.</h3>
+            <p class="mt-3 text-[10px] leading-5 text-slate-400">Watch each tile light up and listen for its note. Tap the same tiles in order. Grid size, sequence length, and tempo adapt to your round and focus streak.</p>
+            <p data-shield-state class="mt-3 min-h-4 text-[10px] font-bold text-emerald-200" role="status" aria-live="polite">Shield unarmed</p>
+          </section>
+        </aside>
+      </div>
+    </section>
+    <p data-memory-message class="mt-4 min-h-5 text-center text-xs font-semibold text-slate-400" role="status" aria-live="polite"></p>
+  </div>
+
+  <script>
+    import {
+      completeMemoryMatrixRound,
+      getDailySeed,
+      getState,
+      recordMemoryMatrixBooster,
+      recordMemoryMatrixMistake,
+      recordStruggle,
+      spendGems,
+      subscribe,
+    } from '../../scripts/economyStore.js';
+    import { initializeCloudSync } from '../../scripts/cloudSync.js';
+    import { playClick, playCombo, playErrorPulse, playMemoryNote } from '../../scripts/soundEngine.js';
+
+    const grid = document.querySelector<HTMLElement>('[data-memory-grid]');
+    const shell = document.querySelector<HTMLElement>('[data-memory-shell]');
+    const status = document.querySelector<HTMLElement>('[data-memory-status]');
+    const timerLabel = document.querySelector<HTMLTimeElement>('[data-memory-timer]');
+    const resultPanel = document.querySelector<HTMLElement>('[data-memory-result]');
+    const playButton = document.querySelector<HTMLButtonElement>('[data-play-sequence]');
+    const playerId = document.body.dataset.gamePlayerId || undefined;
+    const BOOSTER_COSTS = Object.freeze({ echo: 30, shield: 50 });
+    const NOTE_DELAY = 560;
+    let latestState: ReturnType<typeof getState> = null;
+    let mode = 'daily';
+    let round = 1;
+    let gridSize = 3;
+    let sequence: number[] = [];
+    let inputIndex = 0;
+    let tempo = NOTE_DELAY;
+    let roundSeconds = 20;
+    let deadline = 0;
+    let timerId = 0;
+    let playbackToken = 0;
+    let roundOver = false;
+    let isPlaying = false;
+    let inputEnabled = false;
+    let hasStarted = false;
+    let echoUsed = false;
+    let shieldArmed = false;
+    let shieldUsed = false;
+    let startedAt = 0;
+    let inputStartedAt = 0;
+    let seedLabel = '';
+
+    function hashSeed(value) {
+      let hash = 2166136261;
+      for (let index = 0; index < value.length; index += 1) {
+        hash ^= value.charCodeAt(index);
+        hash = Math.imul(hash, 16777619);
+      }
+      return hash >>> 0;
+    }
+
+    function mulberry32(seed) {
+      let value = seed >>> 0;
+      return function nextRandom() {
+        value += 0x6D2B79F5;
+        let output = value;
+        output = Math.imul(output ^ (output >>> 15), output | 1);
+        output ^= output + Math.imul(output ^ (output >>> 7), output | 61);
+        return ((output ^ (output >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    function roundConfig(level, state) {
+      const gridAdaptive = (state.fastSolveCount >= 2 ? 1 : 0) - (state.struggleCount >= 2 ? 1 : 0);
+      const size = Math.max(3, Math.min(5, 3 + Math.min(2, Math.floor((level - 1) / 4)) + gridAdaptive));
+      const length = Math.max(3, Math.min(14, 4 + Math.floor((level - 1) / 2) + Math.min(2, Math.floor(state.winStreak / 4)) - (state.struggleCount >= 2 ? 1 : 0)));
+      const noteDelay = Math.max(280, NOTE_DELAY - Math.min(190, (level - 1) * 10 + state.fastSolveCount * 18) + Math.min(100, state.struggleCount * 18));
+      const seconds = Math.max(15, Math.ceil(length * 2.7 + 7));
+      const combo = 1 + Math.min(20, state.winStreak) * 0.1;
+      return { size, length, noteDelay, seconds, combo };
+    }
+
+    function delay(milliseconds) {
+      return new Promise((resolve) => window.setTimeout(resolve, milliseconds));
+    }
+
+    function setStatus(message, tone = 'normal') {
+      if (!status) return;
+      status.textContent = message;
+      status.className = `mt-4 min-h-6 text-center text-xs font-semibold ${tone === 'error' ? 'text-rose-200' : tone === 'success' ? 'text-emerald-200' : 'text-slate-400'}`;
+    }
+
+    function renderGrid() {
+      if (!grid) return;
+      grid.style.setProperty('--memory-size', String(gridSize));
+      grid.innerHTML = Array.from({ length: gridSize * gridSize }, (_, index) => `
+        <button type="button" class="memory-cell" data-memory-cell="${index}" role="gridcell" aria-label="Memory tile ${index + 1}" ${inputEnabled && !roundOver ? '' : 'disabled'}>
+          <span aria-hidden="true"></span>
+        </button>
+      `).join('');
+      grid.querySelectorAll<HTMLButtonElement>('[data-memory-cell]').forEach((button) => {
+        button.addEventListener('click', () => handleTile(Number(button.dataset.memoryCell)));
+      });
+      renderControls();
+      renderProgress();
+    }
+
+    function renderStats(state) {
+      const stats = state.memoryMatrix;
+      const values = {
+        '[data-stat-cleared]': stats.roundsCleared,
+        '[data-stat-round]': stats.endlessRound,
+        '[data-stat-best]': stats.bestRound || '—',
+        '[data-stat-shields]': stats.shieldSaves,
+      };
+      Object.entries(values).forEach(([selector, value]) => {
+        const element = document.querySelector<HTMLElement>(selector);
+        if (element) element.textContent = String(value);
+      });
+    }
+
+    function renderProgress() {
+      const progress = document.querySelector<HTMLElement>('[data-input-progress]');
+      if (progress) progress.textContent = `${inputIndex} / ${sequence.length}`;
+    }
+
+    function renderControls() {
+      if (playButton) {
+        playButton.disabled = roundOver || isPlaying || hasStarted;
+        playButton.textContent = hasStarted ? 'Sequence Previewed' : '▶ Play Sequence';
+      }
+      const echo = document.querySelector<HTMLButtonElement>('[data-booster="echo"]');
+      const shield = document.querySelector<HTMLButtonElement>('[data-booster="shield"]');
+      if (echo) echo.disabled = roundOver || !hasStarted || echoUsed || isPlaying;
+      if (shield) shield.disabled = roundOver || shieldArmed || shieldUsed;
+      const shieldState = document.querySelector<HTMLElement>('[data-shield-state]');
+      if (shieldState) {
+        shieldState.textContent = shieldUsed ? 'Shield spent · streak protected once' : shieldArmed ? 'Shield armed · next mistake or timeout is protected' : 'Shield unarmed';
+      }
+      grid?.querySelectorAll<HTMLButtonElement>('[data-memory-cell]').forEach((button) => {
+        button.disabled = !inputEnabled || roundOver;
+      });
+    }
+
+    async function playSequence(isEcho = false) {
+      if (roundOver || isPlaying || (hasStarted && !isEcho)) return;
+      const token = ++playbackToken;
+      window.clearInterval(timerId);
+      isPlaying = true;
+      inputEnabled = false;
+      inputIndex = 0;
+      if (!hasStarted) {
+        hasStarted = true;
+        startedAt = Date.now();
+      }
+      renderControls();
+      renderProgress();
+      setStatus(isEcho ? 'Echo replay · watch and listen once more.' : 'Watch the tiles. Listen for the ascending notes.');
+      for (const index of sequence) {
+        await delay(tempo);
+        if (token !== playbackToken || roundOver) return;
+        const tile = grid?.querySelector<HTMLElement>(`[data-memory-cell="${index}"]`);
+        tile?.classList.add('is-preview');
+        playMemoryNote(index);
+        await delay(Math.max(100, tempo * 0.52));
+        tile?.classList.remove('is-preview');
+      }
+      if (token !== playbackToken || roundOver) return;
+      await delay(180);
+      isPlaying = false;
+      inputEnabled = true;
+      inputStartedAt = Date.now();
+      deadline = inputStartedAt + roundSeconds * 1000;
+      renderControls();
+      setStatus('Your turn · repeat the sequence in order.');
+      renderTimer();
+      timerId = window.setInterval(renderTimer, 200);
+    }
+
+    function renderTimer() {
+      if (!timerLabel || roundOver || !inputEnabled) return;
+      const remaining = deadline - Date.now();
+      const seconds = Math.max(0, Math.ceil(remaining / 1000));
+      timerLabel.textContent = `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`;
+      timerLabel.dateTime = new Date(Math.max(Date.now(), deadline)).toISOString();
+      const urgent = remaining <= 8_000;
+      timerLabel.className = `font-mono tabular-nums ${urgent ? 'text-rose-200' : 'text-rose-100'}`;
+      const led = document.querySelector<HTMLElement>('[data-memory-timer-led]');
+      if (led) led.className = `h-1.5 w-1.5 rounded-full ${urgent ? 'animate-pulse bg-rose-300' : 'bg-rose-300'}`;
+      if (remaining <= 0) handleMistake('Time expired. Your shield can keep the streak alive.');
+    }
+
+    function consumeShield(reason) {
+      if (!shieldArmed || shieldUsed || roundOver) return false;
+      shieldArmed = false;
+      shieldUsed = true;
+      inputEnabled = false;
+      isPlaying = false;
+      playbackToken += 1;
+      window.clearInterval(timerId);
+      recordMemoryMatrixMistake(true);
+      playErrorPulse();
+      renderControls();
+      const boosterStatus = document.querySelector<HTMLElement>('[data-memory-booster-status]');
+      if (boosterStatus) boosterStatus.textContent = 'Surge Shield absorbed one hit. Your streak is intact.';
+      setStatus(`${reason} Surge Shield absorbed the hit. Sequence replaying…`, 'success');
+      window.setTimeout(() => {
+        if (!roundOver) void playSequence(true);
+      }, 520);
+      return true;
+    }
+
+    function handleMistake(message) {
+      if (roundOver || !inputEnabled) return;
+      inputEnabled = false;
+      window.clearInterval(timerId);
+      if (consumeShield(message)) return;
+      recordMemoryMatrixMistake(false);
+      recordStruggle();
+      playErrorPulse();
+      finishRound(false, message);
+    }
+
+    function handleTile(index) {
+      if (!inputEnabled || roundOver || isPlaying) return;
+      playMemoryNote(index);
+      const tile = grid?.querySelector<HTMLElement>(`[data-memory-cell="${index}"]`);
+      if (sequence[inputIndex] !== index) {
+        tile?.classList.add('is-miss');
+        window.setTimeout(() => tile?.classList.remove('is-miss'), 420);
+        handleMistake('That tile was out of sequence.');
+        return;
+      }
+      playClick();
+      tile?.classList.add('is-correct');
+      window.setTimeout(() => tile?.classList.remove('is-correct'), 300);
+      inputIndex += 1;
+      renderProgress();
+      if (inputIndex === sequence.length) {
+        finishRound(true);
+        return;
+      }
+      setStatus(`${sequence.length - inputIndex} ${sequence.length - inputIndex === 1 ? 'tile' : 'tiles'} left in the pattern.`);
+    }
+
+    function finishRound(won, message = '') {
+      if (roundOver) return;
+      roundOver = true;
+      inputEnabled = false;
+      isPlaying = false;
+      playbackToken += 1;
+      window.clearInterval(timerId);
+      renderControls();
+      const title = document.querySelector<HTMLElement>('[data-result-title]');
+      const copy = document.querySelector<HTMLElement>('[data-result-copy]');
+      const icon = document.querySelector<HTMLElement>('[data-result-icon]');
+      const next = document.querySelector<HTMLButtonElement>('[data-next-round]');
+      const retry = document.querySelector<HTMLButtonElement>('[data-retry-round]');
+      resultPanel?.classList.remove('hidden');
+      if (won) {
+        const state = latestState ?? getState();
+        if (!state) throw new Error('MemoryMatrix could not load game progress.');
+        const combo = roundConfig(round, state).combo;
+        const fastSolve = Date.now() - startedAt < Math.max(12_000, sequence.length * tempo * 2);
+        const result = completeMemoryMatrixRound({ mode, round, seed: mode === 'daily' ? seedLabel : '', comboMultiplier: combo, fastSolve });
+        if (!result) {
+          setStatus('This daily seed or round was already claimed. Your progress is safe.', 'error');
+          return;
+        }
+        playCombo();
+        if (title) title.textContent = 'Sequence recalled';
+        if (copy) copy.textContent = `+${result.gemReward} Gems · +${result.xpReward} XP · ${combo.toFixed(1)}× combo${latestState?.proPass ? ' · Pro bonus included' : ''}.`;
+        if (icon) icon.textContent = '✓';
+        next?.classList.remove('hidden');
+        retry?.classList.add('hidden');
+        if (timerLabel) timerLabel.textContent = 'CLEAR';
+        setStatus('Pattern locked. MemoryMatrix progress saved.', 'success');
+        renderStats(result.state);
+      } else {
+        playErrorPulse();
+        shell?.classList.add('is-failed');
+        if (title) title.textContent = 'Pattern slipped';
+        if (copy) copy.textContent = message;
+        if (icon) icon.textContent = '↻';
+        next?.classList.add('hidden');
+        retry?.classList.remove('hidden');
+        if (timerLabel) timerLabel.textContent = 'MISSED';
+        setStatus(message, 'error');
+      }
+    }
+
+    function startRound(state = getState(), selectedMode = mode, selectedRound = state?.memoryMatrix.endlessRound ?? 1) {
+      if (!state) return;
+      window.clearInterval(timerId);
+      playbackToken += 1;
+      mode = selectedMode;
+      round = selectedMode === 'daily' ? 1 : selectedRound;
+      const config = roundConfig(round, state);
+      gridSize = config.size;
+      tempo = config.noteDelay;
+      roundSeconds = config.seconds;
+      const today = getDailySeed();
+      seedLabel = selectedMode === 'daily' ? today : `${state.playerId} · ${round}`;
+      const random = mulberry32(hashSeed(`memory-matrix|${selectedMode}|${seedLabel}|${round}|${gridSize}|${config.length}`));
+      sequence = Array.from({ length: config.length }, () => Math.floor(random() * gridSize * gridSize));
+      inputIndex = 0;
+      roundOver = false;
+      isPlaying = false;
+      inputEnabled = false;
+      hasStarted = false;
+      echoUsed = false;
+      shieldArmed = false;
+      shieldUsed = false;
+      startedAt = 0;
+      inputStartedAt = 0;
+      deadline = 0;
+      const title = document.querySelector<HTMLElement>('[data-round-title]');
+      const roundLabel = document.querySelector<HTMLElement>('[data-round-label]');
+      const seedElement = document.querySelector<HTMLTimeElement>('[data-seed-label]');
+      const gridLabel = document.querySelector<HTMLElement>('[data-grid-label]');
+      const comboLabel = document.querySelector<HTMLElement>('[data-combo-label]');
+      if (title) title.textContent = selectedMode === 'daily' ? 'Daily Sequence' : 'Endless Recall';
+      if (roundLabel) roundLabel.textContent = String(round).padStart(2, '0');
+      if (seedElement) {
+        seedElement.textContent = seedLabel;
+        seedElement.dateTime = selectedMode === 'daily' ? today : '';
+      }
+      if (gridLabel) gridLabel.textContent = `${gridSize}×${gridSize} · ${sequence.length} notes`;
+      if (comboLabel) comboLabel.textContent = `Combo ${config.combo.toFixed(1)}×`;
+      resultPanel?.classList.add('hidden');
+      shell?.classList.remove('is-failed');
+      if (timerLabel) timerLabel.textContent = '—:—';
+      const doneToday = selectedMode === 'daily' && state.memoryMatrix.dailyCompletedSeed === today;
+      if (playButton) playButton.disabled = doneToday;
+      renderGrid();
+      const modeButtons = document.querySelectorAll<HTMLButtonElement>('[data-mode-select]');
+      modeButtons.forEach((button) => {
+        const active = button.dataset.modeSelect === mode;
+        button.setAttribute('aria-pressed', String(active));
+        button.className = `min-h-9 rounded-lg border px-3 py-2 text-[10px] font-extrabold transition active:scale-95 ${active ? 'border-violet-200/20 bg-violet-200/[0.08] text-violet-100' : 'border-white/10 bg-white/[0.035] text-slate-400 hover:border-fuchsia-200/20 hover:text-fuchsia-100'}`;
+      });
+      if (doneToday) {
+        roundOver = true;
+        renderControls();
+        setStatus('Today’s seeded sequence is already cleared. Endless is ready when you are.', 'success');
+      } else {
+        setStatus(`Press Play Sequence to preview ${sequence.length} notes on the ${gridSize}×${gridSize} grid.`);
+      }
+      const message = document.querySelector<HTMLElement>('[data-memory-message]');
+      if (message) message.textContent = selectedMode === 'daily'
+        ? `Daily seed ${today} · one reward claim per seed.`
+        : `Endless round ${round} · clear the pattern to advance.`;
+      renderStats(state);
+    }
+
+    function useBooster(type) {
+      if (roundOver || (type === 'echo' && (!hasStarted || echoUsed || isPlaying)) || (type === 'shield' && (shieldArmed || shieldUsed))) return;
+      const cost = BOOSTER_COSTS[type];
+      if (!cost || !spendGems(cost, `MemoryMatrix ${type === 'echo' ? 'Echo Replay' : 'Surge Shield'} booster`)) return;
+      recordMemoryMatrixBooster();
+      playClick();
+      const boosterStatus = document.querySelector<HTMLElement>('[data-memory-booster-status]');
+      if (type === 'echo') {
+        echoUsed = true;
+        if (boosterStatus) boosterStatus.textContent = 'Echo replay charged · the sequence will play once more.';
+        void playSequence(true);
+      } else {
+        shieldArmed = true;
+        if (boosterStatus) boosterStatus.textContent = 'Surge Shield armed · one mistake or timeout will be absorbed.';
+        setStatus('Surge Shield armed. Your next mistake or timeout will not break the streak.', 'success');
+        renderControls();
+      }
+    }
+
+    document.querySelectorAll<HTMLButtonElement>('[data-mode-select]').forEach((button) => {
+      button.addEventListener('click', () => {
+        const selectedMode = button.dataset.modeSelect;
+        if (selectedMode !== 'daily' && selectedMode !== 'endless') return;
+        playClick();
+        const state = getState();
+        startRound(state, selectedMode, selectedMode === 'daily' ? 1 : state?.memoryMatrix.endlessRound ?? 1);
+      });
+    });
+    document.querySelectorAll<HTMLButtonElement>('[data-booster]').forEach((button) => {
+      button.addEventListener('click', () => {
+        const type = button.dataset.booster;
+        if (type === 'echo' || type === 'shield') useBooster(type);
+      });
+    });
+    playButton?.addEventListener('click', () => {
+      playClick();
+      void playSequence();
+    });
+    document.querySelector<HTMLButtonElement>('[data-next-round]')?.addEventListener('click', () => {
+      playClick();
+      const state = getState();
+      startRound(state, 'endless', state?.memoryMatrix.endlessRound ?? 1);
+    });
+    document.querySelector<HTMLButtonElement>('[data-retry-round]')?.addEventListener('click', () => {
+      playClick();
+      const state = getState();
+      startRound(state, mode, mode === 'daily' ? 1 : state?.memoryMatrix.endlessRound ?? round);
+    });
+
+    subscribe((state) => {
+      latestState = state;
+      renderStats(state);
+      const combo = roundConfig(round, state).combo;
+      const comboLabel = document.querySelector<HTMLElement>('[data-combo-label]');
+      if (comboLabel && !roundOver) comboLabel.textContent = `Combo ${combo.toFixed(1)}×`;
+      if (mode === 'daily' && state.memoryMatrix.dailyCompletedSeed === getDailySeed() && !roundOver) {
+        window.clearInterval(timerId);
+        roundOver = true;
+        inputEnabled = false;
+        renderControls();
+        setStatus('Today’s seeded sequence was cleared in another tab. Endless is ready.', 'success');
+      }
+    });
+
+    await initializeCloudSync(playerId);
+    const initialState = latestState ?? getState();
+    if (!initialState) throw new Error('MemoryMatrix could not load game progress.');
+    const initialMode = initialState.memoryMatrix.dailyCompletedSeed === getDailySeed() ? 'endless' : 'daily';
+    startRound(initialState, initialMode, initialMode === 'daily' ? 1 : initialState.memoryMatrix.endlessRound);
+  </script>
+</GameLayout>
+
+<style is:global>
+  .memory-grid {
+    --memory-size: 3;
+    display: grid;
+    grid-template-columns: repeat(var(--memory-size), minmax(0, 1fr));
+    gap: clamp(0.45rem, 2vw, 0.8rem);
+    width: min(100%, 27rem);
+  }
+
+  .memory-cell {
+    display: grid;
+    aspect-ratio: 1;
+    min-width: 0;
+    place-items: center;
+    border: 1px solid rgba(167, 139, 250, 0.14);
+    border-radius: clamp(0.8rem, 2vw, 1.2rem);
+    background: linear-gradient(145deg, rgba(27, 24, 44, 0.92), rgba(11, 12, 22, 0.96));
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.035);
+    transition: transform 140ms ease, border-color 150ms ease, background-color 150ms ease, box-shadow 180ms ease;
+    touch-action: manipulation;
+  }
+
+  .memory-cell span { width: 26%; aspect-ratio: 1; border-radius: 999px; background: rgba(167, 139, 250, 0.13); box-shadow: 0 0 0 5px rgba(167, 139, 250, 0.035); transition: background-color 130ms ease, box-shadow 130ms ease; }
+  .memory-cell:disabled { cursor: default; }
+  .memory-cell:not(:disabled) { cursor: pointer; }
+  .memory-cell:not(:disabled):active { transform: scale(0.93); }
+  .memory-cell:focus-visible { outline: 2px solid rgba(196, 181, 253, 0.9); outline-offset: 3px; }
+  .memory-cell.is-preview { border-color: rgba(232, 121, 249, 0.8); background: linear-gradient(145deg, rgba(126, 34, 206, 0.45), rgba(88, 28, 135, 0.42)); box-shadow: 0 0 26px rgba(192, 132, 252, 0.28), inset 0 0 20px rgba(232, 121, 249, 0.18); transform: scale(1.035); }
+  .memory-cell.is-preview span { background: #f5d0fe; box-shadow: 0 0 18px rgba(232, 121, 249, 0.95); }
+  .memory-cell.is-correct { border-color: rgba(110, 231, 183, 0.8); background: rgba(16, 185, 129, 0.25); box-shadow: 0 0 20px rgba(52, 211, 153, 0.2); }
+  .memory-cell.is-correct span { background: #a7f3d0; box-shadow: 0 0 16px rgba(52, 211, 153, 0.85); }
+  .memory-cell.is-miss { border-color: rgba(251, 113, 133, 0.85); background: rgba(159, 18, 57, 0.28); animation: memory-miss 220ms ease-in-out; }
+  .memory-shell.is-failed { border-color: rgba(251, 113, 133, 0.25); }
+  @keyframes memory-miss { 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
+  @media (prefers-reduced-motion: reduce) {
+    .memory-cell, .memory-cell span { transition: none; }
+    .memory-cell.is-miss { animation: none; }
+  }
+</style>
