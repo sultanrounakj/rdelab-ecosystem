@@ -17,7 +17,7 @@ export function getDashboardPath(profileRole: unknown, metadataRole: unknown) {
       : 'genz';
 
   if (role === 'super_admin' || role === 'admin') return '/admin';
-  if (role === 'genz') return '/social';
+  if (role === 'genz') return 'https://iconi.in';
   if (role === 'student') return '/dashboard';
   return '/workspace';
 }

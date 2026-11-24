@@ -18,8 +18,6 @@
 /website-scanner.html /seo-site-explorer 301
 /seo-site-explorer.html /seo-site-explorer 301
 /dashboard.html /dashboard 301
-/genz.html /genz 301
-/social.html /social 301
 /workspace.html /workspace 301
 /agreement.html /agreement 301
 /agreement-success.html /agreement-success 301
@@ -44,5 +42,20 @@
 /tools/lead-extractor/ /tools/b2b-lead-extractor 301
 /tools/pricing-calculator/ /tools 301
 /tools/review-engine/ /tools 301
+/genz https://iconi.in 301
+/genz.html https://iconi.in 301
+/social https://iconi.in 301
+/social.html https://iconi.in 301
+/dashboard/genz https://iconi.in 301
+/games https://iconi.in 301
+/arcade https://iconi.in 301
+/tycoon https://iconi.in 301
+/store https://iconi.in 301
+/tools/fitness-ai https://iconi.in 301
+/dashboard/:role/ai-mates https://iconi.in 301
+/dashboard/:role/fitness https://iconi.in 301
+/social/* https://iconi.in 301
+/dashboard/genz/* https://iconi.in 301
+/games/* https://iconi.in 301
 # Legacy nested pages not listed above fall back to the main site.
 /*.html / 301

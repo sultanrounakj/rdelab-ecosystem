@@ -7,22 +7,9 @@ export interface Props {
   userEmail: string;
   userInitial: string;
 }
-const { role = 'genz', userName, userEmail, userInitial } = Astro.props;
+const { role = 'student', userName, userEmail, userInitial } = Astro.props;
 
 const menus = {
-  genz: [
-    { section: 'MAIN', items: [
-      { name: 'Home', icon: '⌂', href: '/social' },
-      { name: 'Explore / Vibes', icon: '◉', href: '#vibe-bar' },
-      { name: 'Drops / Create', icon: '＋', href: '#drop-composer' },
-      { name: 'Alerts', icon: '◌', href: '#alerts' },
-      { name: 'Circle settings', icon: '◎', href: '/social/settings' },
-    ]},
-    { section: 'MY STUFF', items: [
-      { name: 'Snaps', icon: '▣', href: '/social', lock: true, lockTarget: 'snaps' },
-      { name: 'Clips', icon: '▷', href: '/social', lock: true, lockTarget: 'clips' },
-    ]},
-  ],
   student: [
     { section: 'STUDENT SPACE', items: [
       { name: 'Overview', icon: '🏠', href: `/dashboard/${role}` },
@@ -58,7 +45,7 @@ const menus = {
   ]
 };
 
-const currentMenus = menus[role] || menus.genz;
+const currentMenus = role === 'genz' ? menus.student : menus[role];
 const currentPath = Astro.url.pathname.replace(/\/+$/, '') || '/';
 ---
 
@@ -105,16 +92,6 @@ const currentPath = Astro.url.pathname.replace(/\/+$/, '') || '/';
 
   <!-- Bottom Section -->
   <div class="p-4 border-t border-gray-100">
-    {role === 'genz' && (
-      <div class="bg-gray-50 p-4 rounded-xl border border-gray-100">
-        <div class="flex items-center gap-2 mb-1.5">
-          <div class="w-2 h-2 rounded-full bg-brand-primary animate-pulse"></div>
-          <p class="font-bold text-xs text-brand-text">Encrypted</p>
-        </div>
-        <p class="text-[11px] text-gray-500 leading-relaxed">No algorithms. Zero tracking. Pure friendship.</p>
-      </div>
-    )}
-    
     {role === 'student' && (
       <div class="bg-blue-50 p-4 rounded-xl border border-blue-100">
         <div class="w-8 h-8 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center mb-3">

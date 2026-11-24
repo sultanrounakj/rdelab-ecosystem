@@ -5,7 +5,7 @@ import tailwindcss from '@tailwindcss/vite';
 import cloudflare from '@astrojs/cloudflare';
 import preact from '@astrojs/preact';
 
-const nonIndexablePath = /^\/(?:admin|dashboard|social|workspace|login|signup|forgot-password|reset-password|thank-you)(?:\/|$)|^\/agreement(?:\/|$|-)/;
+const nonIndexablePath = /^\/(?:admin|dashboard|workspace|login|signup|forgot-password|reset-password|thank-you)(?:\/|$)|^\/agreement(?:\/|$|-)/;
 
 export default defineConfig({
   site: 'https://rdelab.in',

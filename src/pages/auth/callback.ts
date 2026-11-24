@@ -10,14 +10,12 @@ export const GET: APIRoute = async ({ url, locals, redirect }) => {
   if (!supabase) return redirect('/login?authError=callback');
 
   const isPasswordRecovery = url.searchParams.get('next') === '/reset-password';
-  const socialNext = url.searchParams.has('next') && !isPasswordRecovery
+  const nextPath = url.searchParams.has('next') && !isPasswordRecovery
     ? getSafeNextPath(url.searchParams.get('next'))
     : null;
-  const socialErrorPath = (error: 'provider' | 'profile' | 'callback') => socialNext
-    ? `/social/auth?mode=login&next=${encodeURIComponent(socialNext)}&authError=${error}`
-    : `/login?authError=${error}`;
+  const authErrorPath = (error: 'provider' | 'profile' | 'callback') => `/login?authError=${error}`;
   if (url.searchParams.has('error')) {
-    return redirect(isPasswordRecovery ? '/forgot-password?error=link' : socialErrorPath('provider'));
+    return redirect(isPasswordRecovery ? '/forgot-password?error=link' : authErrorPath('provider'));
   }
 
   const tokenHash = url.searchParams.get('token_hash');
@@ -37,13 +35,13 @@ export const GET: APIRoute = async ({ url, locals, redirect }) => {
   }
 
   const code = url.searchParams.get('code');
-  if (!code) return redirect(isPasswordRecovery ? '/forgot-password?error=link' : socialErrorPath('callback'));
+  if (!code) return redirect(isPasswordRecovery ? '/forgot-password?error=link' : authErrorPath('callback'));
 
   try {
     const { data, error } = await supabase.auth.exchangeCodeForSession(code);
     if (error || !data.user) {
       if (error) console.error('OAuth callback exchange failed:', error);
-      return redirect(isPasswordRecovery ? '/forgot-password?error=link' : socialErrorPath('provider'));
+      return redirect(isPasswordRecovery ? '/forgot-password?error=link' : authErrorPath('provider'));
     }
 
     if (isPasswordRecovery) return redirect('/reset-password');
@@ -51,14 +49,14 @@ export const GET: APIRoute = async ({ url, locals, redirect }) => {
     const { data: sessionData, error: sessionError } = await supabase.auth.getUser();
     if (sessionError || !sessionData.user) {
       if (sessionError) console.error('OAuth session verification failed:', sessionError);
-      return redirect(socialErrorPath('provider'));
+      return redirect(authErrorPath('provider'));
     }
 
     const profileRole = await getOrCreateProfileRole(supabase, sessionData.user);
-    return redirect(socialNext ?? getDashboardPath(profileRole, sessionData.user.user_metadata?.role));
+    return redirect(nextPath ?? getDashboardPath(profileRole, sessionData.user.user_metadata?.role));
   } catch (error) {
-    if (error instanceof ProfileLoadError) return redirect(socialErrorPath('profile'));
+    if (error instanceof ProfileLoadError) return redirect(authErrorPath('profile'));
     console.error('OAuth callback failed:', error);
-    return redirect(isPasswordRecovery ? '/forgot-password?error=link' : socialErrorPath('provider'));
+    return redirect(isPasswordRecovery ? '/forgot-password?error=link' : authErrorPath('provider'));
   }
 };

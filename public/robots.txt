@@ -4,8 +4,6 @@ Disallow: /admin
 Disallow: /admin/
 Disallow: /dashboard
 Disallow: /dashboard/
-Disallow: /social
-Disallow: /social/
 Disallow: /workspace
 Disallow: /workspace/
 
@@ -15,8 +13,6 @@ Disallow: /admin
 Disallow: /admin/
 Disallow: /dashboard
 Disallow: /dashboard/
-Disallow: /social
-Disallow: /social/
 Disallow: /workspace
 Disallow: /workspace/
 
@@ -26,8 +22,6 @@ Disallow: /admin
 Disallow: /admin/
 Disallow: /dashboard
 Disallow: /dashboard/
-Disallow: /social
-Disallow: /social/
 Disallow: /workspace
 Disallow: /workspace/
 
@@ -37,8 +31,6 @@ Disallow: /admin
 Disallow: /admin/
 Disallow: /dashboard
 Disallow: /dashboard/
-Disallow: /social
-Disallow: /social/
 Disallow: /workspace
 Disallow: /workspace/
 

@@ -228,40 +228,4 @@ export const tools: Tool[] = [
   },
 ];
 
-export const legacyTools: Tool[] = [
-  {
-    slug: 'fitness-ai',
-    title: 'Fitness & Diet AI',
-    description: 'Build sustainable wellness routines with practical movement guidance, progress check-ins, and nutrition ideas that fit real schedules and familiar foods.',
-    heroImage: 'https://images.unsplash.com/photo-1517836357463-d25dfeac3438?auto=format&fit=crop&w=1400&q=85',
-    imageAlt: 'Athlete training in a modern fitness studio',
-    category: 'Health & wellness',
-    icon: 'FA',
-    features: [
-      'Adaptive activity suggestions shaped around available time',
-      'Progress check-ins focused on consistency and wellbeing',
-      'Balanced meal ideas that can include familiar regional foods',
-      'Clear reminders that support professional health guidance',
-    ],
-    pricing: 'Free · Pro $9/mo',
-    pricingNote: 'Explore a basic wellness routine for free, with optional guided plans.',
-    priceAmount: '9',
-    useCases: [
-      'Start a manageable weekly movement routine.',
-      'Plan simple meals around personal preferences.',
-      'Review habit consistency without relying on extreme targets.',
-    ],
-    faqs: [
-      { question: 'Does Fitness & Diet AI provide medical advice?', answer: 'No. It offers general wellness and habit support, not diagnosis or treatment. Consult a qualified health professional for medical, nutrition, or injury concerns.' },
-      { question: 'Can meal ideas reflect my preferences?', answer: 'You can use preferences and familiar foods to guide practical meal ideas. Check ingredients and nutritional needs against your personal circumstances.' },
-      { question: 'Is the activity guidance suitable for everyone?', answer: 'Activity suggestions are general and should be adapted to your ability and health. Stop if something feels unsafe and seek professional guidance when needed.' },
-    ],
-    comparison: [
-      { capability: 'Routine planning', thisTool: 'Practical suggestions shaped around available time', traditional: 'Plan workouts and habits from scratch', competitors: 'Personalization options vary by wellness product' },
-      { capability: 'Progress reflection', thisTool: 'Check-ins emphasize consistency and wellbeing', traditional: 'Track progress manually across notes or apps', competitors: 'Tracking methods vary by provider' },
-      { capability: 'Guidance boundaries', thisTool: 'General wellness support with professional-care reminders', traditional: 'Advice depends on individual research and sources', competitors: 'Health scope and safeguards vary by product' },
-    ],
-  },
-];
-
-export const allTools = [...tools, ...legacyTools];
+export const allTools = tools;

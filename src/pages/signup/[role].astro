@@ -6,7 +6,7 @@ import AccountPhotoUpload from '../../components/AccountPhotoUpload.astro';
 
 const { role } = Astro.params;
 
-if (role === 'genz') return Astro.redirect('/social/auth?mode=signup&next=%2Fsocial');
+if (role === 'genz') return Astro.redirect('https://iconi.in');
 if (role !== 'student' && role !== 'client' && role !== 'vendor') return Astro.redirect('/signup');
 
 // Role-wise Premium Copywriting & Benefits

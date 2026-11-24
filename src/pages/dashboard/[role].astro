@@ -8,7 +8,8 @@ import type { Database } from '../../types/supabase';
 export const prerender = false;
 
 const { role } = Astro.params;
-const userRole = role || 'genz';
+if (role === 'genz') return Astro.redirect('https://iconi.in');
+const userRole = role || 'student';
 const supabase = Astro.locals.supabase;
 const user = Astro.locals.user;
 
@@ -382,7 +383,7 @@ const dateLabel = new Intl.DateTimeFormat('en-US', {
 }).format(new Date());
 ---
 
-<DashboardLayout role={userRole} title={`${userRole.toUpperCase()} Dashboard`} socialShell={userRole === 'genz'}>
+<DashboardLayout role={userRole} title={`${userRole.toUpperCase()} Dashboard`}>
   <div class:list={['mx-auto w-full', userRole === 'genz' ? 'max-w-none' : 'max-w-[1400px]']}>
     {userRole === 'student' && <AccountPhotoUploadForm role="student" />}
     {userRole === 'vendor' && <AccountPhotoUploadForm role="vendor" />}

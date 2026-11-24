@@ -1,7 +1,6 @@
 import { env } from 'cloudflare:workers';
 import { defineMiddleware } from 'astro:middleware';
 import { getDashboardPath } from '../lib/auth-role';
-import { getSafeNextPath } from '../lib/auth-redirect';
 import { getOrCreateProfileRole } from '../lib/profile';
 import { getServerClient } from '../lib/supabase';
 
@@ -23,13 +22,11 @@ const authUnavailableResponse = () => new Response(
 );
 
 function getAllowedRoles(pathname: string) {
-  if (pathname === '/social/auth') return null;
   if (pathname === '/admin' || pathname.startsWith('/admin/')) return ['admin', 'super_admin'];
-  if (pathname === '/social' || pathname.startsWith('/social/')) return ['genz'];
   if (pathname === '/dashboard' || pathname === '/dashboard/') return ['student'];
   if (pathname === '/workspace' || pathname.startsWith('/workspace/')) return ['client', 'vendor'];
 
-  const dashboardRole = pathname.match(/^\/dashboard\/(student|genz|client|vendor|admin)(?:\/|$)/)?.[1];
+  const dashboardRole = pathname.match(/^\/dashboard\/(student|client|vendor|admin)(?:\/|$)/)?.[1];
   if (dashboardRole === 'admin') return ['admin', 'super_admin'];
   if (dashboardRole) return [dashboardRole];
   return null;
@@ -41,7 +38,10 @@ export const onRequest = defineMiddleware(async (context, next) => {
   const allowedRoles = getAllowedRoles(pathname);
   const isProtectedAppRoute = isDashboard || allowedRoles !== null;
   const isAuthCallback = pathname === '/auth/callback';
-  const isSocialAuth = pathname === '/social/auth';
+  const isMovedProductRoute = /^\/(?:social|genz|arcade|games|tycoon|store)(?:\/|$)/.test(pathname)
+    || pathname === '/tools/fitness-ai'
+    || /^\/dashboard\/genz(?:\/|$)/.test(pathname)
+    || /^\/dashboard\/(?:student|client|vendor)\/(?:ai-mates|fitness)(?:\/|$)/.test(pathname);
   const isPublicConfirmation = pathname === '/agreement-thankyou';
   const isDirectory = context.url.pathname === '/directory' || context.url.pathname === '/directory/';
   const isBlog = context.url.pathname === '/blog' || context.url.pathname.startsWith('/blog/');
@@ -53,7 +53,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
   const hasAgreementAccess = /^RDL-[A-F0-9]{32}$/.test(agreementId)
     && Boolean(context.cookies.get(`agreement_access_${agreementId}`)?.value);
   const isPrivateRoute = !isPublicConfirmation && (
-    /^\/(?:account|admin|api|auth\/callback|dashboard|login|signup|social|workspace)(?:\/|$)/.test(pathname)
+    /^\/(?:account|admin|api|auth\/callback|dashboard|login|signup|workspace)(?:\/|$)/.test(pathname)
     || pathname === '/agreement'
     || pathname.startsWith('/agreement-')
     || pathname.startsWith('/agreement/')
@@ -83,7 +83,11 @@ export const onRequest = defineMiddleware(async (context, next) => {
     return response;
   };
 
-  if (!isProtectedAppRoute && !isPublicContent && !hasAgreementAccess && !isAuthCallback && !isSocialAuth) {
+  if (isMovedProductRoute) {
+    return withResponsePolicy(context.redirect('https://iconi.in', 301));
+  }
+
+  if (!isProtectedAppRoute && !isPublicContent && !hasAgreementAccess && !isAuthCallback) {
     return withResponsePolicy(await next());
   }
 
@@ -134,21 +138,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
     return withAuthHeaders(authUnavailableResponse());
   }
 
-  if (isSocialAuth) {
-    if (user) {
-      return withAuthHeaders(context.redirect(getSafeNextPath(context.url.searchParams.get('next'))));
-    }
-    return withAuthHeaders(await next());
-  }
-
   if (!user) {
-    if (pathname === '/social' || pathname.startsWith('/social/')) {
-      const nextPath = `${pathname}${context.url.search}`;
-      const authUrl = new URL('/social/auth', context.url);
-      authUrl.searchParams.set('mode', 'login');
-      authUrl.searchParams.set('next', nextPath);
-      return withAuthHeaders(context.redirect(authUrl.toString()));
-    }
     return withAuthHeaders(context.redirect('/login'));
   }
 
