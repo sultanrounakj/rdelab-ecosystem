@@ -20,7 +20,11 @@ export default defineConfig({
   integrations: [
     preact(),
     sitemap({
-      filter: (page) => !nonIndexablePath.test(new URL(page).pathname),
+      filter: (page) => {
+        const pathname = new URL(page).pathname;
+        const isUsaLandingPage = pathname === '/usa' || pathname.startsWith('/usa/');
+        return isUsaLandingPage || !nonIndexablePath.test(pathname);
+      },
       customSitemaps: ['https://rdelab.in/sitemaps/sitemap_1.xml'],
       serialize(item) {
         if (new URL(item.url).pathname === '/seo-site-explorer') {

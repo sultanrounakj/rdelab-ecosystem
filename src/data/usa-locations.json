@@ -1,0 +1,157 @@
+[
+  {
+    "state": "Texas",
+    "stateSlug": "tx",
+    "cities": [
+      {
+        "citySlug": "houston",
+        "zipCodes": ["77002", "77007", "77024"],
+        "localInsight": "Houston's energy, medical, and logistics sectors create demand for websites that clearly explain complex services to different audiences. Businesses also compete across a large, spread-out metro, making neighborhood-specific landing pages and strong mobile performance especially useful."
+      },
+      {
+        "citySlug": "san-antonio",
+        "zipCodes": ["78205", "78209", "78216"],
+        "localInsight": "San Antonio's visitor economy sits alongside major healthcare, military, and professional-services employers. A locally focused site can help businesses distinguish year-round neighborhood customers from visitors researching the city."
+      },
+      {
+        "citySlug": "dallas",
+        "zipCodes": ["75201", "75204", "75207"],
+        "localInsight": "Dallas has a broad corporate base spanning finance, technology, healthcare, and business services. Clear service pages and conversion-focused design help local firms stand out in a crowded market where buyers often compare several providers online."
+      },
+      {
+        "citySlug": "austin",
+        "zipCodes": ["78701", "78704", "78745"],
+        "localInsight": "Austin's technology and startup scene creates an audience accustomed to polished digital experiences, while the city's food, music, and outdoor businesses depend on local discovery. Fast, mobile-friendly sites with distinct brand positioning can serve both audiences."
+      },
+      {
+        "citySlug": "fort-worth",
+        "zipCodes": ["76102", "76107", "76116"],
+        "localInsight": "Fort Worth combines aviation, manufacturing, healthcare, and a growing hospitality scene. Businesses can use locally relevant service pages to reach customers across the city without sounding interchangeable with providers in nearby Dallas."
+      }
+    ]
+  },
+  {
+    "state": "California",
+    "stateSlug": "ca",
+    "cities": [
+      {
+        "citySlug": "los-angeles",
+        "zipCodes": ["90012", "90025", "90036"],
+        "localInsight": "Los Angeles businesses span entertainment, professional services, healthcare, retail, and creative industries across a vast metropolitan area. City and neighborhood-specific messaging helps customers understand where a provider operates and what makes its offer distinct."
+      },
+      {
+        "citySlug": "san-diego",
+        "zipCodes": ["92101", "92103", "92109"],
+        "localInsight": "San Diego's economy blends tourism, life sciences, defense, and a large base of local service businesses. Strong location signals and mobile booking paths are valuable for serving both residents and visitors comparing options on the go."
+      },
+      {
+        "citySlug": "san-jose",
+        "zipCodes": ["95110", "95112", "95123"],
+        "localInsight": "San Jose's business environment is strongly connected to technology, hardware, and the wider Silicon Valley supplier network. A concise, credible website with clear proof points helps companies communicate value to sophisticated buyers and hiring candidates."
+      },
+      {
+        "citySlug": "san-francisco",
+        "zipCodes": ["94102", "94103", "94110"],
+        "localInsight": "San Francisco supports technology firms alongside dense neighborhoods of independent retail, food, and professional services. Distinctive positioning and accessible site experiences help businesses connect with local customers in a market with high digital expectations."
+      },
+      {
+        "citySlug": "fresno",
+        "zipCodes": ["93721", "93720", "93711"],
+        "localInsight": "Fresno is a commercial center for the agricultural economy of the Central Valley, with related logistics, healthcare, and local services. Websites that explain service areas and make inquiries easy can help businesses reach customers across the surrounding region."
+      }
+    ]
+  },
+  {
+    "state": "Florida",
+    "stateSlug": "fl",
+    "cities": [
+      {
+        "citySlug": "jacksonville",
+        "zipCodes": ["32202", "32207", "32216"],
+        "localInsight": "Jacksonville's port, logistics, financial services, and healthcare sectors support a diverse business community spread over a large area. Location-aware pages and straightforward lead forms can help companies connect with customers across distinct neighborhoods."
+      },
+      {
+        "citySlug": "miami",
+        "zipCodes": ["33130", "33131", "33137"],
+        "localInsight": "Miami's economy links international trade and finance with tourism, real estate, and a multilingual small-business scene. Clear language choices, trust signals, and mobile-first design help companies serve local and international audiences."
+      },
+      {
+        "citySlug": "tampa",
+        "zipCodes": ["33602", "33606", "33609"],
+        "localInsight": "Tampa's growth spans healthcare, finance, technology, and visitor-facing businesses around the bay. Local landing pages and simple appointment or inquiry flows can make it easier for residents and newcomers to find the right provider."
+      },
+      {
+        "citySlug": "orlando",
+        "zipCodes": ["32801", "32803", "32819"],
+        "localInsight": "Orlando's tourism industry is a major force, alongside healthcare, education, and professional services serving residents. Businesses benefit from websites that clearly separate visitor-focused offers from services intended for the local community."
+      },
+      {
+        "citySlug": "st-petersburg",
+        "zipCodes": ["33701", "33705", "33710"],
+        "localInsight": "St. Petersburg combines arts and waterfront tourism with healthcare, marine-related businesses, and independent local commerce. Visual storytelling can showcase a brand, while practical location and booking details help convert interest into visits."
+      }
+    ]
+  },
+  {
+    "state": "New York",
+    "stateSlug": "ny",
+    "cities": [
+      {
+        "citySlug": "new-york-city",
+        "zipCodes": ["10001", "10013", "11201"],
+        "localInsight": "New York City brings together finance, media, technology, retail, and professional services in an exceptionally competitive market. Focused niche messaging, fast pages, and credible proof help a business earn attention among many alternatives."
+      },
+      {
+        "citySlug": "buffalo",
+        "zipCodes": ["14202", "14203", "14221"],
+        "localInsight": "Buffalo's economy includes healthcare, education, advanced manufacturing, and a growing food and hospitality scene. A well-structured website can help regional businesses communicate their specialties to both local customers and organizations across Western New York."
+      },
+      {
+        "citySlug": "yonkers",
+        "zipCodes": ["10701", "10703", "10710"],
+        "localInsight": "Yonkers businesses draw on a mix of healthcare, retail, manufacturing, and services within the wider New York metropolitan area. Local search visibility and clear travel or service-area information can distinguish neighborhood providers from citywide competitors."
+      },
+      {
+        "citySlug": "rochester",
+        "zipCodes": ["14604", "14607", "14620"],
+        "localInsight": "Rochester has established strengths in healthcare, higher education, optics, and advanced manufacturing. B2B firms can use detailed capability pages, while consumer businesses benefit from clear local information and easy contact options."
+      },
+      {
+        "citySlug": "syracuse",
+        "zipCodes": ["13202", "13210", "13214"],
+        "localInsight": "Syracuse's university and healthcare presence supports education, research, and a wide range of local services. Websites that explain specialized offerings in plain language can reach both institutional buyers and the surrounding community."
+      }
+    ]
+  },
+  {
+    "state": "Illinois",
+    "stateSlug": "il",
+    "cities": [
+      {
+        "citySlug": "chicago",
+        "zipCodes": ["60601", "60614", "60607"],
+        "localInsight": "Chicago's economy spans finance, logistics, manufacturing, healthcare, and hospitality, creating a wide range of business-to-business and consumer markets. Specific service pages and neighborhood context help companies make their expertise and coverage area easy to understand."
+      },
+      {
+        "citySlug": "aurora",
+        "zipCodes": ["60505", "60506", "60504"],
+        "localInsight": "Aurora serves a diverse suburban customer base alongside manufacturing, healthcare, and retail activity in the western Chicago region. Location-focused content and accessible contact options help businesses reach residents as well as nearby commercial clients."
+      },
+      {
+        "citySlug": "joliet",
+        "zipCodes": ["60432", "60435", "60431"],
+        "localInsight": "Joliet's position in the Chicago region supports logistics, transportation, manufacturing, and local services. Businesses can use clear service-area information and practical lead forms to connect with customers across the southwest suburbs."
+      },
+      {
+        "citySlug": "naperville",
+        "zipCodes": ["60540", "60563", "60564"],
+        "localInsight": "Naperville's business mix includes professional services, technology, healthcare, and a substantial suburban retail base. A polished site with useful local content and clear differentiators can help providers compete for both households and corporate clients."
+      },
+      {
+        "citySlug": "rockford",
+        "zipCodes": ["61101", "61107", "61108"],
+        "localInsight": "Rockford's economy has deep roots in aerospace, manufacturing, healthcare, and regional distribution. Detailed capability pages can help industrial suppliers reach procurement teams, while clear service information supports local customers."
+      }
+    ]
+  }
+]
