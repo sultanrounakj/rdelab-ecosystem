@@ -414,7 +414,11 @@
           "90030",
           "90050"
         ],
-        "localInsight": "As one of California's largest population centers, Los Angeles supports a wide range of providers alongside technology and entertainment. Clear service pages and locally relevant proof help visitors compare businesses and start a qualified inquiry."
+        "localInsight": "As one of California's largest population centers, Los Angeles supports a wide range of providers alongside technology and entertainment. Clear service pages and locally relevant proof help visitors compare businesses and start a qualified inquiry.",
+        "localCaseStudy": "Preview Case Study (fictional): A Los Angeles home-services firm finds that visitors cannot quickly tell which jobs it handles or whether their neighborhood is in its service area. A clearer service menu, coverage details, and short quote form could make inquiries easier to complete; this is not a real client or measured result.",
+        "topNeighborhoods": ["Downtown Los Angeles", "Hollywood", "Koreatown", "Westwood"],
+        "localMarketNotes": "Los Angeles includes distinct visitor and creative-business districts such as Hollywood and Downtown, so service pages should make their intended customers and coverage areas explicit.",
+        "regionalPricingNotes": "No city-specific Los Angeles web-design rate benchmark is verified; compare quotes for multilingual content, service-area pages, booking or e-commerce tools, accessibility, and maintenance."
       },
       {
         "citySlug": "san-diego",
@@ -423,7 +427,11 @@
           "92112",
           "92135"
         ],
-        "localInsight": "Businesses in San Diego can serve residents and customers from nearby communities across California. Precise service-area details and mobile-friendly calls or quote forms help turn regional searches into leads."
+        "localInsight": "Businesses in San Diego can serve residents and customers from nearby communities across California. Precise service-area details and mobile-friendly calls or quote forms help turn regional searches into leads.",
+        "localCaseStudy": "Preview Case Study (fictional): A San Diego tour operator has several offerings, but visitors struggle to compare departure locations and trip details on a phone. A mobile-friendly itinerary layout with clear meeting-point information and booking links could reduce uncertainty; this is not a real client or measured result.",
+        "topNeighborhoods": ["Gaslamp Quarter", "Little Italy", "North Park", "La Jolla"],
+        "localMarketNotes": "San Diego's visitor destinations include the Gaslamp Quarter, Little Italy, and La Jolla, making accurate hours, appointment details, and location-specific directions useful for customer-facing businesses.",
+        "regionalPricingNotes": "No city-specific San Diego web-design rate benchmark is verified; compare quotes for reservation flows, location pages, mobile accessibility, content production, and ongoing support."
       },
       {
         "citySlug": "san-jose",
@@ -432,7 +440,11 @@
           "95141",
           "95103"
         ],
-        "localInsight": "The San Jose market includes local demand connected to technology and entertainment. Separate pages for distinct services and buyer needs help households and organizations find the right offer."
+        "localInsight": "The San Jose market includes local demand connected to technology and entertainment. Separate pages for distinct services and buyer needs help households and organizations find the right offer.",
+        "localCaseStudy": "Preview Case Study (fictional): A San Jose IT consultancy has technical services described in jargon that makes it difficult for nontechnical decision-makers to compare options. Plain-language solution pages and a focused discovery-call form could clarify fit; this is not a real client or measured result.",
+        "topNeighborhoods": ["Downtown", "Japantown", "Little Portugal", "Santana Row"],
+        "localMarketNotes": "Visit San Jose identifies Downtown, Japantown, Little Portugal, and Santana Row as distinct destinations, so local firms can clarify which locations and customer needs their services cover.",
+        "regionalPricingNotes": "No city-specific San Jose web-design rate benchmark is verified; compare quotes for technical content, product or service catalogs, integrations, security needs, and maintenance."
       },
       {
         "citySlug": "san-francisco",
@@ -441,7 +453,11 @@
           "94120",
           "94125"
         ],
-        "localInsight": "For companies in San Francisco, agriculture and international trade can connect local suppliers with larger regional buyers. Capability pages, credentials, and project examples help commercial prospects assess a provider before contacting them."
+        "localInsight": "For companies in San Francisco, agriculture and international trade can connect local suppliers with larger regional buyers. Capability pages, credentials, and project examples help commercial prospects assess a provider before contacting them.",
+        "localCaseStudy": "Preview Case Study (fictional): A San Francisco accounting firm receives inquiries from residents and small companies, but its website presents the same generic information to both groups. Separate service explanations and an accessible consultation request could help each visitor find a relevant next step; this is not a real client or measured result.",
+        "topNeighborhoods": ["Chinatown", "Mission District", "North Beach", "SoMa"],
+        "localMarketNotes": "San Francisco's recognizable districts, including Chinatown, North Beach, the Mission, and SoMa, serve different visitor and resident audiences, so businesses benefit from clear location and booking information.",
+        "regionalPricingNotes": "No city-specific San Francisco web-design rate benchmark is verified; compare quotes for multilingual pages, accessibility, custom booking or payment flows, content, and maintenance."
       },
       {
         "citySlug": "fresno",
@@ -450,7 +466,11 @@
           "93701",
           "93721"
         ],
-        "localInsight": "Local customers in Fresno often compare providers on convenience and reputation, particularly for services tied to technology and entertainment. Visible reviews, current hours, and simple booking flows make those decisions easier."
+        "localInsight": "Local customers in Fresno often compare providers on convenience and reputation, particularly for services tied to technology and entertainment. Visible reviews, current hours, and simple booking flows make those decisions easier.",
+        "localCaseStudy": "Preview Case Study (fictional): A Fresno farm-equipment service shop gets calls asking whether it handles a particular repair or serves a customer's location. A searchable repair list and plainly stated service territory could answer those questions before a call; this is not a real client or measured result.",
+        "topNeighborhoods": ["Downtown", "Tower District", "Fig Garden", "Woodward Park"],
+        "localMarketNotes": "Fresno businesses serve both city customers and a wider Central Valley community, so service descriptions should distinguish in-city appointments from work that requires regional travel.",
+        "regionalPricingNotes": "No city-specific Fresno web-design rate benchmark is verified; compare quotes for service-area content, appointment requests, catalog size, mobile usability, and ongoing updates."
       },
       {
         "citySlug": "sacramento",
@@ -459,7 +479,11 @@
           "94204",
           "94205"
         ],
-        "localInsight": "The business community in Sacramento serves residents and organizations across California, with opportunities connected to agriculture and international trade. City-specific landing pages help firms explain their coverage and compete with regional brands."
+        "localInsight": "The business community in Sacramento serves residents and organizations across California, with opportunities connected to agriculture and international trade. City-specific landing pages help firms explain their coverage and compete with regional brands.",
+        "localCaseStudy": "Preview Case Study (fictional): A Sacramento policy research group has reports and consulting services scattered across several pages, leaving organizational buyers unsure where to begin. A structured capabilities section with downloadable resources and a clear inquiry route could improve navigation; this is not a real client or measured result.",
+        "topNeighborhoods": ["Downtown / Midtown", "Land Park", "Oak Park", "East Sacramento"],
+        "localMarketNotes": "Sacramento's Downtown and Midtown combine government, convention, restaurant, and cultural activity, so business sites can distinguish public-sector or organizational services from consumer offers.",
+        "regionalPricingNotes": "No city-specific Sacramento web-design rate benchmark is verified; compare quotes for accessibility, document libraries, lead-routing integrations, content migration, and maintenance."
       },
       {
         "citySlug": "long-beach",
@@ -468,7 +492,11 @@
           "90832",
           "90844"
         ],
-        "localInsight": "In Long Beach, businesses tied to technology and entertainment need to explain specialized services to visitors who may not know the terminology. Plain-language pages and relevant case examples can build trust before the first conversation."
+        "localInsight": "In Long Beach, businesses tied to technology and entertainment need to explain specialized services to visitors who may not know the terminology. Plain-language pages and relevant case examples can build trust before the first conversation.",
+        "localCaseStudy": "Preview Case Study (fictional): A Long Beach marine-services company has different offerings near the waterfront and in other parts of the city, but its site gives no clear location guidance. A service-area map and separate service descriptions could help boat owners identify the right contact; this is not a real client or measured result.",
+        "topNeighborhoods": ["Downtown Long Beach", "Belmont Shore", "Bixby Knolls", "East Village Arts District"],
+        "localMarketNotes": "Visit Long Beach highlights areas including Downtown, Belmont Shore, Bixby Knolls, and the East Village Arts District, so businesses can use neighborhood-specific directions without implying that one location serves every customer.",
+        "regionalPricingNotes": "No city-specific Long Beach web-design rate benchmark is verified; compare quotes for location-specific content, appointment tools, mobile performance, accessibility, and ongoing support."
       },
       {
         "citySlug": "oakland",
@@ -477,7 +505,11 @@
           "94623",
           "94624"
         ],
-        "localInsight": "Companies serving Oakland can connect consumer and commercial audiences through agriculture and international trade. Separate conversion paths help each visitor move from search to the next useful step."
+        "localInsight": "Companies serving Oakland can connect consumer and commercial audiences through agriculture and international trade. Separate conversion paths help each visitor move from search to the next useful step.",
+        "localCaseStudy": "Preview Case Study (fictional): An Oakland nonprofit training provider has course details split between social posts and a dated website, making registration steps difficult to follow. A current program calendar, eligibility information, and accessible enrollment form could centralize the process; this is not a real client or measured result.",
+        "topNeighborhoods": ["Downtown", "Uptown", "Jack London District", "Temescal"],
+        "localMarketNotes": "Oakland's Downtown, Uptown, Jack London, and Temescal areas have distinct commercial identities, making precise storefront details and clearly scoped East Bay service coverage useful online.",
+        "regionalPricingNotes": "No city-specific Oakland web-design rate benchmark is verified; compare quotes for multilingual content, event or class registration, location pages, accessibility, and maintenance."
       },
       {
         "citySlug": "bakersfield",
@@ -486,7 +518,11 @@
           "93384",
           "93301"
         ],
-        "localInsight": "Local providers in Bakersfield operate in a market where service coverage and response expectations shape purchase decisions. Accurate location details, mobile contact, and clear service descriptions reduce friction for nearby customers."
+        "localInsight": "Local providers in Bakersfield operate in a market where service coverage and response expectations shape purchase decisions. Accurate location details, mobile contact, and clear service descriptions reduce friction for nearby customers.",
+        "localCaseStudy": "Preview Case Study (fictional): A Bakersfield equipment-maintenance company receives requests for work beyond its normal service territory because coverage is hard to find online. A concise territory page, equipment list, and request form could set expectations before a technician is dispatched; this is not a real client or measured result.",
+        "topNeighborhoods": ["Downtown", "Oleander-Sunset", "Westchester", "Seven Oaks"],
+        "localMarketNotes": "Bakersfield is a service center for the surrounding Kern County region, so local businesses can clarify whether they serve only city addresses or also travel to outlying agricultural and industrial sites.",
+        "regionalPricingNotes": "No city-specific Bakersfield web-design rate benchmark is verified; compare quotes for territory mapping, technical service descriptions, quote intake, mobile usability, and updates."
       },
       {
         "citySlug": "anaheim",
@@ -495,7 +531,11 @@
           "92815",
           "92805"
         ],
-        "localInsight": "The economy around Anaheim combines everyday local services with opportunities in agriculture and international trade. A focused website with specific local signals can attract relevant searches without relying on generic claims."
+        "localInsight": "The economy around Anaheim combines everyday local services with opportunities in agriculture and international trade. A focused website with specific local signals can attract relevant searches without relying on generic claims.",
+        "localCaseStudy": "Preview Case Study (fictional): An Anaheim event supplier has separate packages for conventions and neighborhood celebrations, but visitors cannot tell which option matches their event. Distinct package pages with capacity details and an inquiry form could simplify comparison; this is not a real client or measured result.",
+        "topNeighborhoods": ["Anaheim Resort", "Downtown Anaheim", "Anaheim Colony Historic District", "Platinum Triangle"],
+        "localMarketNotes": "Anaheim's Resort District and Convention Center attract substantial visitor and event activity, so local businesses can separate convention-focused offers from services aimed at year-round residents.",
+        "regionalPricingNotes": "No city-specific Anaheim web-design rate benchmark is verified; compare quotes for event calendars, reservation integrations, multilingual details, campaign pages, and maintenance."
       }
     ]
   },
@@ -814,7 +854,11 @@
           "32202",
           "32206"
         ],
-        "localInsight": "As one of Florida's largest population centers, Jacksonville supports a wide range of providers alongside tourism and real estate. Clear service pages and locally relevant proof help visitors compare businesses and start a qualified inquiry."
+        "localInsight": "As one of Florida's largest population centers, Jacksonville supports a wide range of providers alongside tourism and real estate. Clear service pages and locally relevant proof help visitors compare businesses and start a qualified inquiry.",
+        "localCaseStudy": "Preview Case Study (fictional): A Jacksonville home-inspection firm receives requests from several parts of the city, but its website leaves customers uncertain about coverage and report timing. A coverage guide, sample report outline, and straightforward booking request could clarify the process; this is not a real client or measured result.",
+        "topNeighborhoods": ["Downtown", "Riverside Avondale", "San Marco", "Springfield"],
+        "localMarketNotes": "Visit Jacksonville highlights Downtown, Arlington, Brooklyn, and other distinct neighborhoods across the city's broad geography, making accurate service-area and location information especially useful.",
+        "regionalPricingNotes": "No city-specific Jacksonville web-design rate benchmark is verified; compare quotes for service-area pages, booking workflows, location-specific content, integrations, and maintenance."
       },
       {
         "citySlug": "miami",
@@ -823,7 +867,11 @@
           "33111",
           "33116"
         ],
-        "localInsight": "Businesses in Miami can serve residents and customers from nearby communities across Florida. Precise service-area details and mobile-friendly calls or quote forms help turn regional searches into leads."
+        "localInsight": "Businesses in Miami can serve residents and customers from nearby communities across Florida. Precise service-area details and mobile-friendly calls or quote forms help turn regional searches into leads.",
+        "localCaseStudy": "Preview Case Study (fictional): A Miami immigration-law office has useful information in English and Spanish, but visitors cannot easily find the right appointment option or required documents. Professionally reviewed language-specific pages with a clear intake path could make next steps easier to understand; this is not a real client or measured result.",
+        "topNeighborhoods": ["Little Havana", "Wynwood", "Downtown / Brickell", "Coconut Grove"],
+        "localMarketNotes": "Miami's Little Havana, Wynwood, Downtown / Brickell, and Coconut Grove serve varied resident and visitor audiences, so businesses can make language options, hours, and location details clear at the point of search.",
+        "regionalPricingNotes": "No city-specific Miami web-design rate benchmark is verified; compare quotes for translation and review, appointment or payment flows, accessibility, location pages, and maintenance."
       },
       {
         "citySlug": "tampa",
@@ -832,7 +880,11 @@
           "33622",
           "33623"
         ],
-        "localInsight": "The Tampa market includes local demand connected to tourism and real estate. Separate pages for distinct services and buyer needs help households and organizations find the right offer."
+        "localInsight": "The Tampa market includes local demand connected to tourism and real estate. Separate pages for distinct services and buyer needs help households and organizations find the right offer.",
+        "localCaseStudy": "Preview Case Study (fictional): A Tampa restaurant group has several locations with different menus and hours, but its website routes every visitor to the same contact page. Location-specific menu, hours, and reservation details could help diners reach the correct venue; this is not a real client or measured result.",
+        "topNeighborhoods": ["Downtown Tampa", "Ybor City", "Hyde Park", "Seminole Heights"],
+        "localMarketNotes": "Tampa's Ybor City and Hyde Park are distinct destination and commercial areas, so businesses can help customers choose the right storefront with neighborhood-specific hours and directions.",
+        "regionalPricingNotes": "No city-specific Tampa web-design rate benchmark is verified; compare quotes for multi-location management, reservations, menus or catalogs, integrations, and ongoing content updates."
       },
       {
         "citySlug": "orlando",
@@ -841,7 +893,11 @@
           "32855",
           "32862"
         ],
-        "localInsight": "For companies in Orlando, healthcare and aerospace can connect local suppliers with larger regional buyers. Capability pages, credentials, and project examples help commercial prospects assess a provider before contacting them."
+        "localInsight": "For companies in Orlando, healthcare and aerospace can connect local suppliers with larger regional buyers. Capability pages, credentials, and project examples help commercial prospects assess a provider before contacting them.",
+        "localCaseStudy": "Preview Case Study (fictional): An Orlando family attraction's website explains its activities but makes accessibility information, operating hours, and ticket options difficult to compare. A scannable visitor guide with current details and a direct ticket path could help families plan; this is not a real client or measured result.",
+        "topNeighborhoods": ["Downtown Orlando", "Mills 50", "Audubon Park", "College Park"],
+        "localMarketNotes": "Orlando serves both neighborhood customers and a large visitor market, so businesses can separate resident-focused services from visitor planning, hours, and reservation information.",
+        "regionalPricingNotes": "No city-specific Orlando web-design rate benchmark is verified; compare quotes for ticketing or booking integrations, seasonal content, accessibility, location information, and maintenance."
       },
       {
         "citySlug": "st-petersburg",
@@ -850,7 +906,11 @@
           "33733",
           "33713"
         ],
-        "localInsight": "Local customers in St Petersburg often compare providers on convenience and reputation, particularly for services tied to tourism and real estate. Visible reviews, current hours, and simple booking flows make those decisions easier."
+        "localInsight": "Local customers in St Petersburg often compare providers on convenience and reputation, particularly for services tied to tourism and real estate. Visible reviews, current hours, and simple booking flows make those decisions easier.",
+        "localCaseStudy": "Preview Case Study (fictional): A St. Petersburg arts workshop offers classes at multiple venues, but its site lists dates without making the location or registration steps obvious. A venue-based calendar with class descriptions and a simple signup path could make participation easier to plan; this is not a real client or measured result.",
+        "topNeighborhoods": ["Downtown", "Grand Central District", "Historic Kenwood", "Edge District"],
+        "localMarketNotes": "St. Petersburg's downtown and arts-focused districts, including Grand Central and the Edge District, draw both residents and visitors, so event and storefront sites should keep schedules and directions current.",
+        "regionalPricingNotes": "No city-specific St. Petersburg web-design rate benchmark is verified; compare quotes for event calendars, registration tools, venue pages, accessibility, and ongoing updates."
       },
       {
         "citySlug": "port-st-lucie",
@@ -859,7 +919,11 @@
           "34983",
           "34984"
         ],
-        "localInsight": "The business community in Port St Lucie serves residents and organizations across Florida, with opportunities connected to healthcare and aerospace. City-specific landing pages help firms explain their coverage and compete with regional brands."
+        "localInsight": "The business community in Port St Lucie serves residents and organizations across Florida, with opportunities connected to healthcare and aerospace. City-specific landing pages help firms explain their coverage and compete with regional brands.",
+        "localCaseStudy": "Preview Case Study (fictional): A Port St. Lucie physical therapy clinic receives appointment requests without knowing which location or treatment the patient needs. A clear location selector and concise service descriptions paired with a secure appointment request could organize inquiries; this is not a real client or measured result.",
+        "topNeighborhoods": ["Tradition", "St. Lucie West", "Torino", "River Park"],
+        "localMarketNotes": "Port St. Lucie's distinct communities, including Tradition and St. Lucie West, are spread across the city, making precise clinic, contractor, and retail location details useful to residents.",
+        "regionalPricingNotes": "No city-specific Port St. Lucie web-design rate benchmark is verified; compare quotes for location pages, appointment workflows, accessible mobile layouts, content, and maintenance."
       },
       {
         "citySlug": "hialeah",
@@ -868,7 +932,11 @@
           "33011",
           "33017"
         ],
-        "localInsight": "In Hialeah, businesses tied to tourism and real estate need to explain specialized services to visitors who may not know the terminology. Plain-language pages and relevant case examples can build trust before the first conversation."
+        "localInsight": "In Hialeah, businesses tied to tourism and real estate need to explain specialized services to visitors who may not know the terminology. Plain-language pages and relevant case examples can build trust before the first conversation.",
+        "localCaseStudy": "Preview Case Study (fictional): A Hialeah appliance-repair shop receives incomplete calls because its site does not list brands, repair types, or whether technicians visit a customer's address. Clear service and coverage pages with a short repair-request form could help customers provide useful details; this is not a real client or measured result.",
+        "topNeighborhoods": ["East Hialeah", "West Hialeah", "Amelia District", "Palm Springs Mile"],
+        "localMarketNotes": "Hialeah's Amelia District and Palm Springs Mile are recognizable local commercial areas, so storefront businesses can make addresses, hours, and parking or arrival instructions easy to find.",
+        "regionalPricingNotes": "No city-specific Hialeah web-design rate benchmark is verified; compare quotes for language options, service menus, mobile inquiry forms, location details, and ongoing maintenance."
       },
       {
         "citySlug": "cape-coral",
@@ -877,7 +945,11 @@
           "33904",
           "33914"
         ],
-        "localInsight": "Companies serving Cape Coral can connect consumer and commercial audiences through healthcare and aerospace. Separate conversion paths help each visitor move from search to the next useful step."
+        "localInsight": "Companies serving Cape Coral can connect consumer and commercial audiences through healthcare and aerospace. Separate conversion paths help each visitor move from search to the next useful step.",
+        "localCaseStudy": "Preview Case Study (fictional): A Cape Coral boat-maintenance provider describes its repairs online but does not explain where it travels or which vessels it services. A service list with coverage boundaries and a request form could help boat owners assess fit before calling; this is not a real client or measured result.",
+        "topNeighborhoods": ["Downtown Cape Coral", "Yacht Club", "Pelican", "Cape Harbour"],
+        "localMarketNotes": "Cape Coral's canal network and waterfront destinations such as Cape Harbour shape local boating and visitor activity, so marine and hospitality businesses can clearly state access, location, and booking details.",
+        "regionalPricingNotes": "No city-specific Cape Coral web-design rate benchmark is verified; compare quotes for map and service-area content, booking tools, seasonal updates, mobile usability, and maintenance."
       },
       {
         "citySlug": "tallahassee",
@@ -886,7 +958,11 @@
           "32318",
           "32399"
         ],
-        "localInsight": "Local providers in Tallahassee operate in a market where service coverage and response expectations shape purchase decisions. Accurate location details, mobile contact, and clear service descriptions reduce friction for nearby customers."
+        "localInsight": "Local providers in Tallahassee operate in a market where service coverage and response expectations shape purchase decisions. Accurate location details, mobile contact, and clear service descriptions reduce friction for nearby customers.",
+        "localCaseStudy": "Preview Case Study (fictional): A Tallahassee tutoring center serves students preparing for several kinds of exams, but its website gives families no quick way to compare programs or schedules. Program-specific pages and a consultation request could help parents identify a suitable option; this is not a real client or measured result.",
+        "topNeighborhoods": ["Downtown", "Midtown", "All Saints", "College Town"],
+        "localMarketNotes": "Tallahassee's state-government and university presence brings distinct organizational and education audiences, so professional businesses can make qualifications, appointment options, and service details easy to scan.",
+        "regionalPricingNotes": "No city-specific Tallahassee web-design rate benchmark is verified; compare quotes for accessible content, event or appointment tools, integrations, page count, and ongoing support."
       },
       {
         "citySlug": "fort-lauderdale",
@@ -895,7 +971,11 @@
           "33307",
           "33329"
         ],
-        "localInsight": "The economy around Fort Lauderdale combines everyday local services with opportunities in healthcare and aerospace. A focused website with specific local signals can attract relevant searches without relying on generic claims."
+        "localInsight": "The economy around Fort Lauderdale combines everyday local services with opportunities in healthcare and aerospace. A focused website with specific local signals can attract relevant searches without relying on generic claims.",
+        "localCaseStudy": "Preview Case Study (fictional): A Fort Lauderdale marine repair company describes its services but leaves boat owners unsure which waterways and vessel types it covers. A clear service-area guide, repair list, and appointment request could make the offering easier to evaluate; this is not a real client or measured result.",
+        "topNeighborhoods": ["Downtown", "Flagler Village", "Victoria Park", "Las Olas Isles"],
+        "localMarketNotes": "Fort Lauderdale's port, waterfront, and visitor districts support marine and hospitality activity, so businesses in those fields can clearly identify service locations, booking steps, and visitor-facing details.",
+        "regionalPricingNotes": "No city-specific Fort Lauderdale web-design rate benchmark is verified; compare quotes for booking integrations, multilingual content, location pages, accessibility, and ongoing maintenance."
       }
     ]
   },
