@@ -1294,7 +1294,11 @@
           "60693",
           "60608"
         ],
-        "localInsight": "As one of Illinois's largest population centers, Chicago supports a wide range of providers alongside logistics and manufacturing. Clear service pages and locally relevant proof help visitors compare businesses and start a qualified inquiry."
+        "localInsight": "As one of Illinois's largest population centers, Chicago supports a wide range of providers alongside logistics and manufacturing. Clear service pages and locally relevant proof help visitors compare businesses and start a qualified inquiry.",
+        "localCaseStudy": "Preview Case Study (fictional): A Chicago commercial cleaning company has separate teams for offices, clinics, and retail locations, but its website groups every service under one heading. Industry-specific pages and a facilities inquiry form could help prospective clients describe their needs; this is not a real client or measured result.",
+        "topNeighborhoods": ["West Loop", "Hyde Park", "Pilsen", "Wicker Park"],
+        "localMarketNotes": "Choose Chicago describes the city through its distinct neighborhood communities, so businesses serving multiple parts of Chicago can distinguish their storefront locations and service areas rather than rely on a citywide label.",
+        "regionalPricingNotes": "No city-specific Chicago web-design rate benchmark is verified; compare quotes for multi-location content, multilingual pages, booking integrations, accessibility, and ongoing maintenance."
       },
       {
         "citySlug": "aurora",
@@ -1303,7 +1307,11 @@
           "60568",
           "60572"
         ],
-        "localInsight": "Businesses in Aurora can serve residents and customers from nearby communities across Illinois. Precise service-area details and mobile-friendly calls or quote forms help turn regional searches into leads."
+        "localInsight": "Businesses in Aurora can serve residents and customers from nearby communities across Illinois. Precise service-area details and mobile-friendly calls or quote forms help turn regional searches into leads.",
+        "localCaseStudy": "Preview Case Study (fictional): An Aurora pediatric clinic has separate locations and providers, but parents cannot easily compare appointment options or directions. A location selector with provider details and a clear appointment request could simplify planning; this is not a real client or measured result.",
+        "topNeighborhoods": ["Downtown Aurora", "Fox Valley", "East Side", "West Side"],
+        "localMarketNotes": "Aurora's downtown arts and riverfront destinations coexist with commercial centers such as Fox Valley, so businesses can make storefront addresses and location-specific hours easy to confirm.",
+        "regionalPricingNotes": "No city-specific Aurora web-design rate benchmark is verified; compare quotes for location management, appointment workflows, accessibility, service pages, and ongoing support."
       },
       {
         "citySlug": "naperville",
@@ -1312,7 +1320,11 @@
           "60563",
           "60540"
         ],
-        "localInsight": "The Naperville market includes local demand connected to logistics and manufacturing. Separate pages for distinct services and buyer needs help households and organizations find the right offer."
+        "localInsight": "The Naperville market includes local demand connected to logistics and manufacturing. Separate pages for distinct services and buyer needs help households and organizations find the right offer.",
+        "localCaseStudy": "Preview Case Study (fictional): A Naperville accounting practice offers tax preparation, bookkeeping, and advisory work, but prospective clients cannot see which service fits their situation. A comparison page and an organized consultation form could guide visitors to the right inquiry; this is not a real client or measured result.",
+        "topNeighborhoods": ["Downtown", "East Highlands", "Brookdale", "Cress Creek"],
+        "localMarketNotes": "Naperville's downtown business district and residential neighborhoods such as East Highlands create different customer journeys, so service providers can clarify whether they offer in-person appointments, remote work, or both.",
+        "regionalPricingNotes": "No city-specific Naperville web-design rate benchmark is verified; compare quotes for service-specific content, CRM connections, appointment scheduling, accessibility, and maintenance."
       },
       {
         "citySlug": "joliet",
@@ -1321,7 +1333,11 @@
           "60432",
           "60433"
         ],
-        "localInsight": "For companies in Joliet, finance and healthcare can connect local suppliers with larger regional buyers. Capability pages, credentials, and project examples help commercial prospects assess a provider before contacting them."
+        "localInsight": "For companies in Joliet, finance and healthcare can connect local suppliers with larger regional buyers. Capability pages, credentials, and project examples help commercial prospects assess a provider before contacting them.",
+        "localCaseStudy": "Preview Case Study (fictional): A Joliet freight and warehousing operator has several facility services, but shippers cannot find the correct contact or request a quote online. A facility-by-facility service directory with a structured freight inquiry could make the handoff clearer; this is not a real client or measured result.",
+        "topNeighborhoods": ["Downtown", "Cathedral Area", "East Side", "West Side"],
+        "localMarketNotes": "Joliet's downtown and industrial corridors serve both visitor-facing destinations and freight-related businesses, so firms can state facility locations, service capabilities, and operating contacts clearly.",
+        "regionalPricingNotes": "No city-specific Joliet web-design rate benchmark is verified; compare quotes for facility pages, quote intake, service catalogs, integrations, and content maintenance."
       },
       {
         "citySlug": "rockford",
@@ -1330,7 +1346,11 @@
           "61104",
           "61101"
         ],
-        "localInsight": "Local customers in Rockford often compare providers on convenience and reputation, particularly for services tied to logistics and manufacturing. Visible reviews, current hours, and simple booking flows make those decisions easier."
+        "localInsight": "Local customers in Rockford often compare providers on convenience and reputation, particularly for services tied to logistics and manufacturing. Visible reviews, current hours, and simple booking flows make those decisions easier.",
+        "localCaseStudy": "Preview Case Study (fictional): A Rockford machine shop lists its equipment but not the materials, tolerances, or job types it accepts. A capability page with plain-language specifications and a file-enabled quote request could help buyers describe a project; this is not a real client or measured result.",
+        "topNeighborhoods": ["Downtown", "Midtown", "Churchill's Grove", "East State Street Corridor"],
+        "localMarketNotes": "Rockford's downtown and established commercial corridors support different storefront and industrial uses, so local businesses can make their customer entrance, operating hours, and service territory explicit.",
+        "regionalPricingNotes": "No city-specific Rockford web-design rate benchmark is verified; compare quotes for technical catalogs, file uploads, quote routing, mobile performance, and ongoing updates."
       },
       {
         "citySlug": "elgin",
@@ -1339,7 +1359,11 @@
           "60120",
           "60123"
         ],
-        "localInsight": "The business community in Elgin serves residents and organizations across Illinois, with opportunities connected to finance and healthcare. City-specific landing pages help firms explain their coverage and compete with regional brands."
+        "localInsight": "The business community in Elgin serves residents and organizations across Illinois, with opportunities connected to finance and healthcare. City-specific landing pages help firms explain their coverage and compete with regional brands.",
+        "localCaseStudy": "Preview Case Study (fictional): An Elgin home-renovation firm shows finished rooms but does not explain its project stages, permit coordination, or consultation process. A step-by-step project guide and photo inquiry form could help homeowners prepare useful questions; this is not a real client or measured result.",
+        "topNeighborhoods": ["Downtown", "Gifford Park", "Lords Park", "Near West Side"],
+        "localMarketNotes": "Elgin's historic downtown and Fox River setting draw visitors alongside neighborhood retail and services, so local firms can help people distinguish their office location from the areas where they work.",
+        "regionalPricingNotes": "No city-specific Elgin web-design rate benchmark is verified; compare quotes for project galleries, scheduling tools, service-area information, mobile accessibility, and maintenance."
       },
       {
         "citySlug": "springfield",
@@ -1348,7 +1372,11 @@
           "62715",
           "62739"
         ],
-        "localInsight": "In Springfield, businesses tied to logistics and manufacturing need to explain specialized services to visitors who may not know the terminology. Plain-language pages and relevant case examples can build trust before the first conversation."
+        "localInsight": "In Springfield, businesses tied to logistics and manufacturing need to explain specialized services to visitors who may not know the terminology. Plain-language pages and relevant case examples can build trust before the first conversation.",
+        "localCaseStudy": "Preview Case Study (fictional): A Springfield legal practice serves individuals and organizations, but visitors cannot tell which matters it accepts or how to prepare for an initial meeting. Practice-area pages with a straightforward consultation request could clarify the first step; this is not a real client or measured result.",
+        "topNeighborhoods": ["Downtown", "Enos Park", "Old Aristocracy Hill", "Lincoln Park"],
+        "localMarketNotes": "Springfield's state-capital role brings government, civic, and visitor activity into its downtown, making credentials, appointment details, and organizational service descriptions important to local professional firms.",
+        "regionalPricingNotes": "No city-specific Springfield web-design rate benchmark is verified; compare quotes for practice-area content, accessible documents, inquiry routing, integrations, and maintenance."
       },
       {
         "citySlug": "peoria",
@@ -1357,7 +1385,11 @@
           "61601",
           "61629"
         ],
-        "localInsight": "Companies serving Peoria can connect consumer and commercial audiences through finance and healthcare. Separate conversion paths help each visitor move from search to the next useful step."
+        "localInsight": "Companies serving Peoria can connect consumer and commercial audiences through finance and healthcare. Separate conversion paths help each visitor move from search to the next useful step.",
+        "localCaseStudy": "Preview Case Study (fictional): A Peoria outpatient clinic has several specialties, but patients struggle to find the correct location and appointment instructions. A specialty directory with location-specific visit information could make the website easier to use; this is not a real client or measured result.",
+        "topNeighborhoods": ["Downtown", "West Bluff", "East Bluff", "North Valley"],
+        "localMarketNotes": "Peoria's medical and educational institutions serve people from across the region, so healthcare and professional organizations can clarify their specialties, referral paths, and visit locations online.",
+        "regionalPricingNotes": "No city-specific Peoria web-design rate benchmark is verified; compare quotes for specialty pages, accessible patient information, appointment tools, integrations, and support."
       },
       {
         "citySlug": "champaign",
@@ -1366,7 +1398,11 @@
           "61825",
           "61820"
         ],
-        "localInsight": "Local providers in Champaign operate in a market where service coverage and response expectations shape purchase decisions. Accurate location details, mobile contact, and clear service descriptions reduce friction for nearby customers."
+        "localInsight": "Local providers in Champaign operate in a market where service coverage and response expectations shape purchase decisions. Accurate location details, mobile contact, and clear service descriptions reduce friction for nearby customers.",
+        "localCaseStudy": "Preview Case Study (fictional): A Champaign tutoring center has programs for school pupils and university students, but visitors cannot easily compare subjects, schedules, or eligibility. Program pages with a term calendar and a direct enrollment inquiry could help learners choose an option; this is not a real client or measured result.",
+        "topNeighborhoods": ["Campustown", "Downtown", "Midtown", "Old Town"],
+        "localMarketNotes": "The University of Illinois and Champaign's downtown and Campustown districts create distinct student, university, and resident audiences, so businesses can clarify which services are available to each group.",
+        "regionalPricingNotes": "No city-specific Champaign web-design rate benchmark is verified; compare quotes for calendar updates, enrollment forms, accessibility, audience-specific pages, and maintenance."
       },
       {
         "citySlug": "waukegan",
@@ -1375,7 +1411,11 @@
           "60085",
           "60087"
         ],
-        "localInsight": "The economy around Waukegan combines everyday local services with opportunities in finance and healthcare. A focused website with specific local signals can attract relevant searches without relying on generic claims."
+        "localInsight": "The economy around Waukegan combines everyday local services with opportunities in finance and healthcare. A focused website with specific local signals can attract relevant searches without relying on generic claims.",
+        "localCaseStudy": "Preview Case Study (fictional): A Waukegan boat repair shop receives questions about launch access, repair types, and seasonal availability through scattered phone messages. A clear service list with location details and an appointment request could help boat owners plan before they call; this is not a real client or measured result.",
+        "topNeighborhoods": ["Downtown", "North Side", "South Side", "Belvidere Park"],
+        "localMarketNotes": "Waukegan's downtown and harbor connect civic, retail, and lakefront activity, so businesses can explain where customers should arrive and whether their services are tied to the waterfront.",
+        "regionalPricingNotes": "No city-specific Waukegan web-design rate benchmark is verified; compare quotes for seasonal information, service-area details, booking tools, mobile performance, and ongoing updates."
       }
     ]
   },
@@ -3194,7 +3234,11 @@
           "10008",
           "10043"
         ],
-        "localInsight": "As one of New York's largest population centers, New York supports a wide range of providers alongside finance and media. Clear service pages and locally relevant proof help visitors compare businesses and start a qualified inquiry."
+        "localInsight": "As one of New York's largest population centers, New York supports a wide range of providers alongside finance and media. Clear service pages and locally relevant proof help visitors compare businesses and start a qualified inquiry.",
+        "localCaseStudy": "Preview Case Study (fictional): A New York City architecture studio receives inquiries from residential and commercial prospects who cannot tell which project types it takes on. A portfolio organized by project category with a short qualification form could help visitors start the right conversation; this is not a real client or measured result.",
+        "topNeighborhoods": ["Chelsea", "Harlem", "Astoria", "Flatbush"],
+        "localMarketNotes": "New York City's five boroughs contain distinct neighborhoods and visitor destinations, so a local business can make its service area and the audiences it serves explicit on its website.",
+        "regionalPricingNotes": "No city-specific New York web-design rate benchmark is verified; compare quotes for multilingual content, location pages, accessibility, booking or commerce features, and ongoing maintenance."
       },
       {
         "citySlug": "buffalo",
@@ -3203,7 +3247,11 @@
           "14276",
           "14280"
         ],
-        "localInsight": "Businesses in Buffalo can serve residents and customers from nearby communities across New York. Precise service-area details and mobile-friendly calls or quote forms help turn regional searches into leads."
+        "localInsight": "Businesses in Buffalo can serve residents and customers from nearby communities across New York. Precise service-area details and mobile-friendly calls or quote forms help turn regional searches into leads.",
+        "localCaseStudy": "Preview Case Study (fictional): A Buffalo home-insulation contractor gets inquiries that omit the building type and the neighborhood where work is needed. A project checklist and service-area page could help customers send useful details before an estimate visit; this is not a real client or measured result.",
+        "topNeighborhoods": ["Allentown", "Elmwood Village", "Downtown", "Hertel Avenue"],
+        "localMarketNotes": "Buffalo's Allentown, Elmwood Village, and downtown areas have distinct dining, arts, and visitor activity, so storefront businesses can make neighborhood-specific hours and directions easy to find.",
+        "regionalPricingNotes": "No city-specific Buffalo web-design rate benchmark is verified; compare quotes for service-area mapping, seasonal service details, estimate forms, mobile usability, and site maintenance."
       },
       {
         "citySlug": "yonkers",
@@ -3212,7 +3260,11 @@
           "10705",
           "10703"
         ],
-        "localInsight": "The Yonkers market includes local demand connected to finance and media. Separate pages for distinct services and buyer needs help households and organizations find the right offer."
+        "localInsight": "The Yonkers market includes local demand connected to finance and media. Separate pages for distinct services and buyer needs help households and organizations find the right offer.",
+        "localCaseStudy": "Preview Case Study (fictional): A Yonkers family dental office has appointment information spread across several pages, and new patients cannot quickly find accepted services or office details. A concise service overview and a mobile-friendly appointment request could make those details easier to navigate; this is not a real client or measured result.",
+        "topNeighborhoods": ["Getty Square", "Downtown Yonkers", "Park Hill", "Ludlow"],
+        "localMarketNotes": "Yonkers' Getty Square and Hudson River waterfront are distinct centers of civic, retail, and visitor activity, making clear directions and location-specific business information useful.",
+        "regionalPricingNotes": "No city-specific Yonkers web-design rate benchmark is verified; compare quotes for appointment tools, accessible service pages, location information, content, and ongoing support."
       },
       {
         "citySlug": "rochester",
@@ -3221,7 +3273,11 @@
           "14647",
           "14650"
         ],
-        "localInsight": "For companies in Rochester, healthcare and technology can connect local suppliers with larger regional buyers. Capability pages, credentials, and project examples help commercial prospects assess a provider before contacting them."
+        "localInsight": "For companies in Rochester, healthcare and technology can connect local suppliers with larger regional buyers. Capability pages, credentials, and project examples help commercial prospects assess a provider before contacting them.",
+        "localCaseStudy": "Preview Case Study (fictional): A Rochester optics supplier has specialized capabilities but presents them in a single dense page that is difficult for procurement teams to scan. Separate product and process pages with a clear technical inquiry path could help buyers assess fit; this is not a real client or measured result.",
+        "topNeighborhoods": ["Neighborhood of the Arts", "South Wedge", "Park Avenue", "Corn Hill"],
+        "localMarketNotes": "Rochester's Neighborhood of the Arts, South Wedge, Park Avenue, and Corn Hill each have distinct local businesses and destinations, so precise storefront and service-area details can help customers choose where to go.",
+        "regionalPricingNotes": "No city-specific Rochester web-design rate benchmark is verified; compare quotes for technical content, product catalogs, accessibility, inquiry routing, and ongoing updates."
       },
       {
         "citySlug": "syracuse",
@@ -3230,7 +3286,11 @@
           "13221",
           "13261"
         ],
-        "localInsight": "Local customers in Syracuse often compare providers on convenience and reputation, particularly for services tied to finance and media. Visible reviews, current hours, and simple booking flows make those decisions easier."
+        "localInsight": "Local customers in Syracuse often compare providers on convenience and reputation, particularly for services tied to finance and media. Visible reviews, current hours, and simple booking flows make those decisions easier.",
+        "localCaseStudy": "Preview Case Study (fictional): A Syracuse music school lists lessons and recital news together, leaving families unsure about age groups, schedules, and enrollment. Program pages with an updated calendar and a clear registration inquiry could make selection easier; this is not a real client or measured result.",
+        "topNeighborhoods": ["Downtown", "Armory Square", "University Hill", "Westcott"],
+        "localMarketNotes": "Syracuse's downtown and University Hill serve civic, university, medical, and visitor audiences, so businesses can distinguish campus-facing offers from services for nearby residents.",
+        "regionalPricingNotes": "No city-specific Syracuse web-design rate benchmark is verified; compare quotes for event calendars, registration or booking workflows, accessible content, and maintenance."
       },
       {
         "citySlug": "albany",
@@ -3239,7 +3299,11 @@
           "12207",
           "12214"
         ],
-        "localInsight": "The business community in Albany serves residents and organizations across New York, with opportunities connected to healthcare and technology. City-specific landing pages help firms explain their coverage and compete with regional brands."
+        "localInsight": "The business community in Albany serves residents and organizations across New York, with opportunities connected to healthcare and technology. City-specific landing pages help firms explain their coverage and compete with regional brands.",
+        "localCaseStudy": "Preview Case Study (fictional): An Albany public-affairs consultancy has credentials and policy specialties, but prospective organizations must search through general company information to find them. A clearly grouped capabilities section and an inquiry form for organizational projects could improve that path; this is not a real client or measured result.",
+        "topNeighborhoods": ["Downtown", "Center Square", "Pine Hills", "South End"],
+        "localMarketNotes": "As New York's capital, Albany has a concentration of state government and civic institutions, making clear credentials, procurement experience, and organizational service descriptions useful for professional firms.",
+        "regionalPricingNotes": "No city-specific Albany web-design rate benchmark is verified; compare quotes for accessibility, document libraries, service taxonomy, secure forms, integrations, and ongoing support."
       },
       {
         "citySlug": "new-rochelle",
@@ -3248,7 +3312,11 @@
           "10801",
           "10805"
         ],
-        "localInsight": "In New Rochelle, businesses tied to finance and media need to explain specialized services to visitors who may not know the terminology. Plain-language pages and relevant case examples can build trust before the first conversation."
+        "localInsight": "In New Rochelle, businesses tied to finance and media need to explain specialized services to visitors who may not know the terminology. Plain-language pages and relevant case examples can build trust before the first conversation.",
+        "localCaseStudy": "Preview Case Study (fictional): A New Rochelle property-management firm has leasing, maintenance, and resident information mixed together, so each visitor struggles to find the correct contact. Separate pages and a clearly labeled service request form could streamline navigation; this is not a real client or measured result.",
+        "topNeighborhoods": ["Downtown", "Wykagyl", "North End", "Sutton Manor"],
+        "localMarketNotes": "New Rochelle's downtown and waterfront development sit alongside established residential areas such as Wykagyl, so local firms can clarify whether they serve walk-in customers, residents, or both.",
+        "regionalPricingNotes": "No city-specific New Rochelle web-design rate benchmark is verified; compare quotes for property or appointment workflows, neighborhood pages, mobile accessibility, and maintenance."
       },
       {
         "citySlug": "mount-vernon",
@@ -3257,7 +3325,11 @@
           "10550",
           "10552"
         ],
-        "localInsight": "Companies serving Mount Vernon can connect consumer and commercial audiences through healthcare and technology. Separate conversion paths help each visitor move from search to the next useful step."
+        "localInsight": "Companies serving Mount Vernon can connect consumer and commercial audiences through healthcare and technology. Separate conversion paths help each visitor move from search to the next useful step.",
+        "localCaseStudy": "Preview Case Study (fictional): A Mount Vernon heating contractor receives calls from customers who cannot tell whether the company handles repairs, replacements, or maintenance. A focused service menu with a short request form could help callers identify the right service before reaching the office; this is not a real client or measured result.",
+        "topNeighborhoods": ["Fleetwood", "Downtown Mount Vernon", "North Side", "South Side"],
+        "localMarketNotes": "Mount Vernon's Fleetwood and downtown areas are distinct commercial and residential centers, making exact office locations and service boundaries useful details for local providers to publish.",
+        "regionalPricingNotes": "No city-specific Mount Vernon web-design rate benchmark is verified; compare quotes for service pages, local coverage details, mobile contact forms, accessibility, and upkeep."
       },
       {
         "citySlug": "schenectady",
@@ -3266,7 +3338,11 @@
           "12345",
           "12305"
         ],
-        "localInsight": "Local providers in Schenectady operate in a market where service coverage and response expectations shape purchase decisions. Accurate location details, mobile contact, and clear service descriptions reduce friction for nearby customers."
+        "localInsight": "Local providers in Schenectady operate in a market where service coverage and response expectations shape purchase decisions. Accurate location details, mobile contact, and clear service descriptions reduce friction for nearby customers.",
+        "localCaseStudy": "Preview Case Study (fictional): A Schenectady performing-arts organization posts event announcements but makes ticket details, venue access, and group bookings hard to locate. A schedule organized by event with visitor information and a direct ticket link could help patrons plan; this is not a real client or measured result.",
+        "topNeighborhoods": ["Stockade", "Downtown", "Hamilton Hill", "GE Plot"],
+        "localMarketNotes": "Schenectady's Stockade and downtown include historic destinations and arts venues, while the city's industrial legacy remains visible, giving local firms a reason to identify their specific audience and location clearly.",
+        "regionalPricingNotes": "No city-specific Schenectady web-design rate benchmark is verified; compare quotes for ticketing, event calendars, accessibility, location content, and maintenance."
       },
       {
         "citySlug": "utica",
@@ -3275,7 +3351,11 @@
           "13505",
           "13599"
         ],
-        "localInsight": "The economy around Utica combines everyday local services with opportunities in healthcare and technology. A focused website with specific local signals can attract relevant searches without relying on generic claims."
+        "localInsight": "The economy around Utica combines everyday local services with opportunities in healthcare and technology. A focused website with specific local signals can attract relevant searches without relying on generic claims.",
+        "localCaseStudy": "Preview Case Study (fictional): A Utica restoration contractor is contacted about both modern repairs and older-home projects, but its website does not explain the difference in process. Separate project guides and a photo-based consultation request could set useful expectations; this is not a real client or measured result.",
+        "topNeighborhoods": ["Cornhill", "Downtown", "North Utica", "West Utica"],
+        "localMarketNotes": "Utica's downtown and Cornhill connect historic sites, arts organizations, and local storefronts, so businesses can use clear hours, directions, and service descriptions to help customers plan a visit.",
+        "regionalPricingNotes": "No city-specific Utica web-design rate benchmark is verified; compare quotes for project galleries, service-area content, consultation forms, mobile performance, and ongoing updates."
       }
     ]
   },
@@ -3794,7 +3874,11 @@
           "19105",
           "19171"
         ],
-        "localInsight": "As one of Pennsylvania's largest population centers, Philadelphia supports a wide range of providers alongside healthcare and education. Clear service pages and locally relevant proof help visitors compare businesses and start a qualified inquiry."
+        "localInsight": "As one of Pennsylvania's largest population centers, Philadelphia supports a wide range of providers alongside healthcare and education. Clear service pages and locally relevant proof help visitors compare businesses and start a qualified inquiry.",
+        "localCaseStudy": "Preview Case Study (fictional): A Philadelphia immigration-law office publishes useful guidance but visitors cannot distinguish consultations, document preparation, and ongoing representation. Practice-area pages with a carefully scoped intake form could help prospective clients find the appropriate next step; this is not a real client or measured result.",
+        "topNeighborhoods": ["Center City", "Old City", "Fishtown", "East Passyunk"],
+        "localMarketNotes": "Visit Philadelphia highlights neighborhoods such as Center City, Old City, Fishtown, and East Passyunk, so firms can explain where they meet clients and which services are available at each location.",
+        "regionalPricingNotes": "No city-specific Philadelphia web-design rate benchmark is verified; compare quotes for multilingual content, accessibility, intake forms, location pages, and ongoing maintenance."
       },
       {
         "citySlug": "pittsburgh",
@@ -3803,7 +3887,11 @@
           "15282",
           "15222"
         ],
-        "localInsight": "Businesses in Pittsburgh can serve residents and customers from nearby communities across Pennsylvania. Precise service-area details and mobile-friendly calls or quote forms help turn regional searches into leads."
+        "localInsight": "Businesses in Pittsburgh can serve residents and customers from nearby communities across Pennsylvania. Precise service-area details and mobile-friendly calls or quote forms help turn regional searches into leads.",
+        "localCaseStudy": "Preview Case Study (fictional): A Pittsburgh engineering consultancy presents several technical practices on one page, leaving institutional buyers unsure which team handles a request. Service-line pages with credentials and a project inquiry form could make the firm's capabilities easier to assess; this is not a real client or measured result.",
+        "topNeighborhoods": ["Downtown", "Oakland", "Squirrel Hill", "Lawrenceville"],
+        "localMarketNotes": "Visit Pittsburgh identifies a large set of distinct city neighborhoods, including Downtown and Oakland, so a business can state its location and service coverage more precisely than a metro-wide label.",
+        "regionalPricingNotes": "No city-specific Pittsburgh web-design rate benchmark is verified; compare quotes for technical content, accessibility, lead routing, location pages, integrations, and maintenance."
       },
       {
         "citySlug": "allentown",
@@ -3812,7 +3900,11 @@
           "18102",
           "18101"
         ],
-        "localInsight": "The Allentown market includes local demand connected to healthcare and education. Separate pages for distinct services and buyer needs help households and organizations find the right offer."
+        "localInsight": "The Allentown market includes local demand connected to healthcare and education. Separate pages for distinct services and buyer needs help households and organizations find the right offer.",
+        "localCaseStudy": "Preview Case Study (fictional): An Allentown home-remodeling contractor receives broad inquiries because visitors cannot tell whether it handles kitchens, accessibility upgrades, or full renovations. Focused project pages and a consultation form could help homeowners describe the work they need; this is not a real client or measured result.",
+        "topNeighborhoods": ["Downtown", "Old Allentown", "West End", "East Side"],
+        "localMarketNotes": "Allentown's downtown and West End combine distinct retail, cultural, and residential destinations, so local businesses can provide clear directions and indicate which neighborhoods they serve.",
+        "regionalPricingNotes": "No city-specific Allentown web-design rate benchmark is verified; compare quotes for project galleries, service-area pages, consultation forms, mobile usability, and upkeep."
       },
       {
         "citySlug": "reading",
@@ -3821,7 +3913,11 @@
           "19601",
           "19611"
         ],
-        "localInsight": "For companies in Reading, manufacturing and energy can connect local suppliers with larger regional buyers. Capability pages, credentials, and project examples help commercial prospects assess a provider before contacting them."
+        "localInsight": "For companies in Reading, manufacturing and energy can connect local suppliers with larger regional buyers. Capability pages, credentials, and project examples help commercial prospects assess a provider before contacting them.",
+        "localCaseStudy": "Preview Case Study (fictional): A Reading occupational-health clinic offers workplace assessments and individual appointments, but its website routes both audiences to the same contact page. Separate employer and patient paths could help visitors find the correct service information; this is not a real client or measured result.",
+        "topNeighborhoods": ["Centre Park", "Downtown", "Millmont", "Glenside"],
+        "localMarketNotes": "Reading's Centre Park and downtown contain historic buildings and local storefronts, while the city also serves a wider Berks County area, so businesses can distinguish city locations from regional coverage.",
+        "regionalPricingNotes": "No city-specific Reading web-design rate benchmark is verified; compare quotes for audience-specific pages, appointment or employer forms, accessibility, location content, and maintenance."
       },
       {
         "citySlug": "erie",
@@ -3830,7 +3926,11 @@
           "16522",
           "16530"
         ],
-        "localInsight": "Local customers in Erie often compare providers on convenience and reputation, particularly for services tied to healthcare and education. Visible reviews, current hours, and simple booking flows make those decisions easier."
+        "localInsight": "Local customers in Erie often compare providers on convenience and reputation, particularly for services tied to healthcare and education. Visible reviews, current hours, and simple booking flows make those decisions easier.",
+        "localCaseStudy": "Preview Case Study (fictional): An Erie kayak and paddleboard outfitter posts trip descriptions but leaves launch locations, weather policies, and booking steps unclear. A trip page with current logistics and a direct reservation path could help visitors prepare; this is not a real client or measured result.",
+        "topNeighborhoods": ["Downtown", "West Bayfront", "Little Italy", "East Side"],
+        "localMarketNotes": "Erie's downtown and West Bayfront sit near the Lake Erie shoreline and visitor attractions, so hospitality and recreation businesses can make seasonal schedules and exact access details prominent.",
+        "regionalPricingNotes": "No city-specific Erie web-design rate benchmark is verified; compare quotes for seasonal content, reservation tools, accessibility, location information, and site updates."
       },
       {
         "citySlug": "bethlehem",
@@ -3839,7 +3939,11 @@
           "18018",
           "18015"
         ],
-        "localInsight": "The business community in Bethlehem serves residents and organizations across Pennsylvania, with opportunities connected to manufacturing and energy. City-specific landing pages help firms explain their coverage and compete with regional brands."
+        "localInsight": "The business community in Bethlehem serves residents and organizations across Pennsylvania, with opportunities connected to manufacturing and energy. City-specific landing pages help firms explain their coverage and compete with regional brands.",
+        "localCaseStudy": "Preview Case Study (fictional): A Bethlehem event venue lists its rooms and catering options but does not help couples or organizations compare capacity, access, and available dates. Venue pages with clear booking questions and a tour request could make planning more straightforward; this is not a real client or measured result.",
+        "topNeighborhoods": ["Downtown Bethlehem", "North Bethlehem", "South Bethlehem", "West Bethlehem"],
+        "localMarketNotes": "Bethlehem's historic downtowns on both sides of the Lehigh River attract visitors and support local shops, so businesses can identify the correct district, entrance, and visitor information online.",
+        "regionalPricingNotes": "No city-specific Bethlehem web-design rate benchmark is verified; compare quotes for event calendars, booking integrations, accessible visitor details, location pages, and maintenance."
       },
       {
         "citySlug": "scranton",
@@ -3848,7 +3952,11 @@
           "18519",
           "18503"
         ],
-        "localInsight": "In Scranton, businesses tied to healthcare and education need to explain specialized services to visitors who may not know the terminology. Plain-language pages and relevant case examples can build trust before the first conversation."
+        "localInsight": "In Scranton, businesses tied to healthcare and education need to explain specialized services to visitors who may not know the terminology. Plain-language pages and relevant case examples can build trust before the first conversation.",
+        "localCaseStudy": "Preview Case Study (fictional): A Scranton physical-therapy practice lists treatments but not which conditions, appointment types, or referral steps apply. A treatment directory and clearly explained first-visit process could help patients prepare to contact the office; this is not a real client or measured result.",
+        "topNeighborhoods": ["Downtown", "Hill Section", "Green Ridge", "South Side"],
+        "localMarketNotes": "Scranton's Hill Section, downtown, and Green Ridge have distinct residential and commercial patterns, making accurate office location and appointment details useful for local service providers.",
+        "regionalPricingNotes": "No city-specific Scranton web-design rate benchmark is verified; compare quotes for appointment flows, accessible health information, location pages, content, and ongoing support."
       },
       {
         "citySlug": "lancaster",
@@ -3857,7 +3965,11 @@
           "17622",
           "17602"
         ],
-        "localInsight": "Companies serving Lancaster can connect consumer and commercial audiences through manufacturing and energy. Separate conversion paths help each visitor move from search to the next useful step."
+        "localInsight": "Companies serving Lancaster can connect consumer and commercial audiences through manufacturing and energy. Separate conversion paths help each visitor move from search to the next useful step.",
+        "localCaseStudy": "Preview Case Study (fictional): A Lancaster food producer sells through local markets and wholesale accounts, but buyers cannot find product details or the right ordering contact. A product catalog with separate retail and trade inquiry paths could make purchasing information easier to navigate; this is not a real client or measured result.",
+        "topNeighborhoods": ["Downtown", "Cabbage Hill", "Musser Park", "Churchtowne"],
+        "localMarketNotes": "Lancaster's downtown and nearby historic neighborhoods combine local retail, restaurants, and visitor destinations, so businesses can distinguish walk-in details from product or service information for regional customers.",
+        "regionalPricingNotes": "No city-specific Lancaster web-design rate benchmark is verified; compare quotes for product catalogs, wholesale inquiry forms, online ordering, accessibility, and maintenance."
       },
       {
         "citySlug": "harrisburg",
@@ -3866,7 +3978,11 @@
           "17130",
           "17102"
         ],
-        "localInsight": "Local providers in Harrisburg operate in a market where service coverage and response expectations shape purchase decisions. Accurate location details, mobile contact, and clear service descriptions reduce friction for nearby customers."
+        "localInsight": "Local providers in Harrisburg operate in a market where service coverage and response expectations shape purchase decisions. Accurate location details, mobile contact, and clear service descriptions reduce friction for nearby customers.",
+        "localCaseStudy": "Preview Case Study (fictional): A Harrisburg government-relations consultancy has credentials and policy areas on its website, but prospective organizations cannot easily find its relevant experience. A searchable capabilities section and a focused organizational inquiry form could improve discovery; this is not a real client or measured result.",
+        "topNeighborhoods": ["Downtown", "Midtown", "Uptown", "Allison Hill"],
+        "localMarketNotes": "Harrisburg's role as Pennsylvania's capital brings government and civic organizations into its downtown, so professional firms can make credentials, areas of practice, and formal contact routes easy to locate.",
+        "regionalPricingNotes": "No city-specific Harrisburg web-design rate benchmark is verified; compare quotes for accessible documents, capabilities pages, secure inquiry forms, integrations, and ongoing support."
       },
       {
         "citySlug": "york",
@@ -3875,7 +3991,11 @@
           "17403",
           "17404"
         ],
-        "localInsight": "The economy around York combines everyday local services with opportunities in manufacturing and energy. A focused website with specific local signals can attract relevant searches without relying on generic claims."
+        "localInsight": "The economy around York combines everyday local services with opportunities in manufacturing and energy. A focused website with specific local signals can attract relevant searches without relying on generic claims.",
+        "localCaseStudy": "Preview Case Study (fictional): A York industrial-parts supplier has a broad inventory, but maintenance teams cannot tell which components are available or how to request a specification. A categorized catalog with a structured parts inquiry could make the sales process clearer; this is not a real client or measured result.",
+        "topNeighborhoods": ["Downtown", "Avenues", "Northwest Triangle", "Springdale"],
+        "localMarketNotes": "York's downtown and surrounding residential districts support both independent storefronts and industrial suppliers, so local sites can provide clear visitor directions alongside precise business-to-business specifications.",
+        "regionalPricingNotes": "No city-specific York web-design rate benchmark is verified; compare quotes for searchable catalogs, quote forms, technical content, accessibility, and ongoing updates."
       }
     ]
   },
