@@ -3,360 +3,480 @@
     "name": "Personal Injury Law Firms",
     "slug": "personal-injury-law-firms",
     "painPoint": "Prospective clients often contact several firms after an urgent incident, so a clear mobile intake path and credible case information are essential.",
+    "industrySpecificChallenge": "Personal injury firms must explain what details a prospective client should provide without making mobile intake feel burdensome after an incident. Generic pages can obscure case types and service areas, while outcome claims need careful substantiation.",
+    "industrySpecificSolution": "A custom site can offer a secure, mobile-first intake path with case-type routing, service-area details, and carefully qualified proof of experience.",
     "category": "Legal"
   },
   {
     "name": "Family Law Attorneys",
     "slug": "family-law-attorneys",
     "painPoint": "Sensitive family matters require reassuring, discreet content that helps visitors understand services and request a confidential consultation.",
+    "industrySpecificChallenge": "Visitors researching divorce, custody, or adoption often need private guidance but may abandon forms that request sensitive details too early. Broad practice pages can also make it hard to understand which attorney handles each issue.",
+    "industrySpecificSolution": "A custom site can separate family-law services, explain consultation steps in plain language, and collect only the minimum information needed for a confidential first contact.",
     "category": "Legal"
   },
   {
     "name": "Criminal Defense Attorneys",
     "slug": "criminal-defense-attorneys",
     "painPoint": "People seeking defense counsel need immediate reassurance and a fast way to reach an attorney at any time.",
+    "industrySpecificChallenge": "Someone seeking criminal defense may be under time pressure and using a phone, yet many firm sites bury urgent contact details beneath long biographies. Visitors also need to identify the relevant charge or court location without seeing promises about case outcomes.",
+    "industrySpecificSolution": "A custom site can prioritize accessible contact options, organize practice areas by case type, and explain availability and service locations without guaranteeing results.",
     "category": "Legal"
   },
   {
     "name": "Estate Planning Attorneys",
     "slug": "estate-planning-attorneys",
     "painPoint": "Intangible planning services can be difficult to compare, making plain-language explanations and clear consultation options important.",
+    "industrySpecificChallenge": "Estate planning involves documents and decisions that many visitors do not know how to compare or where to begin. A site that lists legal terms without explaining the planning process can turn an initial consultation into a confusing first step.",
+    "industrySpecificSolution": "A custom site can guide visitors through common planning goals, explain the consultation process, and route them to the appropriate service information.",
     "category": "Legal"
   },
   {
     "name": "Immigration Law Firms",
     "slug": "immigration-law-firms",
     "painPoint": "Clients need clear explanations of complex processes, language options, and a simple way to determine whether a firm handles their case.",
+    "industrySpecificChallenge": "Immigration prospects need to distinguish among application, family, employment, and removal matters while requirements can change over time. Unclear language options or outdated process pages can create confusion, and no site should imply that an outcome is guaranteed.",
+    "industrySpecificSolution": "A custom site can group services by matter type, present reviewed multilingual content, and provide a secure inquiry path with clear limits on what the firm can assess online.",
     "category": "Legal"
   },
   {
     "name": "Business Litigation Firms",
     "slug": "business-litigation-firms",
     "painPoint": "Business decision-makers research discreetly and expect strong evidence of relevant experience before sharing sensitive details.",
+    "industrySpecificChallenge": "Business clients want to verify experience with the type of dispute they face but cannot be shown confidential case details. General legal copy may fail to demonstrate relevant commercial knowledge, while an open contact form can invite sensitive disclosures.",
+    "industrySpecificSolution": "A custom site can organize experience by dispute area, use anonymized and approved examples, and direct prospects to a secure preliminary contact process.",
     "category": "Legal"
   },
   {
     "name": "Employment Law Attorneys",
     "slug": "employment-law-attorneys",
     "painPoint": "Employees and employers have different legal needs, so focused pages must quickly direct each visitor to the right services.",
+    "industrySpecificChallenge": "Employee and employer visitors arrive with different questions and may need distinct representation, but shared navigation can send them to the wrong service pages. Workplace matters are also fact-specific, so generic online claims can create unrealistic expectations.",
+    "industrySpecificSolution": "A custom site can separate employee and employer pathways, explain practice areas in plain language, and invite a confidential consultation without offering case-specific advice online.",
     "category": "Legal"
   },
   {
     "name": "Divorce Mediation Practices",
     "slug": "divorce-mediation-practices",
     "painPoint": "Potential clients may not understand mediation or how it differs from litigation, creating a need for clear education and low-pressure inquiry forms.",
+    "industrySpecificChallenge": "Couples considering mediation may not know how the process differs from court litigation or whether both parties must participate. Promotional language that sounds one-sided can undermine the neutral role visitors expect from a mediator.",
+    "industrySpecificSolution": "A custom site can explain the stages and limits of mediation, answer common process questions, and provide a neutral request for an introductory conversation.",
     "category": "Legal"
   },
   {
     "name": "Bankruptcy Law Firms",
     "slug": "bankruptcy-law-firms",
     "painPoint": "Financially stressed visitors need judgment-free guidance, clear service details, and an accessible path to request a private assessment.",
+    "industrySpecificChallenge": "People researching bankruptcy may feel exposed and often encounter confusing or misleading claims about debt relief. They need a private way to learn about available legal services without being asked to disclose detailed financial information on an initial form.",
+    "industrySpecificSolution": "A custom site can provide plain-language service explanations, distinguish consultation from legal advice, and offer a discreet contact path with limited intake fields.",
     "category": "Legal"
   },
   {
     "name": "Tax Law Firms",
     "slug": "tax-law-firms",
     "painPoint": "Clients facing complex tax disputes need specific proof of relevant expertise rather than broad claims that are difficult to evaluate.",
+    "industrySpecificChallenge": "Tax controversy prospects need to know whether a firm handles the kind of audit, collection, or dispute they face, often under a looming deadline. Vague tax-service pages and unsupported claims about resolving cases do little to establish relevant experience.",
+    "industrySpecificSolution": "A custom site can map services to common tax matters, explain the consultation process, and present verified credentials and carefully scoped experience.",
     "category": "Legal"
   },
   {
     "name": "Commercial Real Estate Attorneys",
     "slug": "commercial-real-estate-attorneys",
     "painPoint": "Developers and property owners need to quickly verify transaction experience and the firm's ability to handle complex deals.",
+    "industrySpecificChallenge": "Developers, owners, and investors need to assess a firm's experience with leases, acquisitions, financing, or land use before sharing deal details. A generic legal biography does not show how the practice supports different transaction stages or property types.",
+    "industrySpecificSolution": "A custom site can structure content by transaction and client type, highlight approved experience, and route visitors to a secure commercial inquiry.",
     "category": "Legal"
   },
   {
     "name": "Intellectual Property Law Firms",
     "slug": "intellectual-property-law-firms",
     "painPoint": "Innovators need to distinguish patent, trademark, and copyright services and understand how to protect valuable ideas.",
+    "industrySpecificChallenge": "Founders and creators often cannot tell whether they need patent, trademark, copyright, or trade-secret support. They may also share confidential invention details through an ordinary web form before understanding how an attorney-client relationship is established.",
+    "industrySpecificSolution": "A custom site can explain IP service categories and intake boundaries, then direct visitors to a secure consultation request that does not solicit confidential technical details.",
     "category": "Legal"
   },
   {
     "name": "HVAC Contractors",
     "slug": "hvac-contractors",
     "painPoint": "Seasonal demand and urgent breakdowns make fast mobile calls, service-area details, and clear emergency availability critical.",
+    "industrySpecificChallenge": "HVAC customers search during heat or cold extremes and need to know whether the contractor handles their equipment, location, and urgency. A site that hides after-hours availability or mixes emergency repair with routine maintenance can lose the call.",
+    "industrySpecificSolution": "A custom site can place call and scheduling options up front, separate emergency repair from maintenance, and explain equipment coverage and service areas.",
     "category": "Home Services"
   },
   {
     "name": "Plumbing Services",
     "slug": "plumbing",
     "painPoint": "Emergency leaks require fast mobile-friendly lead capture and clear distinctions between urgent repairs and scheduled work.",
+    "industrySpecificChallenge": "A homeowner facing a leak needs a one-tap contact route and quick confirmation that the plumber serves the address. Visitors also need to distinguish emergency response from scheduled installations without searching through a broad list of services.",
+    "industrySpecificSolution": "A custom site can use prominent click-to-call, a short mobile service request, and separate emergency, repair, and installation pages with clear coverage details.",
     "category": "Home Services"
   },
   {
     "name": "Roofing Contractors",
     "slug": "roofing-contractors",
     "painPoint": "Homeowners compare high-cost projects carefully, so local proof, project photos, and straightforward estimate requests are key.",
+    "industrySpecificChallenge": "Roofing prospects have difficulty judging workmanship and comparing repair, replacement, and storm-damage services from generic descriptions. Project photos without location, scope, or material context do not help homeowners decide whether to request an estimate.",
+    "industrySpecificSolution": "A custom site can organize documented projects by roof type and service, explain the inspection process, and collect estimate requests with property details.",
     "category": "Home Services"
   },
   {
     "name": "Electrical Contractors",
     "slug": "electrical-contractors",
     "painPoint": "Customers need to quickly confirm licensing, service coverage, and whether an electrician handles their specific repair or installation.",
+    "industrySpecificChallenge": "Residential customers and commercial facility managers need different electrical services, credentials, and project information. Without clear service boundaries and licensing details, prospects may submit requests the contractor cannot take on.",
+    "industrySpecificSolution": "A custom site can separate residential and commercial work, display current credential information, and qualify requests by property type and project need.",
     "category": "Home Services"
   },
   {
     "name": "General Contractors",
     "slug": "general-contractors",
     "painPoint": "Large project budgets require strong portfolio evidence and a clear process that qualifies serious inquiries.",
+    "industrySpecificChallenge": "General contractors receive inquiries that vary widely in project size, readiness, and location, making it hard to identify suitable work. A gallery alone rarely explains permitting, communication, scheduling, or what information is needed before a consultation.",
+    "industrySpecificSolution": "A custom site can show projects by scope, outline the build process, and use an inquiry form that gathers location, timeline, and project type.",
     "category": "Home Services"
   },
   {
     "name": "Kitchen Remodeling Companies",
     "slug": "kitchen-remodeling-companies",
     "painPoint": "Homeowners rely on visual proof and transparent project expectations before committing to a costly renovation consultation.",
+    "industrySpecificChallenge": "Kitchen remodeling prospects compare layouts, finishes, and craftsmanship, but disconnected photos can make it difficult to understand the full project. Homeowners also need clarity about design, construction, and the steps before an estimate.",
+    "industrySpecificSolution": "A custom site can present complete project galleries, describe the design-to-build sequence, and let homeowners request a consultation with relevant scope details.",
     "category": "Home Services"
   },
   {
     "name": "Pest Control Services",
     "slug": "pest-control-services",
     "painPoint": "Visitors need to identify the pest problem quickly and see which treatment options and response times are available locally.",
+    "industrySpecificChallenge": "People may not know which pest they are seeing or whether the issue needs immediate treatment, while service options can vary by property and season. Generic pest pages often omit preparation, safety, and coverage details that help customers choose the right next step.",
+    "industrySpecificSolution": "A custom site can organize services by pest and treatment need, explain visit preparation and safety information, and route requests by location and urgency.",
     "category": "Home Services"
   },
   {
     "name": "Landscaping Companies",
     "slug": "landscaping-companies",
     "painPoint": "Seasonal services and varied project scopes are hard to compare without location-specific examples and clear quote requests.",
+    "industrySpecificChallenge": "A landscaping firm may offer maintenance, planting, drainage, and hardscape work, but customers struggle to compare those scopes from a few photos. Seasonal availability and service boundaries also change what can be requested at different times of year.",
+    "industrySpecificSolution": "A custom site can separate recurring care from design-build projects, show relevant local examples, and collect estimate details such as property size and service area.",
     "category": "Home Services"
   },
   {
     "name": "Tree Care Services",
     "slug": "tree-care-services",
     "painPoint": "Property owners need confidence in safety credentials and a quick way to request an assessment for potentially hazardous trees.",
+    "industrySpecificChallenge": "Tree-care requests can range from routine pruning to storm damage, and property owners need to understand the difference in urgency and service. Unclear insurance, credential, or cleanup information can make a high-risk job difficult to evaluate.",
+    "industrySpecificSolution": "A custom site can distinguish pruning, removal, and emergency response, explain verified safety credentials, and provide a photo-enabled assessment request.",
     "category": "Home Services"
   },
   {
     "name": "Garage Door Repair Companies",
     "slug": "garage-door-repair-companies",
     "painPoint": "A stuck or broken door is often urgent, so customers expect immediate contact options, transparent service coverage, and clear availability.",
+    "industrySpecificChallenge": "A customer with a door that will not close wants quick service, but the problem may involve a spring, opener, track, or replacement. Sites that bury emergency contact details or omit supported door and opener types create friction at the moment of need.",
+    "industrySpecificSolution": "A custom site can put urgent contact options first, organize repairs by symptom and component, and collect basic door and location details for dispatch.",
     "category": "Home Services"
   },
   {
     "name": "Solar Installation Companies",
     "slug": "solar-installation-companies",
     "painPoint": "Long consideration cycles and complicated savings claims make clear local incentives, project examples, and qualified consultation forms essential.",
+    "industrySpecificChallenge": "Homeowners need to understand roof suitability, utility rules, incentives, and financing before comparing solar proposals, and these details can change by location. Broad savings promises without assumptions or current source information can undermine trust.",
+    "industrySpecificSolution": "A custom site can explain the assessment process, present location-aware eligibility information with source dates, and collect roof and utility details for a qualified consultation.",
     "category": "Home Services"
   },
   {
     "name": "Water Damage Restoration Companies",
     "slug": "water-damage-restoration-companies",
     "painPoint": "Property damage demands immediate action, so prominent emergency contact details and service-area coverage must be effortless to find.",
+    "industrySpecificChallenge": "After a leak or flood, property owners need immediate instructions and confirmation that a restoration team covers their location. Unclear distinctions between mitigation, drying, and reconstruction can also complicate insurance and contractor decisions.",
+    "industrySpecificSolution": "A custom site can prioritize emergency contact, explain each restoration phase, and collect location and damage details while avoiding promises about insurance coverage.",
     "category": "Home Services"
   },
   {
     "name": "Accounting and CPA Firms",
     "slug": "accounting-cpa-firms",
     "painPoint": "Firms need to explain specialized services and industry expertise clearly to stand out beyond seasonal tax preparation.",
+    "industrySpecificChallenge": "Accounting prospects may need bookkeeping, audit support, tax planning, or advisory work, but firms often present these services as one broad offering. Business owners also need to know which industries and business stages the firm supports before sharing financial details.",
+    "industrySpecificSolution": "A custom site can organize services by client need and business type, clarify engagement steps, and provide a secure route for consultation requests.",
     "category": "B2B"
   },
   {
     "name": "Managed IT Service Providers",
     "slug": "managed-it-service-providers",
     "painPoint": "Business buyers need to understand technical services, response commitments, and security expertise before agreeing to a sales conversation.",
+    "industrySpecificChallenge": "Small and midsize organizations may not understand the difference between help desk support, managed infrastructure, cloud migration, and security services. Dense technical copy and vague response descriptions make it difficult to assess fit or service boundaries.",
+    "industrySpecificSolution": "A custom site can translate each service into business outcomes, clearly document support scope and response processes, and route prospects to a technical discovery call.",
     "category": "B2B"
   },
   {
     "name": "Commercial Insurance Brokers",
     "slug": "commercial-insurance-brokers",
     "painPoint": "Complex coverage options can overwhelm prospects, so clear industry-specific guidance is needed to generate qualified quote requests.",
+    "industrySpecificChallenge": "Commercial buyers need to understand which coverage lines may fit their operations, but requirements differ by industry, property, and risk profile. A generic quote form rarely collects enough context for a broker to follow up meaningfully.",
+    "industrySpecificSolution": "A custom site can organize educational content by business type and coverage line, then qualify quote requests with concise operational details.",
     "category": "B2B"
   },
   {
     "name": "Staffing and Recruiting Agencies",
     "slug": "staffing-recruiting-agencies",
     "painPoint": "Agencies must serve employers and job seekers without confusing their distinct offerings or inquiry paths.",
+    "industrySpecificChallenge": "Employers seek qualified candidates while job seekers want open roles and application guidance, yet both audiences often land on the same generic page. Friction between the website and an applicant tracking system can further interrupt applications.",
+    "industrySpecificSolution": "A custom site can create separate employer and candidate journeys, connect job listings to recruiting systems, and make staffing requests easy to qualify.",
     "category": "B2B"
   },
   {
     "name": "Commercial Cleaning Companies",
     "slug": "commercial-cleaning-companies",
     "painPoint": "Facility managers compare providers on scope, reliability, and compliance, so vague service descriptions rarely earn qualified bids.",
+    "industrySpecificChallenge": "Facility managers need to compare cleaning frequency, building type, staffing, and compliance requirements before requesting a walkthrough. Broad claims about cleanliness do not establish the scope or documentation needed for a commercial bid.",
+    "industrySpecificSolution": "A custom site can describe services by facility type and schedule, present verifiable procedures, and collect site details for a walkthrough request.",
     "category": "B2B"
   },
   {
     "name": "Cybersecurity Consultancies",
     "slug": "cybersecurity-consultancies",
     "painPoint": "Technical buyers need credible, specific evidence of expertise without exposing sensitive client or security information.",
+    "industrySpecificChallenge": "Security buyers look for credible methods, relevant certifications, and clear engagement boundaries, but consultants cannot expose client vulnerabilities or sensitive findings. Generic threat language can sound alarmist without helping buyers understand the work.",
+    "industrySpecificSolution": "A custom site can explain assessment and response services at a safe level, highlight verified credentials, and offer a confidential consultation route.",
     "category": "B2B"
   },
   {
     "name": "Logistics and Freight Companies",
     "slug": "logistics-freight-companies",
     "painPoint": "Shippers need to quickly verify routes, capabilities, and shipment types before requesting pricing or operational support.",
+    "industrySpecificChallenge": "Shippers need to match freight mode, cargo type, route, and handling requirements with a provider's actual capabilities. If route information and quote requests are disconnected, operations teams must spend extra time clarifying basic shipment details.",
+    "industrySpecificSolution": "A custom site can organize services by mode and cargo, publish supported routes, and use a shipment inquiry form that captures essential load details.",
     "category": "B2B"
   },
   {
     "name": "Architecture Firms",
     "slug": "architecture-firms",
     "painPoint": "Prospective clients judge firms visually, making a fast portfolio with clear project specialties and locations essential.",
+    "industrySpecificChallenge": "Architecture clients need to see work similar to their building type, project phase, or design goals, but unstructured image galleries hide that relevance. Firms must also respect image permissions and avoid implying that every pictured project is their work.",
+    "industrySpecificSolution": "A custom site can organize permission-cleared projects by sector and role, add concise project context, and guide visitors toward a project-fit consultation.",
     "category": "B2B"
   },
   {
     "name": "Engineering Consultancies",
     "slug": "engineering-consultancies",
     "painPoint": "Technical expertise is difficult to convey to non-specialists, so service pages must connect capabilities to real project outcomes.",
+    "industrySpecificChallenge": "Engineering firms serve technical buyers and executives who may use different language to evaluate the same capability. Broad discipline lists do not explain deliverables, project constraints, or the consultant's role in a real engagement.",
+    "industrySpecificSolution": "A custom site can translate capabilities for both audiences, organize approved project summaries by discipline, and make technical qualification inquiries straightforward.",
     "category": "B2B"
   },
   {
     "name": "Commercial Real Estate Brokerages",
     "slug": "commercial-real-estate-brokerages",
     "painPoint": "Investors and tenants expect current market expertise and property information that is easy to filter and act on.",
+    "industrySpecificChallenge": "Commercial property details change quickly, and prospective tenants or investors need filters for location, size, use, and availability. Stale listings or generic market copy can make a brokerage appear disconnected from current inventory.",
+    "industrySpecificSolution": "A custom site can connect listings to a maintained property feed, provide useful search filters, and route inquiries to the relevant broker or asset.",
     "category": "B2B"
   },
   {
     "name": "Human Resources Consulting Firms",
     "slug": "human-resources-consulting-firms",
     "painPoint": "Organizations need to distinguish strategic advisory from routine HR support and understand the engagement process before reaching out.",
+    "industrySpecificChallenge": "Organizations may need help with recruiting, policy, leadership, or employee relations, but these services are often combined under an unclear HR label. Buyers also need a discreet way to explain organizational needs without submitting employee information through an open form.",
+    "industrySpecificSolution": "A custom site can distinguish advisory offerings by business need, describe engagement stages, and provide a privacy-conscious organizational inquiry form.",
     "category": "B2B"
   },
   {
     "name": "Industrial Equipment Suppliers",
     "slug": "industrial-equipment-suppliers",
     "painPoint": "Buyers need searchable technical specifications, compatible product details, and a direct route to sales or parts support.",
+    "industrySpecificChallenge": "Industrial buyers search by model, part number, specification, and compatibility, while many supplier sites provide only static brochures. Missing inventory context or unclear parts support can slow down urgent purchasing decisions.",
+    "industrySpecificSolution": "A custom site can add a structured product catalog, specification and compatibility filters, and direct quote or parts-request paths.",
     "category": "B2B"
   },
   {
     "name": "Dental Practices",
     "slug": "dental-practices",
     "painPoint": "Patients compare providers on trust, accepted services, and convenience, so mobile booking and clear insurance information matter.",
+    "industrySpecificChallenge": "New dental patients need to distinguish preventive, restorative, and urgent care while checking insurance and appointment availability. A generic office page can leave them unsure which provider or location handles a specific need.",
+    "industrySpecificSolution": "A custom site can organize care by visit type, provide location-specific insurance and access details, and streamline new-patient booking.",
     "category": "Healthcare"
   },
   {
     "name": "Orthodontic Clinics",
     "slug": "orthodontic-clinics",
     "painPoint": "Patients and parents need to compare treatment options and costs before committing to a long-term care plan.",
+    "industrySpecificChallenge": "Families comparing braces and clear aligners need age-appropriate explanations, realistic treatment expectations, and a way to ask about payment arrangements. A single generic treatment page may not answer the questions that arise before a consultation.",
+    "industrySpecificSolution": "A custom site can explain treatment paths by patient need, outline consultation steps, and offer an accessible appointment request for parents and adults.",
     "category": "Healthcare"
   },
   {
     "name": "Dermatology Clinics",
     "slug": "dermatology-clinics",
     "painPoint": "Medical and cosmetic visitors have different needs, requiring clear service pathways and accurate expectations about appointments.",
+    "industrySpecificChallenge": "Medical dermatology patients and cosmetic visitors arrive with different goals, eligibility questions, and expectations for appointments. Blending these services or relying on promotional imagery can obscure clinical information and appropriate next steps.",
+    "industrySpecificSolution": "A custom site can separate medical and cosmetic pathways, present clinician-reviewed service information, and guide visitors to the correct appointment type.",
     "category": "Healthcare"
   },
   {
     "name": "Medical Spas",
     "slug": "medical-spas",
     "painPoint": "Clients need confidence in provider qualifications and treatment safety before booking aesthetic procedures.",
+    "industrySpecificChallenge": "People researching aesthetic treatments need to know who performs each procedure, what an initial consultation covers, and which claims are medically appropriate. Overly promotional pages can blur provider qualifications and create unrealistic expectations.",
+    "industrySpecificSolution": "A custom site can clearly identify qualified providers, explain treatment and consultation steps, and support compliant appointment requests.",
     "category": "Healthcare"
   },
   {
     "name": "Physical Therapy Clinics",
     "slug": "physical-therapy-clinics",
     "painPoint": "Patients need to confirm that a clinic treats their condition and understand referral, insurance, and scheduling requirements.",
+    "industrySpecificChallenge": "Patients often search for a clinic based on an injury, surgery, or mobility goal, but do not know which therapy program to choose. Referral rules, insurance checks, and clinic-specific scheduling can also be difficult to locate.",
+    "industrySpecificSolution": "A custom site can map conditions and care programs to locations, explain referral and insurance steps, and provide an accessible appointment request.",
     "category": "Healthcare"
   },
   {
     "name": "Chiropractic Clinics",
     "slug": "chiropractic-clinics",
     "painPoint": "Local clinics compete for recurring appointments and need clear explanations of services, practitioner credentials, and booking options.",
+    "industrySpecificChallenge": "People considering chiropractic care may be unsure what an initial visit involves or whether a clinic addresses their specific concern. Unclear practitioner credentials and unsupported treatment claims can make it harder to assess fit.",
+    "industrySpecificSolution": "A custom site can explain visit steps and service scope, present verified practitioner information, and make scheduling and location details easy to find.",
     "category": "Healthcare"
   },
   {
     "name": "Mental Health Practices",
     "slug": "mental-health-practices",
     "painPoint": "Prospective clients need a discreet, welcoming way to assess provider fit, availability, and accepted payment options.",
+    "industrySpecificChallenge": "People seeking mental health care need to assess specialty, therapist fit, insurance, and availability without feeling pressured to disclose personal details. A confusing intake flow or inaccessible crisis information can prevent them from finding the right resource.",
+    "industrySpecificSolution": "A custom site can organize clinicians by specialty and modality, state intake and payment details clearly, and provide a discreet, accessible contact path.",
     "category": "Healthcare"
   },
   {
     "name": "Fertility Clinics",
     "slug": "fertility-clinics",
     "painPoint": "Patients navigating sensitive and costly care need compassionate explanations of treatment paths and consultation access.",
+    "industrySpecificChallenge": "Prospective patients face a complex sequence of testing and treatment options, and clinic websites can overwhelm them with unexplained terminology. Privacy, financial questions, and the need for compassionate communication all shape whether someone requests a consultation.",
+    "industrySpecificSolution": "A custom site can explain care stages in plain language, describe the consultation process and privacy practices, and route questions to the appropriate team.",
     "category": "Healthcare"
   },
   {
     "name": "Optometry Practices",
     "slug": "optometry-practices",
     "painPoint": "Patients need to quickly distinguish routine eye exams, specialty care, and eyewear services while checking insurance and availability.",
+    "industrySpecificChallenge": "Visitors may be looking for a routine exam, pediatric care, contact lenses, or specialty evaluation, but many practices mix these needs together. Unclear insurance and eyewear information can also cause patients to call just to confirm basic details.",
+    "industrySpecificSolution": "A custom site can separate exam and eyewear pathways, explain accepted services and insurance information, and connect visitors to the right scheduling option.",
     "category": "Healthcare"
   },
   {
     "name": "Audiology Clinics",
     "slug": "audiology-clinics",
     "painPoint": "People considering hearing care need accessible explanations of testing and devices without confusing technical language.",
+    "industrySpecificChallenge": "People exploring hearing care may be comparing a hearing test, balance evaluation, or hearing devices and may find technical terminology difficult to navigate. Content that relies on audio or dense text can also be inaccessible to some prospective patients.",
+    "industrySpecificSolution": "A custom site can use plain-language, accessible explanations, distinguish evaluation and device services, and provide clear appointment and contact options.",
     "category": "Healthcare"
   },
   {
     "name": "Urgent Care Centers",
     "slug": "urgent-care-centers",
     "painPoint": "Patients make time-sensitive choices and need accurate hours, wait expectations, accepted insurance, and directions on mobile.",
+    "industrySpecificChallenge": "Patients choosing urgent care need current hours, location, accepted insurance, and guidance on the kinds of conditions treated. Outdated details or confusing language about emergency symptoms can send people to the wrong level of care.",
+    "industrySpecificSolution": "A custom site can keep location and hours information prominent, explain services and insurance clearly, and direct emergencies to appropriate emergency services.",
     "category": "Healthcare"
   },
   {
     "name": "Plastic Surgery Clinics",
     "slug": "plastic-surgery-clinics",
     "painPoint": "Prospective patients require trustworthy credentials, realistic procedure information, and a discreet consultation process.",
+    "industrySpecificChallenge": "Prospective patients need to compare procedures, surgeon qualifications, recovery information, and consultation steps without unrealistic promises. Before-and-after imagery and patient stories also require careful consent and presentation.",
+    "industrySpecificSolution": "A custom site can structure clinician-reviewed procedure information, present approved credentials and imagery responsibly, and provide a private consultation request.",
     "category": "Healthcare"
   },
   {
     "name": "Wedding Venues",
     "slug": "wedding-venues",
     "painPoint": "Couples compare venues visually and need clear capacity, pricing guidance, availability, and tour-request options.",
+    "industrySpecificChallenge": "Couples compare venues by ceremony and reception layout, guest capacity, date availability, and included services, yet many sites show photos without enough planning detail. Unclear packages can produce inquiries that are not a fit for the space or event.",
+    "industrySpecificSolution": "A custom site can pair galleries with capacity and package details, answer logistics questions, and capture date and guest-count information for tours.",
     "category": "Lifestyle"
   },
   {
     "name": "Wedding Photographers",
     "slug": "wedding-photographers",
     "painPoint": "Photographers must showcase a consistent portfolio and explain package differences before couples inquire about limited dates.",
+    "industrySpecificChallenge": "Couples need to judge whether a photographer's visual style fits their wedding, but scattered galleries make that comparison difficult. Limited event dates and package differences also mean inquiries should include the date, venue, and coverage needs.",
+    "industrySpecificSolution": "A custom site can curate galleries by style and event, outline package options, and use a date-aware inquiry form to qualify availability requests.",
     "category": "Lifestyle"
   },
   {
     "name": "Fitness Studios",
     "slug": "fitness-studios",
     "painPoint": "New members need to understand class formats, schedules, and beginner options before taking the first step to book.",
+    "industrySpecificChallenge": "Prospective members may not know which class suits their experience, schedule, or accessibility needs, and an outdated timetable can discourage a first visit. A general membership page also fails to explain what happens during a trial class.",
+    "industrySpecificSolution": "A custom site can publish a mobile-friendly class schedule, describe levels and first-visit expectations, and connect visitors directly to trial booking.",
     "category": "Lifestyle"
   },
   {
     "name": "Personal Training Studios",
     "slug": "personal-training-studios",
     "painPoint": "Potential clients need to see trainer expertise and how programs fit their goals before committing to ongoing sessions.",
+    "industrySpecificChallenge": "Clients considering one-to-one training want to compare trainer specialties, session formats, and how progress is reviewed before committing. Generic fitness claims do not explain the onboarding process or which program fits an individual's goals.",
+    "industrySpecificSolution": "A custom site can introduce trainers and programs, outline assessment and session steps, and let visitors request an initial conversation.",
     "category": "Lifestyle"
   },
   {
     "name": "Hair Salons",
     "slug": "hair-salons",
     "painPoint": "Customers choose stylists by visual results and availability, making current portfolios and simple appointment booking important.",
+    "industrySpecificChallenge": "Salon clients often choose a stylist based on work with a specific texture, cut, or color service, but portfolios may not identify who performed each look. Menus that omit service duration or booking rules can lead to incorrect appointment selections.",
+    "industrySpecificSolution": "A custom site can organize stylist portfolios and service menus, clarify booking policies, and connect each service to the correct appointment slot.",
     "category": "Lifestyle"
   },
   {
     "name": "Day Spas",
     "slug": "day-spas",
     "painPoint": "Visitors need to compare treatments, duration, and pricing and then book without navigating a complicated menu.",
+    "industrySpecificChallenge": "Spa guests may be choosing among individual treatments, packages, and add-ons, but unclear descriptions make it hard to compare duration and suitability. Gift purchases and appointment bookings are often separate journeys that create avoidable friction.",
+    "industrySpecificSolution": "A custom site can group treatments and packages with clear details, support gift-card purchases, and guide visitors to an appropriate booking flow.",
     "category": "Lifestyle"
   },
   {
     "name": "Restaurants",
     "slug": "restaurants",
     "painPoint": "Diners expect accurate menus, hours, location details, and reservation or ordering links that work smoothly on mobile.",
+    "industrySpecificChallenge": "Diners often check menus, dietary details, current hours, and ordering options from a phone, but third-party listings can become inconsistent with the restaurant's own information. A menu that is only an image can also be difficult to search or use with assistive technology.",
+    "industrySpecificSolution": "A custom site can keep a readable menu and location details current while connecting visitors to the restaurant's reservation, pickup, or delivery system.",
     "category": "Lifestyle"
   },
   {
     "name": "Catering Companies",
     "slug": "catering-companies",
     "painPoint": "Event planners need confidence in menu flexibility, guest capacity, and logistics before requesting a tailored quote.",
+    "industrySpecificChallenge": "Catering inquiries depend on event date, guest count, venue, service style, and dietary needs, but generic contact forms capture little of that context. Planners may also struggle to find sample menus that reflect the type of event they are organizing.",
+    "industrySpecificSolution": "A custom site can present menus by event style and collect key logistics in a quote form that helps the caterer respond with relevant options.",
     "category": "Lifestyle"
   },
   {
     "name": "Dance Studios",
     "slug": "dance-studios",
     "painPoint": "Families and adult students need to find appropriate class levels, schedules, and trial options quickly.",
+    "industrySpecificChallenge": "Families and adult students need to match age, experience, dance style, and schedule to a suitable class, while term dates and availability can change. If trial classes and enrollment instructions are hard to find, prospective students may not take the first step.",
+    "industrySpecificSolution": "A custom site can organize classes by age and level, keep term schedules clear, and connect visitors to trial registration or enrollment.",
     "category": "Lifestyle"
   },
   {
     "name": "Music Schools",
     "slug": "music-schools",
     "painPoint": "Prospective students need to compare instruments, instructor fit, lesson formats, and availability before enrolling.",
+    "industrySpecificChallenge": "Students and parents need to compare instruments, instructor specialties, lesson formats, and age suitability, but this information is often spread across bios and social posts. Unclear availability and trial lesson details can delay enrollment decisions.",
+    "industrySpecificSolution": "A custom site can pair instructor profiles with instrument and lesson listings, publish trial details, and route enrollment requests to the right program.",
     "category": "Lifestyle"
   },
   {
     "name": "Pet Grooming Salons",
     "slug": "pet-grooming-salons",
     "painPoint": "Pet owners need confidence in handling practices, service suitability, and appointment availability before booking.",
+    "industrySpecificChallenge": "Pet owners need to know whether a groomer can handle their pet's breed, coat, size, and care needs before booking. Missing vaccination, handling, or arrival policies can create uncertainty for both new customers and staff.",
+    "industrySpecificSolution": "A custom site can explain grooming options and intake policies, describe special-care capabilities, and capture pet details during appointment requests.",
     "category": "Lifestyle"
   },
   {
     "name": "Auto Repair Shops",
     "slug": "auto-repair-shops",
     "painPoint": "Drivers often search while facing an urgent vehicle problem and need clear services, trust signals, and fast appointment options.",
+    "industrySpecificChallenge": "Drivers need to know whether a shop handles their vehicle type and repair issue before arranging a visit, especially when the car is not safe to drive. Generic service lists and unclear estimate policies can make it difficult to choose a trustworthy shop.",
+    "industrySpecificSolution": "A custom site can organize repairs by system and vehicle type, explain inspection and estimate steps, and provide a fast appointment or service request.",
     "category": "Lifestyle"
   }
 ]
