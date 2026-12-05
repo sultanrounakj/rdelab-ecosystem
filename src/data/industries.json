@@ -2,301 +2,361 @@
   {
     "name": "Personal Injury Law Firms",
     "slug": "personal-injury-law-firms",
-    "painPoint": "Prospective clients often contact several firms after an urgent incident, so a clear mobile intake path and credible case information are essential."
+    "painPoint": "Prospective clients often contact several firms after an urgent incident, so a clear mobile intake path and credible case information are essential.",
+    "category": "Legal"
   },
   {
     "name": "Family Law Attorneys",
     "slug": "family-law-attorneys",
-    "painPoint": "Sensitive family matters require reassuring, discreet content that helps visitors understand services and request a confidential consultation."
+    "painPoint": "Sensitive family matters require reassuring, discreet content that helps visitors understand services and request a confidential consultation.",
+    "category": "Legal"
   },
   {
     "name": "Criminal Defense Attorneys",
     "slug": "criminal-defense-attorneys",
-    "painPoint": "People seeking defense counsel need immediate reassurance and a fast way to reach an attorney at any time."
+    "painPoint": "People seeking defense counsel need immediate reassurance and a fast way to reach an attorney at any time.",
+    "category": "Legal"
   },
   {
     "name": "Estate Planning Attorneys",
     "slug": "estate-planning-attorneys",
-    "painPoint": "Intangible planning services can be difficult to compare, making plain-language explanations and clear consultation options important."
+    "painPoint": "Intangible planning services can be difficult to compare, making plain-language explanations and clear consultation options important.",
+    "category": "Legal"
   },
   {
     "name": "Immigration Law Firms",
     "slug": "immigration-law-firms",
-    "painPoint": "Clients need clear explanations of complex processes, language options, and a simple way to determine whether a firm handles their case."
+    "painPoint": "Clients need clear explanations of complex processes, language options, and a simple way to determine whether a firm handles their case.",
+    "category": "Legal"
   },
   {
     "name": "Business Litigation Firms",
     "slug": "business-litigation-firms",
-    "painPoint": "Business decision-makers research discreetly and expect strong evidence of relevant experience before sharing sensitive details."
+    "painPoint": "Business decision-makers research discreetly and expect strong evidence of relevant experience before sharing sensitive details.",
+    "category": "Legal"
   },
   {
     "name": "Employment Law Attorneys",
     "slug": "employment-law-attorneys",
-    "painPoint": "Employees and employers have different legal needs, so focused pages must quickly direct each visitor to the right services."
+    "painPoint": "Employees and employers have different legal needs, so focused pages must quickly direct each visitor to the right services.",
+    "category": "Legal"
   },
   {
     "name": "Divorce Mediation Practices",
     "slug": "divorce-mediation-practices",
-    "painPoint": "Potential clients may not understand mediation or how it differs from litigation, creating a need for clear education and low-pressure inquiry forms."
+    "painPoint": "Potential clients may not understand mediation or how it differs from litigation, creating a need for clear education and low-pressure inquiry forms.",
+    "category": "Legal"
   },
   {
     "name": "Bankruptcy Law Firms",
     "slug": "bankruptcy-law-firms",
-    "painPoint": "Financially stressed visitors need judgment-free guidance, clear service details, and an accessible path to request a private assessment."
+    "painPoint": "Financially stressed visitors need judgment-free guidance, clear service details, and an accessible path to request a private assessment.",
+    "category": "Legal"
   },
   {
     "name": "Tax Law Firms",
     "slug": "tax-law-firms",
-    "painPoint": "Clients facing complex tax disputes need specific proof of relevant expertise rather than broad claims that are difficult to evaluate."
+    "painPoint": "Clients facing complex tax disputes need specific proof of relevant expertise rather than broad claims that are difficult to evaluate.",
+    "category": "Legal"
   },
   {
     "name": "Commercial Real Estate Attorneys",
     "slug": "commercial-real-estate-attorneys",
-    "painPoint": "Developers and property owners need to quickly verify transaction experience and the firm's ability to handle complex deals."
+    "painPoint": "Developers and property owners need to quickly verify transaction experience and the firm's ability to handle complex deals.",
+    "category": "Legal"
   },
   {
     "name": "Intellectual Property Law Firms",
     "slug": "intellectual-property-law-firms",
-    "painPoint": "Innovators need to distinguish patent, trademark, and copyright services and understand how to protect valuable ideas."
+    "painPoint": "Innovators need to distinguish patent, trademark, and copyright services and understand how to protect valuable ideas.",
+    "category": "Legal"
   },
   {
     "name": "HVAC Contractors",
     "slug": "hvac-contractors",
-    "painPoint": "Seasonal demand and urgent breakdowns make fast mobile calls, service-area details, and clear emergency availability critical."
+    "painPoint": "Seasonal demand and urgent breakdowns make fast mobile calls, service-area details, and clear emergency availability critical.",
+    "category": "Home Services"
   },
   {
     "name": "Plumbing Services",
-    "slug": "plumbing-services",
-    "painPoint": "Emergency leaks require fast mobile-friendly lead capture and clear distinctions between urgent repairs and scheduled work."
+    "slug": "plumbing",
+    "painPoint": "Emergency leaks require fast mobile-friendly lead capture and clear distinctions between urgent repairs and scheduled work.",
+    "category": "Home Services"
   },
   {
     "name": "Roofing Contractors",
     "slug": "roofing-contractors",
-    "painPoint": "Homeowners compare high-cost projects carefully, so local proof, project photos, and straightforward estimate requests are key."
+    "painPoint": "Homeowners compare high-cost projects carefully, so local proof, project photos, and straightforward estimate requests are key.",
+    "category": "Home Services"
   },
   {
     "name": "Electrical Contractors",
     "slug": "electrical-contractors",
-    "painPoint": "Customers need to quickly confirm licensing, service coverage, and whether an electrician handles their specific repair or installation."
+    "painPoint": "Customers need to quickly confirm licensing, service coverage, and whether an electrician handles their specific repair or installation.",
+    "category": "Home Services"
   },
   {
     "name": "General Contractors",
     "slug": "general-contractors",
-    "painPoint": "Large project budgets require strong portfolio evidence and a clear process that qualifies serious inquiries."
+    "painPoint": "Large project budgets require strong portfolio evidence and a clear process that qualifies serious inquiries.",
+    "category": "Home Services"
   },
   {
     "name": "Kitchen Remodeling Companies",
     "slug": "kitchen-remodeling-companies",
-    "painPoint": "Homeowners rely on visual proof and transparent project expectations before committing to a costly renovation consultation."
+    "painPoint": "Homeowners rely on visual proof and transparent project expectations before committing to a costly renovation consultation.",
+    "category": "Home Services"
   },
   {
     "name": "Pest Control Services",
     "slug": "pest-control-services",
-    "painPoint": "Visitors need to identify the pest problem quickly and see which treatment options and response times are available locally."
+    "painPoint": "Visitors need to identify the pest problem quickly and see which treatment options and response times are available locally.",
+    "category": "Home Services"
   },
   {
     "name": "Landscaping Companies",
     "slug": "landscaping-companies",
-    "painPoint": "Seasonal services and varied project scopes are hard to compare without location-specific examples and clear quote requests."
+    "painPoint": "Seasonal services and varied project scopes are hard to compare without location-specific examples and clear quote requests.",
+    "category": "Home Services"
   },
   {
     "name": "Tree Care Services",
     "slug": "tree-care-services",
-    "painPoint": "Property owners need confidence in safety credentials and a quick way to request an assessment for potentially hazardous trees."
+    "painPoint": "Property owners need confidence in safety credentials and a quick way to request an assessment for potentially hazardous trees.",
+    "category": "Home Services"
   },
   {
     "name": "Garage Door Repair Companies",
     "slug": "garage-door-repair-companies",
-    "painPoint": "A stuck or broken door is often urgent, so customers expect immediate contact options, transparent service coverage, and clear availability."
+    "painPoint": "A stuck or broken door is often urgent, so customers expect immediate contact options, transparent service coverage, and clear availability.",
+    "category": "Home Services"
   },
   {
     "name": "Solar Installation Companies",
     "slug": "solar-installation-companies",
-    "painPoint": "Long consideration cycles and complicated savings claims make clear local incentives, project examples, and qualified consultation forms essential."
+    "painPoint": "Long consideration cycles and complicated savings claims make clear local incentives, project examples, and qualified consultation forms essential.",
+    "category": "Home Services"
   },
   {
     "name": "Water Damage Restoration Companies",
     "slug": "water-damage-restoration-companies",
-    "painPoint": "Property damage demands immediate action, so prominent emergency contact details and service-area coverage must be effortless to find."
+    "painPoint": "Property damage demands immediate action, so prominent emergency contact details and service-area coverage must be effortless to find.",
+    "category": "Home Services"
   },
   {
     "name": "Accounting and CPA Firms",
     "slug": "accounting-cpa-firms",
-    "painPoint": "Firms need to explain specialized services and industry expertise clearly to stand out beyond seasonal tax preparation."
+    "painPoint": "Firms need to explain specialized services and industry expertise clearly to stand out beyond seasonal tax preparation.",
+    "category": "B2B"
   },
   {
     "name": "Managed IT Service Providers",
     "slug": "managed-it-service-providers",
-    "painPoint": "Business buyers need to understand technical services, response commitments, and security expertise before agreeing to a sales conversation."
+    "painPoint": "Business buyers need to understand technical services, response commitments, and security expertise before agreeing to a sales conversation.",
+    "category": "B2B"
   },
   {
     "name": "Commercial Insurance Brokers",
     "slug": "commercial-insurance-brokers",
-    "painPoint": "Complex coverage options can overwhelm prospects, so clear industry-specific guidance is needed to generate qualified quote requests."
+    "painPoint": "Complex coverage options can overwhelm prospects, so clear industry-specific guidance is needed to generate qualified quote requests.",
+    "category": "B2B"
   },
   {
     "name": "Staffing and Recruiting Agencies",
     "slug": "staffing-recruiting-agencies",
-    "painPoint": "Agencies must serve employers and job seekers without confusing their distinct offerings or inquiry paths."
+    "painPoint": "Agencies must serve employers and job seekers without confusing their distinct offerings or inquiry paths.",
+    "category": "B2B"
   },
   {
     "name": "Commercial Cleaning Companies",
     "slug": "commercial-cleaning-companies",
-    "painPoint": "Facility managers compare providers on scope, reliability, and compliance, so vague service descriptions rarely earn qualified bids."
+    "painPoint": "Facility managers compare providers on scope, reliability, and compliance, so vague service descriptions rarely earn qualified bids.",
+    "category": "B2B"
   },
   {
     "name": "Cybersecurity Consultancies",
     "slug": "cybersecurity-consultancies",
-    "painPoint": "Technical buyers need credible, specific evidence of expertise without exposing sensitive client or security information."
+    "painPoint": "Technical buyers need credible, specific evidence of expertise without exposing sensitive client or security information.",
+    "category": "B2B"
   },
   {
     "name": "Logistics and Freight Companies",
     "slug": "logistics-freight-companies",
-    "painPoint": "Shippers need to quickly verify routes, capabilities, and shipment types before requesting pricing or operational support."
+    "painPoint": "Shippers need to quickly verify routes, capabilities, and shipment types before requesting pricing or operational support.",
+    "category": "B2B"
   },
   {
     "name": "Architecture Firms",
     "slug": "architecture-firms",
-    "painPoint": "Prospective clients judge firms visually, making a fast portfolio with clear project specialties and locations essential."
+    "painPoint": "Prospective clients judge firms visually, making a fast portfolio with clear project specialties and locations essential.",
+    "category": "B2B"
   },
   {
     "name": "Engineering Consultancies",
     "slug": "engineering-consultancies",
-    "painPoint": "Technical expertise is difficult to convey to non-specialists, so service pages must connect capabilities to real project outcomes."
+    "painPoint": "Technical expertise is difficult to convey to non-specialists, so service pages must connect capabilities to real project outcomes.",
+    "category": "B2B"
   },
   {
     "name": "Commercial Real Estate Brokerages",
     "slug": "commercial-real-estate-brokerages",
-    "painPoint": "Investors and tenants expect current market expertise and property information that is easy to filter and act on."
+    "painPoint": "Investors and tenants expect current market expertise and property information that is easy to filter and act on.",
+    "category": "B2B"
   },
   {
     "name": "Human Resources Consulting Firms",
     "slug": "human-resources-consulting-firms",
-    "painPoint": "Organizations need to distinguish strategic advisory from routine HR support and understand the engagement process before reaching out."
+    "painPoint": "Organizations need to distinguish strategic advisory from routine HR support and understand the engagement process before reaching out.",
+    "category": "B2B"
   },
   {
     "name": "Industrial Equipment Suppliers",
     "slug": "industrial-equipment-suppliers",
-    "painPoint": "Buyers need searchable technical specifications, compatible product details, and a direct route to sales or parts support."
+    "painPoint": "Buyers need searchable technical specifications, compatible product details, and a direct route to sales or parts support.",
+    "category": "B2B"
   },
   {
     "name": "Dental Practices",
     "slug": "dental-practices",
-    "painPoint": "Patients compare providers on trust, accepted services, and convenience, so mobile booking and clear insurance information matter."
+    "painPoint": "Patients compare providers on trust, accepted services, and convenience, so mobile booking and clear insurance information matter.",
+    "category": "Healthcare"
   },
   {
     "name": "Orthodontic Clinics",
     "slug": "orthodontic-clinics",
-    "painPoint": "Patients and parents need to compare treatment options and costs before committing to a long-term care plan."
+    "painPoint": "Patients and parents need to compare treatment options and costs before committing to a long-term care plan.",
+    "category": "Healthcare"
   },
   {
     "name": "Dermatology Clinics",
     "slug": "dermatology-clinics",
-    "painPoint": "Medical and cosmetic visitors have different needs, requiring clear service pathways and accurate expectations about appointments."
+    "painPoint": "Medical and cosmetic visitors have different needs, requiring clear service pathways and accurate expectations about appointments.",
+    "category": "Healthcare"
   },
   {
     "name": "Medical Spas",
     "slug": "medical-spas",
-    "painPoint": "Clients need confidence in provider qualifications and treatment safety before booking aesthetic procedures."
+    "painPoint": "Clients need confidence in provider qualifications and treatment safety before booking aesthetic procedures.",
+    "category": "Healthcare"
   },
   {
     "name": "Physical Therapy Clinics",
     "slug": "physical-therapy-clinics",
-    "painPoint": "Patients need to confirm that a clinic treats their condition and understand referral, insurance, and scheduling requirements."
+    "painPoint": "Patients need to confirm that a clinic treats their condition and understand referral, insurance, and scheduling requirements.",
+    "category": "Healthcare"
   },
   {
     "name": "Chiropractic Clinics",
     "slug": "chiropractic-clinics",
-    "painPoint": "Local clinics compete for recurring appointments and need clear explanations of services, practitioner credentials, and booking options."
+    "painPoint": "Local clinics compete for recurring appointments and need clear explanations of services, practitioner credentials, and booking options.",
+    "category": "Healthcare"
   },
   {
     "name": "Mental Health Practices",
     "slug": "mental-health-practices",
-    "painPoint": "Prospective clients need a discreet, welcoming way to assess provider fit, availability, and accepted payment options."
+    "painPoint": "Prospective clients need a discreet, welcoming way to assess provider fit, availability, and accepted payment options.",
+    "category": "Healthcare"
   },
   {
     "name": "Fertility Clinics",
     "slug": "fertility-clinics",
-    "painPoint": "Patients navigating sensitive and costly care need compassionate explanations of treatment paths and consultation access."
+    "painPoint": "Patients navigating sensitive and costly care need compassionate explanations of treatment paths and consultation access.",
+    "category": "Healthcare"
   },
   {
     "name": "Optometry Practices",
     "slug": "optometry-practices",
-    "painPoint": "Patients need to quickly distinguish routine eye exams, specialty care, and eyewear services while checking insurance and availability."
+    "painPoint": "Patients need to quickly distinguish routine eye exams, specialty care, and eyewear services while checking insurance and availability.",
+    "category": "Healthcare"
   },
   {
     "name": "Audiology Clinics",
     "slug": "audiology-clinics",
-    "painPoint": "People considering hearing care need accessible explanations of testing and devices without confusing technical language."
+    "painPoint": "People considering hearing care need accessible explanations of testing and devices without confusing technical language.",
+    "category": "Healthcare"
   },
   {
     "name": "Urgent Care Centers",
     "slug": "urgent-care-centers",
-    "painPoint": "Patients make time-sensitive choices and need accurate hours, wait expectations, accepted insurance, and directions on mobile."
+    "painPoint": "Patients make time-sensitive choices and need accurate hours, wait expectations, accepted insurance, and directions on mobile.",
+    "category": "Healthcare"
   },
   {
     "name": "Plastic Surgery Clinics",
     "slug": "plastic-surgery-clinics",
-    "painPoint": "Prospective patients require trustworthy credentials, realistic procedure information, and a discreet consultation process."
+    "painPoint": "Prospective patients require trustworthy credentials, realistic procedure information, and a discreet consultation process.",
+    "category": "Healthcare"
   },
   {
     "name": "Wedding Venues",
     "slug": "wedding-venues",
-    "painPoint": "Couples compare venues visually and need clear capacity, pricing guidance, availability, and tour-request options."
+    "painPoint": "Couples compare venues visually and need clear capacity, pricing guidance, availability, and tour-request options.",
+    "category": "Lifestyle"
   },
   {
     "name": "Wedding Photographers",
     "slug": "wedding-photographers",
-    "painPoint": "Photographers must showcase a consistent portfolio and explain package differences before couples inquire about limited dates."
+    "painPoint": "Photographers must showcase a consistent portfolio and explain package differences before couples inquire about limited dates.",
+    "category": "Lifestyle"
   },
   {
     "name": "Fitness Studios",
     "slug": "fitness-studios",
-    "painPoint": "New members need to understand class formats, schedules, and beginner options before taking the first step to book."
+    "painPoint": "New members need to understand class formats, schedules, and beginner options before taking the first step to book.",
+    "category": "Lifestyle"
   },
   {
     "name": "Personal Training Studios",
     "slug": "personal-training-studios",
-    "painPoint": "Potential clients need to see trainer expertise and how programs fit their goals before committing to ongoing sessions."
+    "painPoint": "Potential clients need to see trainer expertise and how programs fit their goals before committing to ongoing sessions.",
+    "category": "Lifestyle"
   },
   {
     "name": "Hair Salons",
     "slug": "hair-salons",
-    "painPoint": "Customers choose stylists by visual results and availability, making current portfolios and simple appointment booking important."
+    "painPoint": "Customers choose stylists by visual results and availability, making current portfolios and simple appointment booking important.",
+    "category": "Lifestyle"
   },
   {
     "name": "Day Spas",
     "slug": "day-spas",
-    "painPoint": "Visitors need to compare treatments, duration, and pricing and then book without navigating a complicated menu."
+    "painPoint": "Visitors need to compare treatments, duration, and pricing and then book without navigating a complicated menu.",
+    "category": "Lifestyle"
   },
   {
     "name": "Restaurants",
     "slug": "restaurants",
-    "painPoint": "Diners expect accurate menus, hours, location details, and reservation or ordering links that work smoothly on mobile."
+    "painPoint": "Diners expect accurate menus, hours, location details, and reservation or ordering links that work smoothly on mobile.",
+    "category": "Lifestyle"
   },
   {
     "name": "Catering Companies",
     "slug": "catering-companies",
-    "painPoint": "Event planners need confidence in menu flexibility, guest capacity, and logistics before requesting a tailored quote."
+    "painPoint": "Event planners need confidence in menu flexibility, guest capacity, and logistics before requesting a tailored quote.",
+    "category": "Lifestyle"
   },
   {
     "name": "Dance Studios",
     "slug": "dance-studios",
-    "painPoint": "Families and adult students need to find appropriate class levels, schedules, and trial options quickly."
+    "painPoint": "Families and adult students need to find appropriate class levels, schedules, and trial options quickly.",
+    "category": "Lifestyle"
   },
   {
     "name": "Music Schools",
     "slug": "music-schools",
-    "painPoint": "Prospective students need to compare instruments, instructor fit, lesson formats, and availability before enrolling."
+    "painPoint": "Prospective students need to compare instruments, instructor fit, lesson formats, and availability before enrolling.",
+    "category": "Lifestyle"
   },
   {
     "name": "Pet Grooming Salons",
     "slug": "pet-grooming-salons",
-    "painPoint": "Pet owners need confidence in handling practices, service suitability, and appointment availability before booking."
+    "painPoint": "Pet owners need confidence in handling practices, service suitability, and appointment availability before booking.",
+    "category": "Lifestyle"
   },
   {
     "name": "Auto Repair Shops",
     "slug": "auto-repair-shops",
-    "painPoint": "Drivers often search while facing an urgent vehicle problem and need clear services, trust signals, and fast appointment options."
+    "painPoint": "Drivers often search while facing an urgent vehicle problem and need clear services, trust signals, and fast appointment options.",
+    "category": "Lifestyle"
   }
 ]

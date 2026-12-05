@@ -22,10 +22,15 @@ export default defineConfig({
     sitemap({
       filter: (page) => {
         const pathname = new URL(page).pathname;
-        const isUsaLandingPage = pathname === '/usa' || pathname.startsWith('/usa/');
-        return isUsaLandingPage || !nonIndexablePath.test(pathname);
+        const isUsaHierarchyRoute = pathname === '/usa' || pathname.startsWith('/usa/');
+        const isUsaSitemap = pathname === '/usa-dynamic-sitemap.xml';
+        return !isUsaSitemap &&
+          (isUsaHierarchyRoute || !nonIndexablePath.test(pathname));
       },
-      customSitemaps: ['https://rdelab.in/sitemaps/sitemap_1.xml'],
+      customSitemaps: [
+        'https://rdelab.in/sitemaps/sitemap_1.xml',
+        'https://rdelab.in/usa-dynamic-sitemap.xml',
+      ],
       serialize(item) {
         if (new URL(item.url).pathname === '/seo-site-explorer') {
           return { ...item, changefreq: 'weekly', priority: 0.9 };

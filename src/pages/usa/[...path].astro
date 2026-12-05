@@ -1,0 +1,29 @@
+---
+import UsaIndustryLandingPage from '../../components/UsaIndustryLandingPage.astro';
+import locations from '../../data/usa-locations-full.json';
+import industries from '../../data/industries.json';
+
+export const prerender = false;
+
+const segments = (Astro.params.path ?? '').split('/');
+const [stateSlug, citySlug, industrySlug, ...extraSegments] = segments;
+const state = locations.find((item) => item.stateCode.toLowerCase() === stateSlug?.toLowerCase());
+const city = state?.cities.find((item) => item.citySlug === citySlug?.toLowerCase());
+const industry = industries.find((item) => item.slug === industrySlug?.toLowerCase());
+const isValidLandingPage = Boolean(state && city && industry && extraSegments.length === 0);
+
+if (!isValidLandingPage) {
+  Astro.response.status = 404;
+}
+---
+
+{
+  isValidLandingPage && state && city && industry ? (
+    <UsaIndustryLandingPage state={state} city={city} industry={industry} />
+  ) : (
+    <main class="mx-auto max-w-3xl px-6 py-24">
+      <h1 class="text-3xl font-bold text-brand-text">Page not found</h1>
+      <p class="mt-4 text-gray-600">The requested location or industry page does not exist.</p>
+    </main>
+  )
+}
