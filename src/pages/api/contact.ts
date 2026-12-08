@@ -45,6 +45,18 @@ function readResendApiKey() {
     : undefined;
 }
 
+function readTurnstileSecretKey() {
+  const processKey = process.env.TURNSTILE_SECRET_KEY;
+  if (typeof processKey === 'string' && processKey.trim()) return processKey.trim();
+
+  const runtimeKey = 'TURNSTILE_SECRET_KEY' in cloudflareEnv
+    ? cloudflareEnv.TURNSTILE_SECRET_KEY
+    : undefined;
+  return typeof runtimeKey === 'string' && runtimeKey.trim()
+    ? runtimeKey.trim()
+    : undefined;
+}
+
 export const POST: APIRoute = async ({ request }) => {
   let payload: unknown;
   try {
@@ -77,6 +89,7 @@ export const POST: APIRoute = async ({ request }) => {
   const service = readText(payload.service);
   const budget = readText(payload.budget);
   const submittedMessage = readText(payload.message);
+  const turnstileToken = readText(payload['cf-turnstile-response']);
   const hasPageAttribution = Boolean(city || industry);
   const message = submittedMessage || (city && industry
     ? `Quick quote request for ${industry} in ${city}.`
@@ -142,6 +155,65 @@ export const POST: APIRoute = async ({ request }) => {
     || message.length > 5000
   ) {
     return response({ error: 'Please provide valid contact details and project information.' }, 400);
+  }
+
+  if (!turnstileToken || turnstileToken.length > 2048) {
+    return response({
+      error: 'Please complete security verification and try again.',
+      code: 'TURNSTILE_REQUIRED',
+    }, 400);
+  }
+
+  const turnstileSecret = readTurnstileSecretKey();
+  if (!turnstileSecret) {
+    const requestId = crypto.randomUUID();
+    console.error('[api/contact] TURNSTILE_SECRET_KEY is not configured', { requestId });
+    return response({
+      error: `Security verification is not configured. Please try again later. Reference ID: ${requestId}.`,
+      code: 'TURNSTILE_NOT_CONFIGURED',
+      requestId,
+    }, 503);
+  }
+
+  try {
+    const verificationResponse = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        secret: turnstileSecret,
+        response: turnstileToken,
+        remoteip: request.headers.get('CF-Connecting-IP') ?? undefined,
+      }),
+    });
+    const verificationBody: unknown = await verificationResponse.json();
+
+    if (!verificationResponse.ok || !isRecord(verificationBody)) {
+      const requestId = crypto.randomUUID();
+      logContactError('Turnstile verification service returned an invalid response', requestId, {
+        status: verificationResponse.status,
+        response: verificationBody,
+      });
+      return response({
+        error: `Security verification is temporarily unavailable. Please try again. Reference ID: ${requestId}.`,
+        code: 'TURNSTILE_SERVICE_UNAVAILABLE',
+        requestId,
+      }, 503);
+    }
+
+    if (verificationBody.success !== true) {
+      return response({
+        error: 'Spam detected',
+        code: 'TURNSTILE_VERIFICATION_FAILED',
+      }, 403);
+    }
+  } catch (error) {
+    const requestId = crypto.randomUUID();
+    logContactError('Turnstile verification request failed', requestId, error);
+    return response({
+      error: `Security verification is temporarily unavailable. Please try again. Reference ID: ${requestId}.`,
+      code: 'TURNSTILE_SERVICE_UNAVAILABLE',
+      requestId,
+    }, 503);
   }
 
   const apiKey = readResendApiKey();

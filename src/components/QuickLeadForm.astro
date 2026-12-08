@@ -67,6 +67,12 @@ const fieldClass = 'mt-2 w-full rounded-xl border border-gray-200 bg-gray-50 px-
             class={fieldClass}
           />
         </label>
+        <div
+          class="cf-turnstile md:col-span-2 lg:col-span-4"
+          data-sitekey={import.meta.env.PUBLIC_TURNSTILE_SITE_KEY}
+          data-size="invisible"
+          data-action="quick_lead"
+        ></div>
         <button
           type="submit"
           data-quick-lead-submit
@@ -86,6 +92,8 @@ const fieldClass = 'mt-2 w-full rounded-xl border border-gray-200 bg-gray-50 px-
   </div>
 </section>
 
+<script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+
 <script>
   type ApiResult = { error?: string; success?: boolean };
 
@@ -103,9 +111,20 @@ const fieldClass = 'mt-2 w-full rounded-xl border border-gray-200 bg-gray-50 px-
     if (!form.reportValidity() || !status || !submitButton || !submitLabel) return;
 
     const formData = new FormData(form);
-    const payload = Object.fromEntries(formData.entries());
+    const turnstileToken = String(formData.get('cf-turnstile-response') ?? '');
     status.textContent = '';
     status.classList.remove('hidden', 'border-emerald-100', 'bg-emerald-50', 'text-emerald-700', 'border-red-100', 'bg-red-50', 'text-red-700');
+    if (!turnstileToken) {
+      status.textContent = 'Security verification is not ready. Please try again in a moment.';
+      status.classList.add('border-red-100', 'bg-red-50', 'text-red-700');
+      status.classList.remove('hidden');
+      return;
+    }
+
+    const payload = {
+      ...Object.fromEntries(formData.entries()),
+      'cf-turnstile-response': turnstileToken,
+    };
     submitButton.disabled = true;
     submitButton.setAttribute('aria-busy', 'true');
     form.setAttribute('aria-busy', 'true');
@@ -143,6 +162,7 @@ const fieldClass = 'mt-2 w-full rounded-xl border border-gray-200 bg-gray-50 px-
       submitButton.removeAttribute('aria-busy');
       form.setAttribute('aria-busy', 'false');
       submitLabel.textContent = 'Get Free Quote';
+      (window as Window & { turnstile?: { reset: () => void } }).turnstile?.reset();
     }
   });
 </script>

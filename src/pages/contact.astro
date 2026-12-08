@@ -146,6 +146,13 @@ const fieldClass = 'mt-2 w-full rounded-xl border border-gray-200 bg-gray-50 px-
               <textarea id="contact-message" name="message" rows="5" required maxLength={5000} placeholder="Tell us about your goals, users, timeline, and anything relevant..." class={`${fieldClass} resize-y`}></textarea>
             </label>
 
+            <div
+              class="cf-turnstile"
+              data-sitekey={import.meta.env.PUBLIC_TURNSTILE_SITE_KEY}
+              data-size="invisible"
+              data-action="contact_form"
+            ></div>
+
             <button
               id="contact-submit"
               type="submit"
@@ -305,6 +312,8 @@ const fieldClass = 'mt-2 w-full rounded-xl border border-gray-200 bg-gray-50 px-
     </section>
   </main>
 
+  <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+
   <script>
     type ApiResult = { error?: string; success?: boolean };
 
@@ -322,6 +331,14 @@ const fieldClass = 'mt-2 w-full rounded-xl border border-gray-200 bg-gray-50 px-
       if (!contactForm.reportValidity() || !formStatus || !submitButton || !submitLabel) return;
 
       const formData = new FormData(contactForm);
+      const turnstileToken = String(formData.get('cf-turnstile-response') ?? '');
+      if (!turnstileToken) {
+        formStatus.textContent = 'Security verification is not ready. Please try again in a moment.';
+        formStatus.classList.remove('hidden', 'border-emerald-100', 'bg-emerald-50', 'text-emerald-700', 'border-red-100', 'bg-red-50', 'text-red-700');
+        formStatus.classList.add('border-red-100', 'bg-red-50', 'text-red-700');
+        return;
+      }
+
       const payload = {
         name: String(formData.get('name') ?? ''),
         email: String(formData.get('email') ?? ''),
@@ -331,6 +348,7 @@ const fieldClass = 'mt-2 w-full rounded-xl border border-gray-200 bg-gray-50 px-
         budget: String(formData.get('budget') ?? ''),
         message: String(formData.get('message') ?? ''),
         website_url: String(formData.get('website_url') ?? ''),
+        'cf-turnstile-response': turnstileToken,
       };
 
       formStatus.textContent = '';
@@ -370,6 +388,7 @@ const fieldClass = 'mt-2 w-full rounded-xl border border-gray-200 bg-gray-50 px-
         submitButton.removeAttribute('aria-busy');
         contactForm.setAttribute('aria-busy', 'false');
         submitLabel.textContent = 'Send Message';
+        (window as Window & { turnstile?: { reset: () => void } }).turnstile?.reset();
       }
     });
   </script>

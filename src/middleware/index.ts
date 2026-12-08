@@ -53,6 +53,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
   const isPublicConfirmation = pathname === '/agreement-thankyou';
   const isUsaDirectory = /^\/usa(?:\/|$)/.test(pathname);
   const isNewYearOffer = /^\/new-year-offer\/?$/.test(pathname);
+  const isPublicTool = /^\/(tools|apps)(?:\/|$)/.test(pathname);
   const isDirectory = /^\/directory(?:\/|$)/.test(pathname);
   const isBlog = context.url.pathname === '/blog' || context.url.pathname.startsWith('/blog/');
   const isCareerListings = /^\/careers\/(?:jobs|scholarships|admissions|institutions)(?:\/|$)/.test(pathname);
@@ -97,7 +98,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
     return withResponsePolicy(context.redirect('https://iconi.in', 301));
   }
 
-  if (isUsaDirectory || isNewYearOffer) {
+  if (isUsaDirectory || isNewYearOffer || isPublicTool) {
     return withResponsePolicy(await next());
   }
 
