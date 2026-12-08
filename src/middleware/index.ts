@@ -73,25 +73,30 @@ export const onRequest = defineMiddleware(async (context, next) => {
   const hasRequestCredentials = context.request.headers.has('authorization')
     || context.request.headers.has('cookie');
 
-  const withResponsePolicy = (response: Response) => {
+  const withResponsePolicy = (response: Response, additionalHeaders: Record<string, string> = {}) => {
+    const newResponse = new Response(response.body, response);
+
+    Object.entries(additionalHeaders).forEach(([name, value]) => {
+      newResponse.headers.set(name, value);
+    });
     Object.entries(securityHeaders).forEach(([name, value]) => {
-      response.headers.set(name, value);
+      newResponse.headers.set(name, value);
     });
 
     const isPublicHtmlResponse = !isPrivateRoute
       && (!hasRequestCredentials || isPublicConfirmation)
-      && !response.headers.has('set-cookie')
+      && !newResponse.headers.has('set-cookie')
       && ['GET', 'HEAD'].includes(context.request.method)
-      && response.status >= 200
-      && response.status < 300
-      && response.headers.get('content-type')?.includes('text/html');
-    response.headers.set(
+      && newResponse.status >= 200
+      && newResponse.status < 300
+      && newResponse.headers.get('content-type')?.includes('text/html');
+    newResponse.headers.set(
       'Cache-Control',
       isPublicHtmlResponse
         ? isPublicConfirmation ? CONFIRMATION_CACHE_CONTROL : PUBLIC_CACHE_CONTROL
         : PRIVATE_CACHE_CONTROL,
     );
-    return response;
+    return newResponse;
   };
 
   if (isMovedProductRoute) {
@@ -124,12 +129,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
     }
     return withResponsePolicy(authUnavailableResponse());
   }
-  const withAuthHeaders = (response: Response) => {
-    Object.entries(authResponseHeaders).forEach(([name, value]) => {
-      response.headers.set(name, value);
-    });
-    return withResponsePolicy(response);
-  };
+  const withAuthHeaders = (response: Response) => withResponsePolicy(response, authResponseHeaders);
 
   context.locals.supabase = supabase;
 
