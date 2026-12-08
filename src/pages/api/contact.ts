@@ -1,9 +1,13 @@
 import type { APIRoute } from 'astro';
-import { getServerClient } from '../../lib/supabase';
+import { env as cloudflareEnv } from 'cloudflare:workers';
 
 export const prerender = false;
 
-const response = (body: { error: string } | { success: true }, status: number) => new Response(
+type ApiResponse =
+  | { error: string; code?: string; requestId?: string }
+  | { success: true };
+
+const response = (body: ApiResponse, status: number) => new Response(
   JSON.stringify(body),
   {
     status,
@@ -22,7 +26,26 @@ function readText(value: unknown) {
   return typeof value === 'string' ? value.trim() : '';
 }
 
-export const POST: APIRoute = async ({ request, cookies }) => {
+function logContactError(context: string, requestId: string, error: unknown) {
+  const details = error instanceof Error
+    ? { name: error.name, message: error.message, stack: error.stack }
+    : error;
+  console.error(`[api/contact] ${context}`, { requestId, error: details });
+}
+
+function readResendApiKey() {
+  const processKey = process.env.RESEND_API_KEY;
+  if (typeof processKey === 'string' && processKey.trim()) return processKey.trim();
+
+  const runtimeKey = 'RESEND_API_KEY' in cloudflareEnv
+    ? cloudflareEnv.RESEND_API_KEY
+    : undefined;
+  return typeof runtimeKey === 'string' && runtimeKey.trim()
+    ? runtimeKey.trim()
+    : undefined;
+}
+
+export const POST: APIRoute = async ({ request }) => {
   let payload: unknown;
   try {
     const contentType = request.headers.get('content-type') ?? '';
@@ -121,32 +144,76 @@ export const POST: APIRoute = async ({ request, cookies }) => {
     return response({ error: 'Please provide valid contact details and project information.' }, 400);
   }
 
-  try {
-    const supabase = getServerClient(request, cookies);
-    const { error } = await supabase.from('leads').insert({
-      client_id: null,
-      name,
-      email,
-      phone: phone || null,
-      city: city || null,
-      industry: industry || null,
-      source: 'contact_form',
-      company: company || null,
-      country: country || null,
-      service: service || null,
-      budget: budget || null,
-      message,
-      status: 'new',
-    });
+  const apiKey = readResendApiKey();
+  if (!apiKey) {
+    const requestId = crypto.randomUUID();
+    console.error('[api/contact] RESEND_API_KEY is not configured', { requestId });
+    return response({
+      error: `Contact email is not configured. Please try again later. Reference ID: ${requestId}.`,
+      code: 'EMAIL_SERVICE_NOT_CONFIGURED',
+      requestId,
+    }, 503);
+  }
 
-    if (error) {
-      console.error('Failed to save contact lead:', error);
-      return response({ error: 'We could not save your request right now. Please try again.' }, 500);
+  try {
+    const resendResponse = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        from: 'Rdelab Website <noreply@rdelab.in>',
+        to: ['noreply@rdelab.in'],
+        reply_to: email,
+        subject: 'New website contact form submission',
+        text: [
+          `Name: ${name}`,
+          `Email: ${email}`,
+          `Phone: ${phone || 'Not provided'}`,
+          `Company: ${company || 'Not provided'}`,
+          `Country: ${country || 'Not provided'}`,
+          `Service: ${service || 'Not provided'}`,
+          `Budget: ${budget || 'Not provided'}`,
+          `City: ${city || 'Not specified'}`,
+          `Industry: ${industry || 'Not specified'}`,
+          '',
+          'Message:',
+          message,
+        ].join('\n'),
+      }),
+    });
+    const responseText = await resendResponse.text();
+    let resendBody: unknown = responseText;
+    if (responseText) {
+      try {
+        resendBody = JSON.parse(responseText);
+      } catch {
+        resendBody = responseText;
+      }
+    }
+
+    if (!resendResponse.ok) {
+      const requestId = crypto.randomUUID();
+      logContactError('Resend rejected contact email', requestId, {
+        status: resendResponse.status,
+        response: resendBody,
+      });
+      return response({
+        error: `We could not send your request. Please try again. Reference ID: ${requestId}.`,
+        code: 'EMAIL_DELIVERY_FAILED',
+        requestId,
+      }, 502);
     }
 
     return response({ success: true }, 201);
   } catch (error) {
-    console.error('Contact lead service unavailable:', error);
-    return response({ error: 'The contact service is temporarily unavailable. Please try again.' }, 503);
+    const requestId = crypto.randomUUID();
+    logContactError('Contact email service unavailable', requestId, error);
+    return response({
+      error: `The contact email service is temporarily unavailable. Please try again. Reference ID: ${requestId}.`,
+      code: 'EMAIL_SERVICE_UNAVAILABLE',
+      requestId,
+    }, 503);
   }
 };
