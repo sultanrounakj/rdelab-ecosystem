@@ -6,6 +6,7 @@ export const prerender = false;
 const MAX_LEADS = 20;
 const MAX_KEYWORD_LENGTH = 100;
 const MAX_LOCATION_LENGTH = 160;
+const RAPIDAPI_HOST = 'google-maps-extractor2.p.rapidapi.com';
 
 type Lead = {
   company: string;
@@ -13,6 +14,7 @@ type Lead = {
   phone: string | null;
   address: string | null;
   rating: number | null;
+  email: string | null;
 };
 
 type ApiError = {
@@ -39,11 +41,29 @@ function readText(value: unknown) {
   return typeof value === 'string' ? value.trim() : '';
 }
 
+function readFirstText(record: Record<string, unknown>, keys: string[]) {
+  for (const key of keys) {
+    const text = readText(record[key]);
+    if (text) return text;
+  }
+  return '';
+}
+
 function readApiKey() {
   const processKey = process.env.RAPIDAPI_KEY;
   if (typeof processKey === 'string' && processKey.trim()) return processKey.trim();
 
   const runtimeKey = cloudflareEnv.RAPIDAPI_KEY;
+  return typeof runtimeKey === 'string' && runtimeKey.trim()
+    ? runtimeKey.trim()
+    : undefined;
+}
+
+function readHunterApiKey() {
+  const processKey = process.env.HUNTER_API_KEY;
+  if (typeof processKey === 'string' && processKey.trim()) return processKey.trim();
+
+  const runtimeKey = cloudflareEnv.HUNTER_API_KEY;
   return typeof runtimeKey === 'string' && runtimeKey.trim()
     ? runtimeKey.trim()
     : undefined;
@@ -61,20 +81,139 @@ function readWebsite(value: unknown) {
   }
 }
 
+function readWebsiteDomain(website: string | null) {
+  if (!website) return null;
+
+  try {
+    return new URL(website).hostname.toLowerCase().replace(/^www\./, '') || null;
+  } catch {
+    return null;
+  }
+}
+
+async function findHunterEmail(domain: string, apiKey: string): Promise<string | null> {
+  const searchUrl = new URL('https://api.hunter.io/v2/domain-search');
+  searchUrl.search = new URLSearchParams({
+    domain,
+    type: 'generic',
+    limit: '1',
+    api_key: apiKey,
+  }).toString();
+
+  let response: Response;
+  try {
+    response = await fetch(searchUrl, { signal: AbortSignal.timeout(8_000) });
+  } catch (error) {
+    console.warn('[api/extract-leads] Hunter email lookup failed:', { domain, error });
+    return null;
+  }
+
+  if (!response.ok) {
+    console.warn('[api/extract-leads] Hunter email lookup returned an error:', {
+      domain,
+      status: response.status,
+    });
+    return null;
+  }
+
+  let body: unknown;
+  try {
+    body = await response.json();
+  } catch {
+    console.warn('[api/extract-leads] Hunter email lookup returned invalid JSON:', { domain });
+    return null;
+  }
+
+  if (!isRecord(body) || !isRecord(body.data) || !Array.isArray(body.data.emails)) {
+    return null;
+  }
+
+  const emailResult = body.data.emails.find((entry) => (
+    isRecord(entry)
+    && entry.type === 'generic'
+    && typeof entry.value === 'string'
+  ));
+  if (!isRecord(emailResult)) return null;
+
+  const email = readText(emailResult.value);
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? email : null;
+}
+
+async function enrichLeadsWithHunter(leads: Lead[], apiKey: string): Promise<Lead[]> {
+  const enrichedLeads = [...leads];
+  const emailLookups = new Map<string, Promise<string | null>>();
+  let nextIndex = 0;
+
+  const worker = async () => {
+    while (nextIndex < leads.length) {
+      const index = nextIndex;
+      nextIndex += 1;
+      const lead = leads[index];
+      if (!lead) continue;
+
+      const domain = readWebsiteDomain(lead.website);
+      if (!domain) {
+        enrichedLeads[index] = { ...lead, email: null };
+        continue;
+      }
+
+      let emailLookup = emailLookups.get(domain);
+      if (!emailLookup) {
+        emailLookup = findHunterEmail(domain, apiKey);
+        emailLookups.set(domain, emailLookup);
+      }
+      try {
+        enrichedLeads[index] = { ...lead, email: await emailLookup };
+      } catch (error) {
+        console.warn('[api/extract-leads] Hunter enrichment failed; keeping the lead without email:', {
+          domain,
+          error,
+        });
+        enrichedLeads[index] = { ...lead, email: null };
+      }
+    }
+  };
+
+  await Promise.all(Array.from(
+    { length: Math.min(4, leads.length) },
+    () => worker(),
+  ));
+  return enrichedLeads;
+}
+
+function readResults(value: unknown, depth = 0): unknown[] {
+  if (Array.isArray(value)) return value;
+  if (!isRecord(value) || depth >= 4) return [];
+
+  for (const key of ['data', 'results', 'businesses', 'places', 'items']) {
+    const results = readResults(value[key], depth + 1);
+    if (results.length) return results;
+  }
+  return [];
+}
+
 function toLead(value: unknown): Lead | null {
   if (!isRecord(value)) return null;
 
-  const company = readText(value.title);
+  const company = readFirstText(value, ['company', 'business_name', 'name', 'title']);
   if (!company) return null;
+
+  const ratingValue = value.rating ?? value.stars;
+  const parsedRating = typeof ratingValue === 'number'
+    ? ratingValue
+    : typeof ratingValue === 'string' && ratingValue.trim()
+      ? Number(ratingValue)
+      : Number.NaN;
 
   return {
     company,
-    website: readWebsite(value.website),
-    phone: readText(value.phone) || null,
-    address: readText(value.address) || null,
-    rating: typeof value.rating === 'number' && Number.isFinite(value.rating)
-      ? value.rating
+    website: readWebsite(readFirstText(value, ['website', 'website_url'])),
+    phone: readFirstText(value, ['phone', 'phone_number', 'formatted_phone_number']) || null,
+    address: readFirstText(value, ['address', 'full_address', 'formatted_address']) || null,
+    rating: Number.isFinite(parsedRating)
+      ? parsedRating
       : null,
+    email: null,
   };
 }
 
@@ -123,20 +262,23 @@ export const POST: APIRoute = async ({ request }) => {
     }, 503);
   }
 
-  const searchUrl = new URL('https://serpapi.com/search.json');
+  const searchUrl = new URL(`https://${RAPIDAPI_HOST}/locate_and_search`);
   searchUrl.search = new URLSearchParams({
-    api_key: apiKey,
-    engine: 'google_maps',
-    hl: 'en',
-    q: `${keyword} in ${location}`,
-    type: 'search',
+    query: `${keyword} in ${location}`,
+    offset: '0',
+    limit: String(MAX_LEADS),
+    country: 'us',
+    language: 'en',
   }).toString();
 
   let upstreamResponse: Response;
   try {
     upstreamResponse = await fetch(searchUrl, {
       method: 'GET',
-      headers: { Accept: 'application/json' },
+      headers: {
+        'x-rapidapi-key': apiKey,
+        'x-rapidapi-host': RAPIDAPI_HOST,
+      },
       signal: AbortSignal.timeout(20_000),
     });
   } catch (error) {
@@ -147,10 +289,22 @@ export const POST: APIRoute = async ({ request }) => {
       }, 504);
     }
 
-    console.error('[api/extract-leads] SerpApi request failed:', error);
+    console.error('[api/extract-leads] RapidAPI request failed:', error);
     return jsonResponse({
       error: 'The lead search service could not be reached. Please try again.',
       code: 'PROVIDER_UNAVAILABLE',
+    }, 502);
+  }
+
+  let responseText: string;
+  try {
+    responseText = await upstreamResponse.text();
+    console.info('[api/extract-leads] Raw RapidAPI response:', responseText);
+  } catch (error) {
+    console.error('[api/extract-leads] Failed to read the RapidAPI response:', error);
+    return jsonResponse({
+      error: 'The lead search service returned an unreadable response.',
+      code: 'PROVIDER_INVALID_RESPONSE',
     }, 502);
   }
 
@@ -164,7 +318,7 @@ export const POST: APIRoute = async ({ request }) => {
   }
 
   if (!upstreamResponse.ok) {
-    console.error('[api/extract-leads] SerpApi returned an error status:', upstreamResponse.status);
+    console.error('[api/extract-leads] RapidAPI returned an error status:', upstreamResponse.status);
     return jsonResponse({
       error: 'The lead search service could not complete your request.',
       code: 'PROVIDER_REQUEST_FAILED',
@@ -173,9 +327,9 @@ export const POST: APIRoute = async ({ request }) => {
 
   let providerBody: unknown;
   try {
-    providerBody = await upstreamResponse.json();
+    providerBody = JSON.parse(responseText);
   } catch {
-    console.error('[api/extract-leads] SerpApi returned invalid JSON.');
+    console.error('[api/extract-leads] RapidAPI returned invalid JSON.');
     return jsonResponse({
       error: 'The lead search service returned an invalid response.',
       code: 'PROVIDER_INVALID_RESPONSE',
@@ -183,20 +337,23 @@ export const POST: APIRoute = async ({ request }) => {
   }
 
   if (!isRecord(providerBody) || typeof providerBody.error === 'string') {
-    console.error('[api/extract-leads] SerpApi response contained an error.');
+    console.error('[api/extract-leads] RapidAPI response contained an error.');
     return jsonResponse({
       error: 'The lead search service could not complete your request.',
       code: 'PROVIDER_REQUEST_FAILED',
     }, 502);
   }
 
-  const localResults = Array.isArray(providerBody.local_results)
-    ? providerBody.local_results
-    : [];
-  const leads = localResults
+  const leads = readResults(providerBody)
     .map(toLead)
     .filter((lead): lead is Lead => lead !== null)
     .slice(0, MAX_LEADS);
 
-  return jsonResponse(leads, 200);
+  const hunterApiKey = readHunterApiKey();
+  if (!hunterApiKey) {
+    console.warn('[api/extract-leads] HUNTER_API_KEY is not configured; returning leads without email enrichment.');
+    return jsonResponse(leads, 200);
+  }
+
+  return jsonResponse(await enrichLeadsWithHunter(leads, hunterApiKey), 200);
 };

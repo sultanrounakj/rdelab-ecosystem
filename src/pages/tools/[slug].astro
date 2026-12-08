@@ -373,6 +373,7 @@ const leadFieldClass = 'mt-2 w-full rounded-xl border border-gray-200 bg-gray-50
       phone: string;
       address: string;
       rating: number | null;
+      email: string;
     };
 
     const searchForm = document.querySelector<HTMLFormElement>('#lead-extractor-search-form');
@@ -455,6 +456,9 @@ const leadFieldClass = 'mt-2 w-full rounded-xl border border-gray-200 bg-gray-50
           rating: typeof value.rating === 'number' && Number.isFinite(value.rating)
             ? value.rating
             : null,
+          email: /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(readText(value.email))
+            ? readText(value.email)
+            : '',
         };
       };
 
@@ -497,6 +501,14 @@ const leadFieldClass = 'mt-2 w-full rounded-xl border border-gray-200 bg-gray-50
             phone.className = 'mt-1 text-xs text-gray-500';
             phone.textContent = `Phone: ${record.phone}`;
             details.append(phone);
+          }
+
+          if (record.email) {
+            const email = document.createElement('a');
+            email.className = 'mt-1 block break-all text-xs text-brand-primary underline underline-offset-2';
+            email.href = `mailto:${record.email}`;
+            email.textContent = `Email: ${record.email}`;
+            details.append(email);
           }
 
           if (record.address) {
@@ -646,6 +658,7 @@ const leadFieldClass = 'mt-2 w-full rounded-xl border border-gray-200 bg-gray-50
           phone: '',
           address: '',
           rating: null,
+          email: '',
         }];
         renderResults();
         status.textContent = `${company} added to your research list.`;
@@ -672,10 +685,11 @@ const leadFieldClass = 'mt-2 w-full rounded-xl border border-gray-200 bg-gray-50
             return `"${safeValue.replace(/"/g, '""')}"`;
           };
           const rows = [
-            ['Company', 'Website', 'Phone', 'Address', 'Rating', 'Territory', 'Source reference'],
+            ['Company', 'Website', 'Email', 'Phone', 'Address', 'Rating', 'Territory', 'Source reference'],
             ...exportRecords.map((record) => [
               record.company,
               record.website ?? '',
+              record.email,
               record.phone,
               record.address,
               record.rating === null ? '' : String(record.rating),
