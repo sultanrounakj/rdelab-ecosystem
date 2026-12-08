@@ -46,11 +46,18 @@ export const POST: APIRoute = async ({ request, cookies }) => {
 
   const name = readText(payload.name);
   const email = readText(payload.email);
+  const phone = readText(payload.phone);
+  const city = readText(payload.city);
+  const industry = readText(payload.industry);
   const company = readText(payload.company);
   const country = readText(payload.country);
   const service = readText(payload.service);
   const budget = readText(payload.budget);
-  const message = readText(payload.message);
+  const submittedMessage = readText(payload.message);
+  const hasPageAttribution = Boolean(city || industry);
+  const message = submittedMessage || (city && industry
+    ? `Quick quote request for ${industry} in ${city}.`
+    : '');
   const websiteUrl = readText(payload.website_url);
   const validBudgets = new Set([
     'under-500',
@@ -92,6 +99,18 @@ export const POST: APIRoute = async ({ request, cookies }) => {
     || name.length > 120
     || email.length > 254
     || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
+    || (phone.length > 0 && (
+      phone.length < 5
+      || phone.length > 40
+      || !/^[+()\d.\-\sxX]+$/.test(phone)
+    ))
+    || (hasPageAttribution && (
+      !city
+      || city.length > 120
+      || !industry
+      || industry.length > 120
+      || phone.length < 5
+    ))
     || company.length > 200
     || country.length > 120
     || (service.length > 0 && !validServices.has(service))
@@ -108,6 +127,9 @@ export const POST: APIRoute = async ({ request, cookies }) => {
       client_id: null,
       name,
       email,
+      phone: phone || null,
+      city: city || null,
+      industry: industry || null,
       source: 'contact_form',
       company: company || null,
       country: country || null,

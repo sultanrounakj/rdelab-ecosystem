@@ -123,6 +123,8 @@ type LeadRow = {
   name: string;
   email: string;
   phone?: string | null;
+  city?: string | null;
+  industry?: string | null;
   source: string | null;
   status: string;
   company: string | null;
@@ -410,6 +412,9 @@ export interface Database {
           client_id: string | null;
           name: string;
           email: string;
+          phone?: string | null;
+          city?: string | null;
+          industry?: string | null;
           source?: string | null;
           status?: string;
           company?: string | null;

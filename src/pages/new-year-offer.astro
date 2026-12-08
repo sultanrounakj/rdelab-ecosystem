@@ -1,0 +1,175 @@
+---
+import Layout from '../layouts/Layout.astro';
+import PublicNav from '../components/PublicNav.astro';
+import PublicFooter from '../components/PublicFooter.astro';
+
+const plans = [
+  {
+    name: 'Launchpad',
+    price: 99,
+    description: 'A polished first step for a new business that needs a clear online home.',
+    features: ['Single-page business website', 'Mobile-friendly design', 'Contact form and launch guidance'],
+    featured: false,
+  },
+  {
+    name: 'Growth Kit',
+    price: 499,
+    description: 'A more complete web presence for a business ready to grow its reach.',
+    features: ['Up to five website pages', 'Responsive custom styling', 'Contact form and on-page SEO basics'],
+    featured: true,
+  },
+  {
+    name: 'Exclusive',
+    price: 999,
+    description: 'A tailored website experience for a business with bigger plans.',
+    features: ['Up to ten website pages', 'Custom design direction', 'On-page SEO and launch support'],
+    featured: false,
+  },
+] as const;
+
+const offerSchema = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Service',
+      '@id': 'https://rdelab.in/new-year-offer#service',
+      name: 'US Business Website Launch',
+      serviceType: 'Business website design and development',
+      description: 'Website design and development packages for businesses establishing an online presence in the United States.',
+      provider: {
+        '@type': 'Organization',
+        name: 'Rdelab',
+        url: 'https://rdelab.in/',
+      },
+      areaServed: {
+        '@type': 'Country',
+        name: 'United States',
+      },
+    },
+    ...plans.map((plan) => ({
+      '@type': 'Offer',
+      name: `${plan.name} Website Package`,
+      description: plan.description,
+      price: plan.price,
+      priceCurrency: 'USD',
+      url: `https://rdelab.in/new-year-offer#${plan.name.toLowerCase().replaceAll(' ', '-')}`,
+      itemOffered: { '@id': 'https://rdelab.in/new-year-offer#service' },
+    })),
+  ],
+}).replace(/</g, '\\u003c');
+---
+
+<Layout
+  title="New Year Special: US Business Website Packages"
+  description="Start the year with a professional online presence. Explore Rdelab's Launchpad, Growth Kit, and Exclusive website packages for US businesses."
+>
+  <PublicNav />
+
+  <main class="overflow-hidden bg-brand-bg pt-20">
+    <script type="application/ld+json" set:html={offerSchema} />
+
+    <section class="relative isolate overflow-hidden bg-[#101329] px-6 py-24 text-white sm:py-28 lg:py-36">
+      <div class="pointer-events-none absolute inset-0 -z-10 opacity-[0.12]" aria-hidden="true" style="background-image: radial-gradient(#cbd5e1 0.7px, transparent 0.7px); background-size: 24px 24px;"></div>
+      <div class="pointer-events-none absolute -right-36 -top-32 -z-10 h-[30rem] w-[30rem] rounded-full bg-indigo-500/30 blur-[110px]" aria-hidden="true"></div>
+      <div class="pointer-events-none absolute -bottom-48 -left-32 -z-10 h-[28rem] w-[28rem] rounded-full bg-amber-400/15 blur-[110px]" aria-hidden="true"></div>
+
+      <div class="mx-auto max-w-5xl text-center">
+        <span class="inline-flex items-center gap-2 rounded-full border border-amber-200/25 bg-white/5 px-4 py-2 text-[10px] font-extrabold uppercase tracking-[0.2em] text-amber-200 sm:text-xs">
+          <span class="h-1.5 w-1.5 rounded-full bg-amber-300" aria-hidden="true"></span>
+          A fresh start for your business
+        </span>
+        <h1 class="mx-auto mt-7 max-w-4xl text-4xl font-extrabold leading-[1.08] tracking-tight sm:text-5xl md:text-6xl lg:text-7xl">
+          New Year Special: Get Your US Business Online for $99
+        </h1>
+        <p class="mx-auto mt-7 max-w-2xl text-base leading-7 text-slate-300 sm:text-lg sm:leading-8">
+          Start with a professional website built around your next step. Choose a package, tell us about your business, and we’ll help shape the right launch.
+        </p>
+        <a
+          href="#packages"
+          class="mt-9 inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-amber-300 px-6 py-3.5 text-sm font-extrabold text-[#171426] shadow-lg shadow-amber-950/20 transition hover:-translate-y-0.5 hover:bg-amber-200"
+        >
+          Explore the packages
+          <span aria-hidden="true">↓</span>
+        </a>
+        <p class="mt-5 text-xs font-medium text-slate-400">Clear starting prices · Built for US businesses · Scope confirmed before kickoff</p>
+      </div>
+    </section>
+
+    <section id="packages" class="scroll-mt-24 px-6 py-20 sm:py-24 lg:py-28" aria-labelledby="packages-heading">
+      <div class="mx-auto max-w-7xl">
+        <header class="mx-auto mb-12 max-w-2xl text-center sm:mb-16">
+          <p class="text-xs font-extrabold uppercase tracking-[0.2em] text-brand-primary">Choose your starting point</p>
+          <h2 id="packages-heading" class="mt-4 text-3xl font-extrabold tracking-tight text-brand-text sm:text-4xl">A website package for your next chapter</h2>
+          <p class="mt-4 text-base leading-7 text-gray-600">Thoughtful design, practical scope, and a clear path to getting your business online.</p>
+        </header>
+
+        <div class="grid items-stretch gap-6 lg:grid-cols-3">
+          {plans.map((plan) => (
+            <article
+              id={plan.name.toLowerCase().replaceAll(' ', '-')}
+              class:list={[
+                'relative flex h-full flex-col overflow-hidden rounded-3xl border bg-white p-7 shadow-xl shadow-indigo-950/[0.04] sm:p-8',
+                plan.featured ? 'border-brand-primary ring-2 ring-brand-primary/10 lg:-translate-y-2' : 'border-gray-100',
+              ]}
+            >
+              {plan.featured && (
+                <span class="absolute right-5 top-5 rounded-full bg-indigo-50 px-3 py-1 text-[10px] font-extrabold uppercase tracking-[0.14em] text-brand-primary">
+                  Most popular
+                </span>
+              )}
+              <p class="text-sm font-extrabold text-brand-primary">{plan.name}</p>
+              <h3 class="mt-4 text-4xl font-extrabold tracking-tight text-brand-text">
+                <data value={plan.price}>${plan.price}</data>
+                <span class="ml-1 text-sm font-semibold text-gray-500">one-time</span>
+              </h3>
+              <p class="mt-4 min-h-14 text-sm leading-6 text-gray-600">{plan.description}</p>
+
+              <div class="my-7 h-px bg-gray-100"></div>
+              <h4 class="text-xs font-extrabold uppercase tracking-[0.14em] text-gray-500">Package highlights</h4>
+              <ul class="mt-5 space-y-4">
+                {plan.features.map((feature) => (
+                  <li class="flex items-start gap-3 text-sm leading-6 text-gray-700">
+                    <span class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-50 text-emerald-700" aria-hidden="true">✓</span>
+                    {feature}
+                  </li>
+                ))}
+              </ul>
+
+              <a
+                href={`/contact?product=new-year-${plan.name.toLowerCase().replaceAll(' ', '-')}#contact-form`}
+                class:list={[
+                  'mt-auto inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-5 py-3.5 text-sm font-extrabold transition focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-primary/25',
+                  plan.featured
+                    ? 'mt-8 bg-brand-primary text-white shadow-lg shadow-brand-primary/20 hover:-translate-y-0.5 hover:bg-indigo-600'
+                    : 'mt-8 border border-gray-200 bg-white text-brand-text hover:border-brand-primary/40 hover:bg-indigo-50/50',
+                ]}
+              >
+                Choose {plan.name}
+                <span aria-hidden="true">→</span>
+              </a>
+            </article>
+          ))}
+        </div>
+
+        <p class="mx-auto mt-8 max-w-3xl text-center text-xs leading-5 text-gray-500">
+          Package scope and timeline are confirmed with you before work begins. Domain registration, hosting, paid services, and any work beyond the listed scope are discussed separately.
+        </p>
+      </div>
+    </section>
+
+    <section class="border-y border-gray-100 bg-white px-6 py-16 sm:py-20">
+      <div class="mx-auto flex max-w-5xl flex-col items-center justify-between gap-6 text-center sm:flex-row sm:text-left">
+        <div>
+          <p class="text-xs font-extrabold uppercase tracking-[0.18em] text-brand-secondary">Not sure which package fits?</p>
+          <h2 class="mt-2 text-2xl font-extrabold tracking-tight text-brand-text">Tell us what you’re building.</h2>
+          <p class="mt-2 text-sm leading-6 text-gray-600">Share a few details and we’ll help you find a practical starting point.</p>
+        </div>
+        <a href="/contact#contact-form" class="inline-flex min-h-12 shrink-0 items-center justify-center rounded-xl bg-brand-text px-6 py-3.5 text-sm font-extrabold text-white transition hover:bg-indigo-900">
+          Talk to our team <span class="ml-2" aria-hidden="true">→</span>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <PublicFooter />
+</Layout>

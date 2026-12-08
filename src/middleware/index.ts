@@ -20,6 +20,13 @@ const authUnavailableResponse = () => new Response(
     headers: { 'Content-Type': 'text/plain; charset=utf-8' },
   },
 );
+const apiAuthRequiredResponse = () => new Response(
+  JSON.stringify({ error: 'Authentication is required.' }),
+  {
+    status: 401,
+    headers: { 'Content-Type': 'application/json; charset=utf-8' },
+  },
+);
 
 function getAllowedRoles(pathname: string) {
   if (pathname === '/admin' || pathname.startsWith('/admin/')) return ['admin', 'super_admin'];
@@ -35,15 +42,18 @@ function getAllowedRoles(pathname: string) {
 export const onRequest = defineMiddleware(async (context, next) => {
   const { pathname } = context.url;
   const isDashboard = pathname === '/dashboard' || pathname.startsWith('/dashboard/');
+  const isProtectedApi = /^\/api\/admin(?:\/|$)/.test(pathname);
   const allowedRoles = getAllowedRoles(pathname);
-  const isProtectedAppRoute = isDashboard || allowedRoles !== null;
+  const isProtectedAppRoute = isDashboard || isProtectedApi || allowedRoles !== null;
   const isAuthCallback = pathname === '/auth/callback';
   const isMovedProductRoute = /^\/(?:social|genz|arcade|games|tycoon|store)(?:\/|$)/.test(pathname)
     || pathname === '/tools/fitness-ai'
     || /^\/dashboard\/genz(?:\/|$)/.test(pathname)
     || /^\/dashboard\/(?:student|client|vendor)\/(?:ai-mates|fitness)(?:\/|$)/.test(pathname);
   const isPublicConfirmation = pathname === '/agreement-thankyou';
-  const isDirectory = context.url.pathname === '/directory' || context.url.pathname === '/directory/';
+  const isUsaDirectory = /^\/usa(?:\/|$)/.test(pathname);
+  const isNewYearOffer = /^\/new-year-offer\/?$/.test(pathname);
+  const isDirectory = /^\/directory(?:\/|$)/.test(pathname);
   const isBlog = context.url.pathname === '/blog' || context.url.pathname.startsWith('/blog/');
   const isCareerListings = /^\/careers\/(?:jobs|scholarships|admissions|institutions)(?:\/|$)/.test(pathname);
   const isPublicContent = isDirectory || isBlog || isCareerListings;
@@ -85,6 +95,10 @@ export const onRequest = defineMiddleware(async (context, next) => {
 
   if (isMovedProductRoute) {
     return withResponsePolicy(context.redirect('https://iconi.in', 301));
+  }
+
+  if (isUsaDirectory || isNewYearOffer) {
+    return withResponsePolicy(await next());
   }
 
   if (!isProtectedAppRoute && !isPublicContent && !hasAgreementAccess && !isAuthCallback) {
@@ -139,6 +153,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
   }
 
   if (!user) {
+    if (isProtectedApi) return withAuthHeaders(apiAuthRequiredResponse());
     return withAuthHeaders(context.redirect('/login'));
   }
 
