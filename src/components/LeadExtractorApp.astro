@@ -1,0 +1,800 @@
+---
+import type { Tool } from '../data/tools';
+import '../styles/lead-extractor.css';
+
+interface Props {
+  tool: Tool;
+}
+
+const { tool } = Astro.props;
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: [
+    {
+      '@type': 'Question',
+      name: 'What does the B2B Lead Extractor do?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'It searches local business listings by keyword and location, then returns available company websites, phone numbers, addresses, ratings, and optional email enrichment for review and CSV export.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'Does the lead search find decision makers?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'The current listing source returns business-level information and does not provide verified decision-maker names or job titles.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'Do I need an account to use the B2B Lead Extractor?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'No. The public search and CSV export work without signing in. Your research list remains in the current browser session.',
+      },
+    },
+  ],
+};
+---
+
+<main id="tool-app" class="min-h-screen bg-[#0B101B] pt-20 text-slate-100">
+  <div class="mx-auto max-w-7xl px-5 sm:px-6">
+    <section class="le-hero">
+      <div class="pointer-events-none absolute -left-24 -top-20 h-72 w-72 rounded-full bg-cyan-400/10 blur-3xl"></div>
+      <div class="pointer-events-none absolute -right-20 top-0 h-80 w-80 rounded-full bg-indigo-500/10 blur-3xl"></div>
+      <div class="le-hero__top relative">
+        <span class="le-hero__pill">
+          <span class="le-hero__pill-dot" aria-hidden="true"></span>
+          Public business research workspace
+        </span>
+        <h1 class="le-hero__title">Find local business leads by industry and location</h1>
+        <p class="le-hero__lead">
+          {tool.title} searches public local business listings and organizes available company details for review.
+          Search results can include a website, phone, address, rating, and email when enrichment is available.
+        </p>
+        <div class="le-hero__row">
+          <div class="le-hero__meta" aria-label="Tool information">
+            <span><span class="mr-2 text-cyan-300" aria-hidden="true">⌖</span>Keyword + location search</span>
+            <span><span class="mr-2 text-cyan-300" aria-hidden="true">↗</span>Up to 20 listings per search</span>
+            <span><span class="mr-2 text-cyan-300" aria-hidden="true">✓</span>Review before export</span>
+          </div>
+          <div class="le-hero__buttons">
+            <a class="btn btn--sm rounded-lg bg-cyan-300 px-4 py-2 text-xs font-extrabold text-slate-950 transition hover:bg-cyan-200" href="#le-engine">
+              Start a search
+            </a>
+            <button id="le-api-open" class="btn btn--sm rounded-lg border border-white/15 bg-white/5 px-4 py-2 text-xs font-bold text-slate-200 transition hover:border-cyan-300/50 hover:text-white" type="button">
+              API setup
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="kpi-grid" aria-label="Search result metrics">
+      <article class="kpi-card">
+        <div class="kpi-card__head"><span>Total Listings</span><span aria-hidden="true">▤</span></div>
+        <div id="le-kpi-total" class="kpi-card__val">0</div>
+        <div class="kpi-card__foot"><span>Companies in this session</span></div>
+      </article>
+      <article class="kpi-card">
+        <div class="kpi-card__head"><span>Saved Listings</span><span aria-hidden="true">♡</span></div>
+        <div id="le-kpi-saved" class="kpi-card__val">0</div>
+        <div class="kpi-card__foot"><span>Selected for this session</span></div>
+      </article>
+      <article class="kpi-card">
+        <div class="kpi-card__head"><span>Decision Makers</span><span aria-hidden="true">◎</span></div>
+        <div id="le-kpi-decision-makers" class="kpi-card__val">0</div>
+        <div class="kpi-card__foot"><span>Not supplied by current source</span></div>
+      </article>
+      <article class="kpi-card">
+        <div class="kpi-card__head"><span>Emails</span><span aria-hidden="true">✉</span></div>
+        <div id="le-kpi-emails" class="kpi-card__val">0</div>
+        <div class="kpi-card__foot"><span>Available in returned listings</span></div>
+      </article>
+    </section>
+
+    <section id="le-engine" class="engine-panel scroll-mt-24" aria-labelledby="le-engine-title">
+      <header class="engine-panel__header">
+        <div>
+          <h2 id="le-engine-title" class="engine-panel__title">
+            <span class="h-2.5 w-2.5 rounded-full bg-emerald-400 shadow-[0_0_12px_rgba(52,211,153,0.8)]" aria-hidden="true"></span>
+            Lead discovery engine
+          </h2>
+          <p class="mt-2 text-xs leading-5 text-slate-400">Search and review public business listings. No outreach is sent.</p>
+        </div>
+        <span class="engine-panel__url">POST /api/extract-leads</span>
+      </header>
+
+      <form id="le-search-form" novalidate>
+        <div class="search-grid le-search-grid">
+          <div class="form-group">
+            <label for="le-keyword">Business type or keyword</label>
+            <input id="le-keyword" class="input-ctrl" type="search" name="keyword" required minlength="2" maxlength="100" placeholder="e.g. commercial plumbers" autocomplete="off" />
+          </div>
+          <div class="form-group">
+            <label for="le-location">City, state, or location</label>
+            <input id="le-location" class="input-ctrl" type="search" name="location" required minlength="2" maxlength="160" placeholder="e.g. Austin, TX" autocomplete="off" />
+          </div>
+          <button id="le-search-submit" class="btn rounded-lg bg-cyan-300 px-5 py-3 text-sm font-extrabold text-slate-950 transition hover:bg-cyan-200 disabled:cursor-wait disabled:opacity-60" type="submit">
+            <span id="le-search-spinner" class="mr-2 inline-block h-4 w-4 animate-spin rounded-full border-2 border-slate-950/30 border-t-slate-950 align-[-3px]" hidden aria-hidden="true"></span>
+            <span id="le-search-label">Find leads</span>
+          </button>
+        </div>
+
+        <div class="enrichment-bar">
+          <div class="toggle-group">
+            <label class="toggle-label" for="le-email-enrichment">
+              <input id="le-email-enrichment" type="checkbox" checked />
+              <span><strong>Email enrichment</strong> when the optional provider is configured</span>
+            </label>
+          </div>
+          <p class="enrichment-bar__active">Provider: <strong>RapidAPI listings</strong> <span class="mx-1 text-slate-600">·</span> Email: <strong>optional</strong></p>
+        </div>
+      </form>
+
+      <p id="le-search-status" class="mt-4 min-h-5 text-sm text-slate-300" role="status" aria-live="polite"></p>
+
+      <section id="le-terminal" class="terminal-box" aria-label="Live search activity" aria-live="polite">
+        <div class="terminal-head"><span>SEARCH LOG</span><span id="le-terminal-state">READY</span></div>
+        <div id="le-terminal-logs" class="terminal-logs"></div>
+      </section>
+    </section>
+
+    <section class="table-card" aria-labelledby="le-results-title">
+      <div class="table-toolbar">
+        <div>
+          <h2 id="le-results-title" class="text-base font-extrabold text-white">Business listings</h2>
+          <p class="mt-1 text-xs text-slate-400">Search results stay in this browser session.</p>
+        </div>
+        <div class="table-actions">
+          <label class="sr-only" for="le-repurpose-format">Content format</label>
+          <select id="le-repurpose-format" class="select-ctrl" aria-label="Content format">
+            <option value="LinkedIn Post">LinkedIn Post</option>
+            <option value="Tweet thread">Twitter/X Thread</option>
+            <option value="Email Summary">Email Summary</option>
+            <option value="Instagram Caption">Instagram Caption</option>
+          </select>
+          <button id="le-repurpose-selected" class="btn rounded-lg border border-cyan-300/30 bg-cyan-300/10 px-3 py-2 text-xs font-bold text-cyan-200 transition hover:bg-cyan-300/20 disabled:cursor-not-allowed disabled:opacity-40" type="button" disabled>
+            Repurpose saved
+          </button>
+          <button id="le-manual-toggle" class="btn rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-xs font-bold text-slate-200 transition hover:border-cyan-300/50" type="button" aria-expanded="false" aria-controls="le-manual-form">
+            Add manually
+          </button>
+          <button id="le-export-selected" class="btn rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-xs font-bold text-slate-200 transition hover:border-cyan-300/50 disabled:cursor-not-allowed disabled:opacity-40" type="button" disabled>
+            Export saved
+          </button>
+          <button id="le-export-all" class="btn rounded-lg bg-cyan-300 px-3 py-2 text-xs font-extrabold text-slate-950 transition hover:bg-cyan-200 disabled:cursor-not-allowed disabled:opacity-40" type="button" disabled>
+            Export CSV
+          </button>
+        </div>
+      </div>
+
+      <form id="le-manual-form" class="hidden border-b border-white/10 bg-[#0B101B]/70 p-5" novalidate>
+        <div class="grid gap-3 md:grid-cols-2">
+          <div class="form-group"><label for="le-manual-company">Company name</label><input id="le-manual-company" class="input-ctrl" name="company" required maxlength="160" placeholder="Company name" /></div>
+          <div class="form-group"><label for="le-manual-website">Website</label><input id="le-manual-website" class="input-ctrl" name="website" type="url" required maxlength="2048" placeholder="https://example.com" /></div>
+          <div class="form-group"><label for="le-manual-territory">Territory</label><input id="le-manual-territory" class="input-ctrl" name="territory" maxlength="160" placeholder="City, state, or region" /></div>
+          <div class="form-group"><label for="le-manual-source">Source reference</label><input id="le-manual-source" class="input-ctrl" name="source" type="url" maxlength="2048" placeholder="https://source.example.com/listing" /></div>
+        </div>
+        <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
+          <p id="le-manual-status" class="text-xs text-slate-400" role="status" aria-live="polite"></p>
+          <button class="btn rounded-lg bg-cyan-300 px-4 py-2.5 text-xs font-extrabold text-slate-950 transition hover:bg-cyan-200" type="submit">Add listing</button>
+        </div>
+      </form>
+
+      <div class="table-toolbar">
+        <div class="table-filters">
+          <label class="sr-only" for="le-filter-search">Filter listings</label>
+          <input id="le-filter-search" class="input-ctrl table-filters__search" type="search" placeholder="Filter companies..." />
+          <label class="sr-only" for="le-filter-type">Filter listing type</label>
+          <select id="le-filter-type" class="select-ctrl">
+            <option value="all">All listings</option>
+            <option value="email">Email available</option>
+            <option value="website">Website available</option>
+          </select>
+        </div>
+        <p id="le-table-count" class="text-xs text-slate-400">0 listings</p>
+      </div>
+
+      <div class="table-responsive">
+        <table class="lead-table">
+          <thead>
+            <tr>
+              <th scope="col"><span class="sr-only">Save listing</span></th>
+              <th scope="col">Company</th>
+              <th scope="col">Contact details</th>
+              <th scope="col">Location / rating</th>
+              <th scope="col">Source</th>
+              <th scope="col"><span class="sr-only">Actions</span></th>
+            </tr>
+          </thead>
+          <tbody id="le-results-body">
+            <tr><td colspan="6" class="py-12 text-center text-sm text-slate-400">Search for a business type and location to see listings here.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <footer class="table-footer">
+        <span id="le-table-summary">No search results yet</span>
+        <span>Review provider data before relying on it.</span>
+      </footer>
+      <section id="le-repurpose-output" class="hidden border-t border-white/10 p-5 sm:p-6" aria-labelledby="le-repurpose-title">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <p class="text-xs font-extrabold uppercase tracking-[0.16em] text-cyan-300">AI content draft</p>
+            <h3 id="le-repurpose-title" class="mt-1 text-base font-extrabold text-white">Repurposed saved listings</h3>
+          </div>
+          <button id="le-repurpose-copy" class="btn rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-xs font-bold text-slate-200 transition hover:border-cyan-300/50" type="button">
+            Copy draft
+          </button>
+        </div>
+        <p id="le-repurpose-status" class="mt-3 text-xs text-slate-400" role="status" aria-live="polite"></p>
+        <p id="le-repurpose-result" class="mt-3 whitespace-pre-wrap rounded-xl bg-[#0B101B] p-4 text-sm leading-6 text-slate-200"></p>
+      </section>
+    </section>
+
+    <section class="grid gap-6 pb-12 md:grid-cols-2" aria-label="How the lead search works">
+      <article class="engine-panel mb-0">
+        <p class="text-xs font-extrabold uppercase tracking-[0.16em] text-cyan-300">How it works</p>
+        <h2 class="mt-3 text-xl font-extrabold text-white">From search to reviewed list</h2>
+        <ol class="mt-5 space-y-4 text-sm leading-6 text-slate-300">
+          <li><span class="mr-2 font-mono text-cyan-300">01</span>Enter a business category and location.</li>
+          <li><span class="mr-2 font-mono text-cyan-300">02</span>Review matching listings and any returned contact details.</li>
+          <li><span class="mr-2 font-mono text-cyan-300">03</span>Save selections for this session or export the CSV.</li>
+        </ol>
+      </article>
+      <article class="engine-panel mb-0">
+        <p class="text-xs font-extrabold uppercase tracking-[0.16em] text-cyan-300">Features</p>
+        <h2 class="mt-3 text-xl font-extrabold text-white">Useful details, clear limits</h2>
+        <ul class="mt-5 space-y-3 text-sm leading-6 text-slate-300">
+          <li>Search up to 20 local business listings per request.</li>
+          <li>View websites, phone numbers, addresses, and ratings when provided.</li>
+          <li>Optionally enrich available business websites with Hunter email lookup.</li>
+          <li>Filter, select, and export your reviewed list without creating an account.</li>
+        </ul>
+      </article>
+    </section>
+
+    <section class="engine-panel mb-0" aria-labelledby="le-faq-title">
+      <p class="text-xs font-extrabold uppercase tracking-[0.16em] text-cyan-300">Answers</p>
+      <h2 id="le-faq-title" class="mt-3 text-xl font-extrabold text-white">Frequently asked questions</h2>
+      <div class="mt-5 divide-y divide-white/10">
+        <details class="py-4">
+          <summary class="cursor-pointer font-bold text-slate-100">What does the B2B Lead Extractor return?</summary>
+          <p class="mt-3 text-sm leading-6 text-slate-400">Up to 20 local business listings per search, with company name and any available website, phone, address, rating, and optional email.</p>
+        </details>
+        <details class="py-4">
+          <summary class="cursor-pointer font-bold text-slate-100">Does it provide decision-maker contacts?</summary>
+          <p class="mt-3 text-sm leading-6 text-slate-400">No. The current provider returns business-level records, not verified decision-maker names or titles. The KPI remains zero until a provider that returns those fields is connected.</p>
+        </details>
+        <details class="py-4">
+          <summary class="cursor-pointer font-bold text-slate-100">Do I need an account to search or export?</summary>
+          <p class="mt-3 text-sm leading-6 text-slate-400">No. Searches and CSV exports are public. Results and saved selections are kept in the current browser session and are not persisted to an account.</p>
+        </details>
+      </div>
+    </section>
+  </div>
+
+  <div id="le-api-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="le-api-modal-title" aria-hidden="true">
+    <section class="modal-card">
+      <button id="le-api-close" class="modal-close" type="button" aria-label="Close API setup">×</button>
+      <h2 id="le-api-modal-title" class="modal-card__title">Connect search providers</h2>
+      <p class="modal-card__sub">Provider credentials belong on the server. They are never requested or stored in this browser.</p>
+      <div class="space-y-4 text-sm leading-6 text-slate-300">
+        <div class="plan-box">
+          <p class="font-bold text-white">Required · RapidAPI</p>
+          <p class="mt-1">Set <code class="font-mono text-cyan-300">RAPIDAPI_KEY</code> as a Worker secret to search Google Maps business listings.</p>
+        </div>
+        <div class="plan-box">
+          <p class="font-bold text-white">Optional · Hunter</p>
+          <p class="mt-1">Set <code class="font-mono text-cyan-300">HUNTER_API_KEY</code> as a Worker secret to enrich eligible company websites with a public email address.</p>
+        </div>
+        <p class="text-xs text-slate-400">Configure secrets in your hosting dashboard or with your deployment CLI. Never paste API keys into this page.</p>
+      </div>
+      <div class="modal-actions">
+        <button id="le-api-close-secondary" class="btn rounded-lg border border-white/10 bg-white/5 px-4 py-2.5 text-xs font-bold text-slate-200 transition hover:border-cyan-300/50" type="button">Close</button>
+      </div>
+    </section>
+  </div>
+</main>
+
+<script>
+  type LeadRecord = {
+    id: string;
+    company: string;
+    website: string | null;
+    phone: string;
+    address: string;
+    rating: number | null;
+    email: string;
+    territory: string;
+    source: string;
+    decisionMaker: string;
+  };
+
+  const searchForm = document.querySelector<HTMLFormElement>('#le-search-form');
+  const keywordInput = document.querySelector<HTMLInputElement>('#le-keyword');
+  const locationInput = document.querySelector<HTMLInputElement>('#le-location');
+  const emailEnrichment = document.querySelector<HTMLInputElement>('#le-email-enrichment');
+  const searchButton = document.querySelector<HTMLButtonElement>('#le-search-submit');
+  const searchSpinner = document.querySelector<HTMLElement>('#le-search-spinner');
+  const searchLabel = document.querySelector<HTMLElement>('#le-search-label');
+  const searchStatus = document.querySelector<HTMLElement>('#le-search-status');
+  const terminal = document.querySelector<HTMLElement>('#le-terminal');
+  const terminalLogs = document.querySelector<HTMLElement>('#le-terminal-logs');
+  const terminalState = document.querySelector<HTMLElement>('#le-terminal-state');
+  const resultsBody = document.querySelector<HTMLTableSectionElement>('#le-results-body');
+  const tableSearch = document.querySelector<HTMLInputElement>('#le-filter-search');
+  const tableFilter = document.querySelector<HTMLSelectElement>('#le-filter-type');
+  const tableCount = document.querySelector<HTMLElement>('#le-table-count');
+  const tableSummary = document.querySelector<HTMLElement>('#le-table-summary');
+  const kpiTotal = document.querySelector<HTMLElement>('#le-kpi-total');
+  const kpiSaved = document.querySelector<HTMLElement>('#le-kpi-saved');
+  const kpiDecisionMakers = document.querySelector<HTMLElement>('#le-kpi-decision-makers');
+  const kpiEmails = document.querySelector<HTMLElement>('#le-kpi-emails');
+  const exportAllButton = document.querySelector<HTMLButtonElement>('#le-export-all');
+  const exportSelectedButton = document.querySelector<HTMLButtonElement>('#le-export-selected');
+  const repurposeButton = document.querySelector<HTMLButtonElement>('#le-repurpose-selected');
+  const repurposeFormat = document.querySelector<HTMLSelectElement>('#le-repurpose-format');
+  const repurposeOutput = document.querySelector<HTMLElement>('#le-repurpose-output');
+  const repurposeStatus = document.querySelector<HTMLElement>('#le-repurpose-status');
+  const repurposeResult = document.querySelector<HTMLElement>('#le-repurpose-result');
+  const repurposeCopy = document.querySelector<HTMLButtonElement>('#le-repurpose-copy');
+  const manualToggle = document.querySelector<HTMLButtonElement>('#le-manual-toggle');
+  const manualForm = document.querySelector<HTMLFormElement>('#le-manual-form');
+  const manualStatus = document.querySelector<HTMLElement>('#le-manual-status');
+  const apiModal = document.querySelector<HTMLElement>('#le-api-modal');
+  const apiOpen = document.querySelector<HTMLButtonElement>('#le-api-open');
+  const apiClose = document.querySelector<HTMLButtonElement>('#le-api-close');
+  const apiCloseSecondary = document.querySelector<HTMLButtonElement>('#le-api-close-secondary');
+
+  if (
+    searchForm && keywordInput && locationInput && emailEnrichment && searchButton
+    && searchSpinner && searchLabel && searchStatus && terminal && terminalLogs
+    && terminalState && resultsBody && tableSearch && tableFilter && tableCount
+    && tableSummary && kpiTotal && kpiSaved && kpiDecisionMakers && kpiEmails
+    && exportAllButton && exportSelectedButton && repurposeButton && repurposeFormat
+    && repurposeOutput && repurposeStatus && repurposeResult && repurposeCopy
+    && manualToggle && manualForm
+    && manualStatus && apiModal && apiOpen && apiClose && apiCloseSecondary
+  ) {
+    let records: LeadRecord[] = [];
+    let isRepurposing = false;
+    const savedIds = new Set<string>();
+
+    const isRecord = (value: unknown): value is Record<string, unknown> => (
+      typeof value === 'object' && value !== null && !Array.isArray(value)
+    );
+    const readText = (value: unknown) => typeof value === 'string' ? value.trim() : '';
+    const safeHttpUrl = (value: string) => {
+      try {
+        const url = new URL(value);
+        return url.protocol === 'http:' || url.protocol === 'https:' ? url.href : null;
+      } catch {
+        return null;
+      }
+    };
+    const createLead = (value: unknown, territory: string, source: string): LeadRecord | null => {
+      if (!isRecord(value)) return null;
+      const company = readText(value.company);
+      if (!company) return null;
+      const ratingValue = value.rating;
+      const rating = typeof ratingValue === 'number' && Number.isFinite(ratingValue)
+        ? ratingValue
+        : null;
+
+      return {
+        id: crypto.randomUUID(),
+        company,
+        website: typeof value.website === 'string' ? safeHttpUrl(value.website) : null,
+        phone: readText(value.phone),
+        address: readText(value.address),
+        rating,
+        email: /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(readText(value.email)) ? readText(value.email) : '',
+        territory,
+        source,
+        decisionMaker: readText(value.decisionMaker ?? value.decision_maker ?? value.contact_name),
+      };
+    };
+    const log = (message: string, tone: 'normal' | 'highlight' | 'success' | 'error' = 'normal') => {
+      terminal.classList.add('active');
+      const line = document.createElement('div');
+      line.className = 'log-line';
+      const time = document.createElement('span');
+      time.className = 'hl';
+      time.textContent = `[${new Date().toLocaleTimeString()}] `;
+      const text = document.createElement('span');
+      if (tone === 'success') text.className = 'ok';
+      else if (tone === 'highlight') text.className = 'hl';
+      else if (tone === 'error') text.className = 'text-red-400';
+      text.textContent = message;
+      line.append(time, text);
+      terminalLogs.append(line);
+      while (terminalLogs.children.length > 40) terminalLogs.firstElementChild?.remove();
+      terminalLogs.scrollTop = terminalLogs.scrollHeight;
+    };
+    const updateKpis = () => {
+      kpiTotal.textContent = String(records.length);
+      kpiSaved.textContent = String(records.filter((record) => savedIds.has(record.id)).length);
+      kpiDecisionMakers.textContent = String(records.filter((record) => record.decisionMaker).length);
+      kpiEmails.textContent = String(records.filter((record) => record.email).length);
+      exportAllButton.disabled = records.length === 0;
+      exportSelectedButton.disabled = !records.some((record) => savedIds.has(record.id));
+      repurposeButton.disabled = isRepurposing || !records.some((record) => savedIds.has(record.id));
+    };
+    const normalize = (value: string) => value.trim().toLowerCase();
+    const filteredRecords = () => {
+      const query = normalize(tableSearch.value);
+      const filter = tableFilter.value;
+      return records.filter((record) => {
+        const matchesQuery = !query || [
+          record.company,
+          record.website ?? '',
+          record.email,
+          record.phone,
+          record.address,
+          record.territory,
+        ].some((field) => normalize(field).includes(query));
+        const matchesFilter = filter === 'all'
+          || (filter === 'email' && Boolean(record.email))
+          || (filter === 'website' && Boolean(record.website));
+        return matchesQuery && matchesFilter;
+      });
+    };
+    const renderRows = () => {
+      const visibleRecords = filteredRecords();
+      resultsBody.replaceChildren();
+      tableCount.textContent = `${visibleRecords.length} of ${records.length} ${records.length === 1 ? 'listing' : 'listings'}`;
+      tableSummary.textContent = records.length
+        ? `${records.length} total · ${savedIds.size} saved for this session`
+        : 'No search results yet';
+
+      if (!visibleRecords.length) {
+        const row = document.createElement('tr');
+        const cell = document.createElement('td');
+        cell.colSpan = 6;
+        cell.className = 'py-12 text-center text-sm text-slate-400';
+        cell.textContent = records.length
+          ? 'No listings match the current filters.'
+          : 'Search for a business type and location to see listings here.';
+        row.append(cell);
+        resultsBody.append(row);
+        updateKpis();
+        return;
+      }
+
+      for (const record of visibleRecords) {
+        const row = document.createElement('tr');
+        const saveCell = document.createElement('td');
+        const checkbox = document.createElement('input');
+        checkbox.type = 'checkbox';
+        checkbox.checked = savedIds.has(record.id);
+        checkbox.setAttribute('aria-label', `Save ${record.company}`);
+        checkbox.addEventListener('change', () => {
+          if (checkbox.checked) savedIds.add(record.id);
+          else savedIds.delete(record.id);
+          updateKpis();
+          tableSummary.textContent = `${records.length} total · ${savedIds.size} saved for this session`;
+        });
+        saveCell.append(checkbox);
+
+        const companyCell = document.createElement('td');
+        const company = document.createElement('span');
+        company.className = 'comp-name';
+        company.textContent = record.company;
+        companyCell.append(company);
+        if (record.website) {
+          const website = document.createElement('a');
+          website.className = 'comp-domain';
+          website.href = record.website;
+          website.target = '_blank';
+          website.rel = 'noopener noreferrer';
+          website.textContent = record.website.replace(/^https?:\/\//, '');
+          companyCell.append(website);
+        }
+
+        const contactCell = document.createElement('td');
+        const contactDetails = document.createElement('div');
+        contactDetails.className = 'space-y-1';
+        if (record.email) {
+          const email = document.createElement('a');
+          email.className = 'mono-cell text-cyan-300 hover:underline';
+          email.href = `mailto:${record.email}`;
+          email.textContent = record.email;
+          contactDetails.append(email);
+        }
+        if (record.phone) {
+          const phone = document.createElement('p');
+          phone.className = 'text-xs text-slate-300';
+          phone.textContent = record.phone;
+          contactDetails.append(phone);
+        }
+        if (!record.email && !record.phone) {
+          const unavailable = document.createElement('span');
+          unavailable.className = 'text-xs text-slate-500';
+          unavailable.textContent = 'No contact details';
+          contactDetails.append(unavailable);
+        }
+        contactCell.append(contactDetails);
+
+        const locationCell = document.createElement('td');
+        const address = document.createElement('p');
+        address.className = 'text-xs text-slate-300';
+        address.textContent = record.address || record.territory || 'Location unavailable';
+        locationCell.append(address);
+        if (record.rating !== null) {
+          const rating = document.createElement('span');
+          rating.className = 'badge badge--size mt-2';
+          rating.textContent = `★ ${record.rating} / 5`;
+          locationCell.append(rating);
+        }
+
+        const sourceCell = document.createElement('td');
+        const source = document.createElement('span');
+        source.className = 'badge badge--source';
+        source.textContent = record.source || 'Local listing';
+        sourceCell.append(source);
+
+        const actionsCell = document.createElement('td');
+        const remove = document.createElement('button');
+        remove.className = 'icon-btn';
+        remove.type = 'button';
+        remove.textContent = 'Remove';
+        remove.setAttribute('aria-label', `Remove ${record.company}`);
+        remove.addEventListener('click', () => {
+          records = records.filter((item) => item.id !== record.id);
+          savedIds.delete(record.id);
+          renderRows();
+        });
+        actionsCell.append(remove);
+        row.append(saveCell, companyCell, contactCell, locationCell, sourceCell, actionsCell);
+        resultsBody.append(row);
+      }
+      updateKpis();
+    };
+    const escapeCsv = (value: string) => {
+      const safe = /^[\t\r\n ]*[=+\-@]/.test(value) ? `'${value}` : value;
+      return `"${safe.replace(/"/g, '""')}"`;
+    };
+    const exportCsv = (selectedOnly: boolean) => {
+      const exportRecords = records.filter((record) => !selectedOnly || savedIds.has(record.id));
+      if (!exportRecords.length) {
+        searchStatus.textContent = selectedOnly ? 'Save at least one listing before exporting saved records.' : 'There are no listings to export.';
+        return;
+      }
+      const rows = [
+        ['Company', 'Website', 'Email', 'Phone', 'Address', 'Rating', 'Territory', 'Source'],
+        ...exportRecords.map((record) => [
+          record.company,
+          record.website ?? '',
+          record.email,
+          record.phone,
+          record.address,
+          record.rating === null ? '' : String(record.rating),
+          record.territory,
+          record.source,
+        ]),
+      ];
+      const csv = rows.map((row) => row.map(escapeCsv).join(',')).join('\r\n');
+      const objectUrl = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+      const link = document.createElement('a');
+      link.href = objectUrl;
+      link.download = `b2b-leads-${new Date().toISOString().slice(0, 10)}.csv`;
+      link.hidden = true;
+      document.body.append(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
+      searchStatus.textContent = `${exportRecords.length} ${exportRecords.length === 1 ? 'listing' : 'listings'} exported.`;
+      log(`Exported ${exportRecords.length} listing${exportRecords.length === 1 ? '' : 's'} to CSV.`, 'success');
+    };
+    const setApiModalOpen = (open: boolean) => {
+      apiModal.classList.toggle('open', open);
+      apiModal.setAttribute('aria-hidden', String(!open));
+      document.body.classList.toggle('overflow-hidden', open);
+      if (open) apiClose.focus();
+      else apiOpen.focus();
+    };
+
+    searchForm.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      if (!searchForm.reportValidity() || searchButton.disabled) return;
+
+      const keyword = keywordInput.value.trim();
+      const location = locationInput.value.trim();
+      searchButton.disabled = true;
+      searchButton.setAttribute('aria-busy', 'true');
+      searchSpinner.hidden = false;
+      searchLabel.textContent = 'Searching...';
+      searchStatus.textContent = 'Searching provider listings...';
+      terminalState.textContent = 'RUNNING';
+      terminalLogs.replaceChildren();
+      terminal.classList.add('active');
+      log(`Starting search: ${keyword} near ${location}.`, 'highlight');
+      log('Requesting business listings from RapidAPI...', 'normal');
+      if (emailEnrichment.checked) log('Email enrichment enabled when Hunter is configured.', 'normal');
+
+      try {
+        const response = await fetch('/api/extract-leads', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ keyword, location, enrichEmails: emailEnrichment.checked }),
+          signal: AbortSignal.timeout(35_000),
+        });
+        let payload: unknown;
+        try {
+          payload = await response.json();
+        } catch {
+          throw new Error('The search provider returned an invalid response.');
+        }
+        if (!response.ok) {
+          const message = isRecord(payload) && typeof payload.error === 'string'
+            ? payload.error
+            : 'Lead search failed. Please try again.';
+          throw new Error(message);
+        }
+        if (!Array.isArray(payload)) throw new Error('The search provider returned an unexpected response.');
+
+        const fetched = payload
+          .map((lead) => createLead(lead, location, 'RapidAPI local listings'))
+          .filter((lead): lead is LeadRecord => lead !== null);
+        let added = 0;
+        for (const lead of fetched) {
+          const key = lead.website?.toLowerCase() || `${normalize(lead.company)}|${normalize(lead.address || lead.territory)}`;
+          const exists = records.some((record) => (
+            (record.website && lead.website && record.website.toLowerCase() === lead.website.toLowerCase())
+            || (!record.website && `${normalize(record.company)}|${normalize(record.address || record.territory)}` === key)
+          ));
+          if (!exists) {
+            records.push(lead);
+            added += 1;
+          }
+        }
+
+        renderRows();
+        searchStatus.textContent = fetched.length
+          ? `Found ${fetched.length} listings; added ${added} new ${added === 1 ? 'listing' : 'listings'} to your table.`
+          : 'No listings were found for that search.';
+        log(`Found ${fetched.length} lead${fetched.length === 1 ? '' : 's'} from the provider.`, fetched.length ? 'success' : 'highlight');
+        const emailCount = fetched.filter((lead) => lead.email).length;
+        log(`${emailCount} returned listing${emailCount === 1 ? '' : 's'} ${emailCount === 1 ? 'includes' : 'include'} an email address.`, 'normal');
+        terminalState.textContent = 'COMPLETE';
+      } catch (error) {
+        const message = error instanceof DOMException && error.name === 'TimeoutError'
+          ? 'The search timed out. Please try again.'
+          : error instanceof Error
+            ? error.message
+            : 'Lead search failed. Please try again.';
+        searchStatus.textContent = message;
+        log(message, 'error');
+        terminalState.textContent = 'ERROR';
+      } finally {
+        searchButton.disabled = false;
+        searchButton.setAttribute('aria-busy', 'false');
+        searchSpinner.hidden = true;
+        searchLabel.textContent = 'Find leads';
+      }
+    });
+
+    tableSearch.addEventListener('input', renderRows);
+    tableFilter.addEventListener('change', renderRows);
+    exportAllButton.addEventListener('click', () => exportCsv(false));
+    exportSelectedButton.addEventListener('click', () => exportCsv(true));
+    repurposeButton.addEventListener('click', async () => {
+      const selected = records.filter((record) => savedIds.has(record.id));
+      if (!selected.length || isRepurposing) return;
+
+      isRepurposing = true;
+      updateKpis();
+      repurposeButton.setAttribute('aria-busy', 'true');
+      repurposeButton.textContent = 'Generating...';
+      repurposeStatus.textContent = 'Creating a draft from your saved listings...';
+      repurposeOutput.classList.remove('hidden');
+      repurposeResult.textContent = '';
+      log(`Sending ${selected.length} saved listing${selected.length === 1 ? '' : 's'} to the content repurposer...`, 'highlight');
+
+      const sourceText = selected.map((record) => [
+        `Company: ${record.company}`,
+        record.website ? `Website: ${record.website}` : '',
+        record.address ? `Address: ${record.address}` : '',
+        record.phone ? `Phone: ${record.phone}` : '',
+        record.email ? `Email: ${record.email}` : '',
+        record.rating !== null ? `Rating: ${record.rating} out of 5` : '',
+      ].filter(Boolean).join('\n')).join('\n\n');
+
+      try {
+        const response = await fetch('/api/repurpose', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ text: sourceText, format: repurposeFormat.value }),
+          signal: AbortSignal.timeout(30_000),
+        });
+        let payload: unknown;
+        try {
+          payload = await response.json();
+        } catch {
+          throw new Error('The content service returned an invalid response.');
+        }
+        if (!response.ok) {
+          const message = isRecord(payload) && typeof payload.error === 'string'
+            ? payload.error
+            : 'Could not create a content draft. Please try again.';
+          throw new Error(message);
+        }
+        if (
+          !isRecord(payload)
+          || typeof payload.content !== 'string'
+          || !payload.content.trim()
+          || typeof payload.format !== 'string'
+        ) {
+          throw new Error('The content service returned an unexpected response.');
+        }
+        repurposeResult.textContent = payload.content;
+        repurposeStatus.textContent = `Generated as ${payload.format}. Review before publishing.`;
+        log('Content draft generated from the saved listings.', 'success');
+      } catch (error) {
+        repurposeStatus.textContent = error instanceof Error ? error.message : 'Could not create a content draft.';
+        log(repurposeStatus.textContent, 'error');
+      } finally {
+        isRepurposing = false;
+        repurposeButton.setAttribute('aria-busy', 'false');
+        repurposeButton.textContent = 'Repurpose saved';
+        updateKpis();
+      }
+    });
+    repurposeCopy.addEventListener('click', async () => {
+      if (!repurposeResult.textContent) return;
+      try {
+        await navigator.clipboard.writeText(repurposeResult.textContent);
+        repurposeStatus.textContent = 'Draft copied to your clipboard.';
+      } catch (error) {
+        console.error('Could not copy the repurposed lead content:', error);
+        repurposeStatus.textContent = 'Clipboard access was unavailable. Select and copy the draft manually.';
+      }
+    });
+
+    manualToggle.addEventListener('click', () => {
+      const open = manualForm.classList.toggle('hidden') === false;
+      manualToggle.setAttribute('aria-expanded', String(open));
+      if (open) manualForm.querySelector<HTMLInputElement>('[name="company"]')?.focus();
+    });
+    manualForm.addEventListener('submit', (event) => {
+      event.preventDefault();
+      if (!manualForm.reportValidity()) return;
+      const formData = new FormData(manualForm);
+      const company = String(formData.get('company') ?? '').trim();
+      const website = safeHttpUrl(String(formData.get('website') ?? '').trim());
+      const territory = String(formData.get('territory') ?? '').trim();
+      const sourceText = String(formData.get('source') ?? '').trim();
+      const source = sourceText ? safeHttpUrl(sourceText) : '';
+      if (!website || (sourceText && !source)) {
+        manualStatus.textContent = 'Enter valid http or https URLs for the website and source.';
+        return;
+      }
+      const lead = createLead({ company, website }, territory, source || 'Manual entry');
+      if (!lead) {
+        manualStatus.textContent = 'Enter a company name to add this listing.';
+        return;
+      }
+      records.push(lead);
+      renderRows();
+      manualStatus.textContent = `${company} added to this session.`;
+      manualForm.reset();
+    });
+
+    apiOpen.addEventListener('click', () => setApiModalOpen(true));
+    apiClose.addEventListener('click', () => setApiModalOpen(false));
+    apiCloseSecondary.addEventListener('click', () => setApiModalOpen(false));
+    apiModal.addEventListener('click', (event) => {
+      if (event.target === apiModal) setApiModalOpen(false);
+    });
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && apiModal.classList.contains('open')) setApiModalOpen(false);
+    });
+
+    renderRows();
+  }
+</script>
+
+<script type="application/ld+json" set:html={JSON.stringify(faqSchema).replace(/</g, '\\u003c')} />

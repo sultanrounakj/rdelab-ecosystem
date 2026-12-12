@@ -240,6 +240,7 @@ export const POST: APIRoute = async ({ request }) => {
 
   const keyword = readText(payload.keyword);
   const location = readText(payload.location);
+  const enrichEmails = payload.enrichEmails !== false;
   if (
     keyword.length < 2
     || keyword.length > MAX_KEYWORD_LENGTH
@@ -348,6 +349,10 @@ export const POST: APIRoute = async ({ request }) => {
     .map(toLead)
     .filter((lead): lead is Lead => lead !== null)
     .slice(0, MAX_LEADS);
+
+  if (!enrichEmails) {
+    return jsonResponse(leads, 200);
+  }
 
   const hunterApiKey = readHunterApiKey();
   if (!hunterApiKey) {
