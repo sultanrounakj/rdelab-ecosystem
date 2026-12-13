@@ -58,32 +58,33 @@ const relatedIndustries = industries
   .sort((a, b) => a.rank - b.rank || a.industry.slug.localeCompare(b.industry.slug))
   .slice(0, 5)
   .map(({ industry: relatedIndustry }) => relatedIndustry);
-const answerFirstSummary = `To get the best ${industry.name.toLowerCase()} website in ${cityName}, choose a mobile-first site that clearly explains your services, service area, and next step for customers. Rdelab can build one around your services and local audience, with clear contact paths and local SEO foundations.`;
+const answerFirstSummary = `To get the best website for ${industry.name.toLowerCase()} in ${cityName}, choose a mobile-first site that clearly explains your services, service area, and next step for customers. Rdelab can build one around your services and local audience, with clear contact paths and local SEO foundations.`;
 const compactIndustryName = industry.name
   .replace(/\band\b/gi, '&')
   .replace(/\s+(?:firms?|companies|practices?|clinics?|services|providers|agencies|consultancies|brokers|centers|studios|contractors|suppliers|salons|venues)$/i, '')
   .trim();
-const titleCandidates = [
-  `Best ${industry.name} Web Design in ${cityName}, ${stateAbbreviation} | Free Quote 2026`,
-  `Best ${compactIndustryName} Web Design in ${cityName}, ${stateAbbreviation} | Free Quote 2026`,
-  `Best ${compactIndustryName} Web Design in ${cityName}, ${stateAbbreviation} | Free Quote`,
-  `${compactIndustryName} Web Design in ${cityName}, ${stateAbbreviation} | Free Quote`,
-];
 const truncateAtWord = (value: string, maxLength: number) => {
   const trimmed = value.trim();
   if (trimmed.length <= maxLength) return trimmed;
   const boundary = trimmed.slice(0, maxLength + 1).lastIndexOf(' ');
   return boundary > 0 ? trimmed.slice(0, boundary).trim() : trimmed.slice(0, maxLength).trim();
 };
-const title = titleCandidates.find((candidate) => candidate.length <= 60)
+const titleLimit = 60;
+const titleSuffix = ` Web Design in ${cityName}, ${stateAbbreviation} | Free Quote`;
+const fullTitle = `Best ${industry.name}${titleSuffix} 2026`;
+const titleCandidates = [
+  fullTitle,
+  `${industry.name}${titleSuffix} 2026`,
+  `Best ${industry.name}${titleSuffix}`,
+  `${industry.name}${titleSuffix}`,
+  `${compactIndustryName}${titleSuffix}`,
+];
+const title = titleCandidates.find((candidate) => candidate.length <= titleLimit)
   ?? (() => {
-    const titleWithoutIndustry = `Web Design in ${cityName}, ${stateAbbreviation} | Free Quote`;
-    const industryBudget = Math.max(0, 60 - titleWithoutIndustry.length - 'Best  '.length);
-    const fittedIndustry = truncateAtWord(compactIndustryName, industryBudget);
-    const fittedTitle = `Best ${fittedIndustry} ${titleWithoutIndustry}`;
-    return fittedTitle.length <= 60
-      ? fittedTitle
-      : `Web Design in ${cityName}, ${stateAbbreviation} | Free Quote`.slice(0, 60);
+    const industryLength = titleLimit - titleSuffix.length;
+    return industryLength > 0
+      ? `${truncateAtWord(compactIndustryName, industryLength)}${titleSuffix}`
+      : truncateAtWord(`Web Design in ${cityName}, ${stateAbbreviation} | Free Quote`, titleLimit);
   })();
 const descriptionForIndustry = (industryLabel: string, siteWord: 'sites' | 'websites') =>
   `Looking for more ${industryLabel} clients in ${cityName}? We build high-converting, mobile-first ${siteWord}. Get a free mockup & local SEO setup today!`;
