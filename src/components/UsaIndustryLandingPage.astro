@@ -58,14 +58,44 @@ const relatedIndustries = industries
   .sort((a, b) => a.rank - b.rank || a.industry.slug.localeCompare(b.industry.slug))
   .slice(0, 5)
   .map(({ industry: relatedIndustry }) => relatedIndustry);
-const firstSentence = (value: string) => (
-  value.trim().match(/^[\s\S]*?[.!?](?=\s|$)/)?.[0] ?? value.trim()
-).replace(/[.!?]+$/, '');
-const cityInsightSummary = firstSentence(city.localInsight);
-const industryChallengeSummary = firstSentence(industry.industrySpecificChallenge);
-const answerFirstSummary = `Looking for a professional website for ${industry.name.toLowerCase()} in ${cityName}? We build custom, mobile-first sites informed by local context ("${cityInsightSummary}") and designed around this industry challenge ("${industryChallengeSummary}").`;
-const title = `Top ${industry.name} Web Design in ${cityName}, ${state.state} | Free Quote & 2026 Offers`;
-const description = `Looking for a high-converting website for your ${industry.name} business in ${cityName}? We build custom, SEO-optimized sites. See local case studies and get a free quote today.`;
+const answerFirstSummary = `To get the best ${industry.name.toLowerCase()} website in ${cityName}, choose a mobile-first site that clearly explains your services, service area, and next step for customers. Rdelab can build one around your services and local audience, with clear contact paths and local SEO foundations.`;
+const compactIndustryName = industry.name
+  .replace(/\band\b/gi, '&')
+  .replace(/\s+(?:firms?|companies|practices?|clinics?|services|providers|agencies|consultancies|brokers|centers|studios|contractors|suppliers|salons|venues)$/i, '')
+  .trim();
+const titleCandidates = [
+  `Best ${industry.name} Web Design in ${cityName}, ${stateAbbreviation} | Free Quote 2026`,
+  `Best ${compactIndustryName} Web Design in ${cityName}, ${stateAbbreviation} | Free Quote 2026`,
+  `Best ${compactIndustryName} Web Design in ${cityName}, ${stateAbbreviation} | Free Quote`,
+  `${compactIndustryName} Web Design in ${cityName}, ${stateAbbreviation} | Free Quote`,
+];
+const truncateAtWord = (value: string, maxLength: number) => {
+  const trimmed = value.trim();
+  if (trimmed.length <= maxLength) return trimmed;
+  const boundary = trimmed.slice(0, maxLength + 1).lastIndexOf(' ');
+  return boundary > 0 ? trimmed.slice(0, boundary).trim() : trimmed.slice(0, maxLength).trim();
+};
+const title = titleCandidates.find((candidate) => candidate.length <= 60)
+  ?? (() => {
+    const titleWithoutIndustry = `Web Design in ${cityName}, ${stateAbbreviation} | Free Quote`;
+    const industryBudget = Math.max(0, 60 - titleWithoutIndustry.length - 'Best  '.length);
+    const fittedIndustry = truncateAtWord(compactIndustryName, industryBudget);
+    const fittedTitle = `Best ${fittedIndustry} ${titleWithoutIndustry}`;
+    return fittedTitle.length <= 60
+      ? fittedTitle
+      : `Web Design in ${cityName}, ${stateAbbreviation} | Free Quote`.slice(0, 60);
+  })();
+const descriptionForIndustry = (industryLabel: string, siteWord: 'sites' | 'websites') =>
+  `Looking for more ${industryLabel} clients in ${cityName}? We build high-converting, mobile-first ${siteWord}. Get a free mockup & local SEO setup today!`;
+const compactIndustryLabel = compactIndustryName.toLowerCase();
+const descriptionCandidates = [
+  descriptionForIndustry(compactIndustryLabel, 'websites'),
+  descriptionForIndustry(compactIndustryLabel, 'sites'),
+];
+const descriptionIndustryBudget = 155 - descriptionForIndustry('', 'sites').length;
+const fittedIndustryLabel = truncateAtWord(compactIndustryLabel, descriptionIndustryBudget);
+const description = descriptionCandidates.find((candidate) => candidate.length <= 155)
+  ?? descriptionForIndustry(fittedIndustryLabel, 'sites');
 const canonicalUrl = new URL(Astro.url.pathname, Astro.site ?? 'https://rdelab.in').toString();
 const usaUrl = new URL('/usa', canonicalUrl).toString();
 const stateUrl = new URL(`/usa/${stateAbbreviation.toLowerCase()}`, canonicalUrl).toString();
@@ -78,6 +108,10 @@ const faqs = [
   {
     question: `How long does it take to build a website for ${industry.name.toLowerCase()} in ${cityName}?`,
     answer: 'The timeline depends on the number of pages, required features, and how quickly content and feedback are available. A project schedule can be set after the initial consultation.',
+  },
+  {
+    question: `What should a ${industry.name.toLowerCase()} website in ${cityName} include?`,
+    answer: `It should explain core services, show the areas served, work well on mobile, and make it easy to request an appointment or quote. Clear contact details and locally relevant information can help visitors decide what to do next.`,
   },
 ];
 const structuredData = JSON.stringify({
@@ -146,9 +180,14 @@ const structuredData = JSON.stringify({
             Web design in {cityName}, {stateAbbreviation}
           </p>
           <div class="mt-7 flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
-            <h1 class="text-4xl font-extrabold leading-tight tracking-tight text-brand-text md:text-6xl lg:flex-1">
-              Web Design for {industry.name} in {cityName}, {stateAbbreviation}
-            </h1>
+            <div class="lg:flex-1">
+              <h1 class="text-4xl font-extrabold leading-tight tracking-tight text-brand-text md:text-6xl">
+                Web Design for {industry.name} in {cityName}, {stateAbbreviation}
+              </h1>
+              <p class="mt-6 max-w-4xl text-base font-bold leading-7 text-brand-text md:text-lg">
+                {answerFirstSummary}
+              </p>
+            </div>
             <a
               href="/new-year-offer"
               class="inline-flex w-fit shrink-0 flex-col rounded-2xl bg-amber-300 px-5 py-3 text-left text-[#171426] shadow-lg shadow-amber-950/10 transition hover:-translate-y-0.5 hover:bg-amber-200"
@@ -158,9 +197,6 @@ const structuredData = JSON.stringify({
               <span class="mt-1 text-sm font-bold">Packages from $99 <span aria-hidden="true">→</span></span>
             </a>
           </div>
-          <p class="mt-6 max-w-4xl text-base font-bold leading-7 text-brand-text md:text-lg">
-            {answerFirstSummary}
-          </p>
           <a
             href="/new-year-offer"
             class="mt-8 inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-xl bg-[#171426] px-7 py-4 font-extrabold text-white shadow-xl shadow-indigo-950/20 transition hover:-translate-y-0.5 hover:bg-indigo-900 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-primary/25 sm:w-auto"
@@ -193,19 +229,28 @@ const structuredData = JSON.stringify({
       </div>
     </section>
 
-    {localCaseStudy && (
-      <section class="py-16 md:py-20">
-        <div class="mx-auto max-w-7xl px-6">
-          <div class="max-w-3xl">
-            <p class="text-sm font-bold uppercase tracking-[0.18em] text-brand-secondary">Local Case Study</p>
-            <h2 class="mt-3 text-2xl font-extrabold tracking-tight text-brand-text md:text-3xl">
-              A local business challenge in {cityName}
-            </h2>
-            <p class="mt-5 text-base leading-7 text-gray-600">{localCaseStudy}</p>
-          </div>
+    <section class="py-16 md:py-20">
+      <div class="mx-auto max-w-7xl px-6">
+        <div class="max-w-3xl">
+          <p class="text-sm font-bold uppercase tracking-[0.18em] text-brand-secondary">Recent Work in {cityName}</p>
+          <h2 class="mt-3 text-2xl font-extrabold tracking-tight text-brand-text md:text-3xl">
+            Website project example for {industry.name.toLowerCase()}
+          </h2>
+          {localCaseStudy ? (
+            <>
+              <p class="mt-5 text-sm font-semibold text-gray-500">
+                Illustrative scenario only; this is not a verified client project or a measured result.
+              </p>
+              <p class="mt-3 text-base leading-7 text-gray-600">{localCaseStudy}</p>
+            </>
+          ) : (
+            <p class="mt-5 text-base leading-7 text-gray-600">
+              We do not have a verified project story published for {cityName} yet. For a {industry.name.toLowerCase()} website here, we would start by clarifying the services and customer questions described above, then shape the page around the local context: {city.localInsight}
+            </p>
+          )}
         </div>
-      </section>
-    )}
+      </div>
+    </section>
 
     {topNeighborhoods.length > 0 && (
       <section class="border-y border-gray-100 bg-white/70 py-16 md:py-20">
