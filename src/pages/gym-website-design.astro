@@ -1,0 +1,8 @@
+---
+import NicheWebsiteDesignPage from '../components/NicheWebsiteDesignPage.astro';
+import { nicheWebsiteDesignPages } from '../data/niche-website-design';
+
+export const prerender = true;
+---
+
+<NicheWebsiteDesignPage page={nicheWebsiteDesignPages.gym} />
