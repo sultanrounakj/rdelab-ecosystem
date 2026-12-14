@@ -107,7 +107,6 @@ let browserSupabase: ReturnType<typeof getBrowserClient> | null = null;
 let scanUserId: string | null = null;
 let scanAuthReady = false;
 let scanAuthError: string | null = null;
-let scanAuthPromise: Promise<void> | null = null;
 let scanHistoryRequest = 0;
 let projects = loadProjects();
 let activeProjectId = '';
@@ -137,7 +136,6 @@ function makeButton(label: string, className: string, onClick: () => void) {
 }
 
 class ScanLimitError extends Error {}
-class ScanTrackingError extends Error {}
 
 function showScanSignupDialog() {
   if (!scanAuthDialog || scanAuthDialog.open) return;
@@ -181,7 +179,7 @@ function updateScanAuthUi() {
 }
 
 function initializeScanAuth() {
-  scanAuthPromise = (async () => {
+  void (async () => {
     try {
       browserSupabase = getBrowserClient();
       browserSupabase.auth.onAuthStateChange((_event, session) => {
@@ -214,29 +212,41 @@ function initializeScanAuth() {
 }
 
 async function reserveScanCredit(targetUrl: string) {
-  if (!browserSupabase || !scanUserId) {
-    throw new ScanTrackingError('Sign in to scan websites and save your history.');
+  if (!browserSupabase || !scanUserId) return null;
+
+  let result;
+  try {
+    result = await browserSupabase.rpc('reserve_seo_scan', {
+      p_target_url: targetUrl,
+    });
+  } catch (error) {
+    if (isGuestAuthError(error) || (isRecord(error) && error.code === '28000')) {
+      scanUserId = null;
+      updateScanAuthUi();
+      return null;
+    }
+    console.error('SEO scan usage could not be reserved; continuing without scan history.', error);
+    return null;
   }
 
-  const { data, error } = await browserSupabase.rpc('reserve_seo_scan', {
-    p_target_url: targetUrl,
-  });
+  const { data, error } = result;
   if (error) {
     if (error.message.includes('daily_scan_limit_reached')) {
       throw new ScanLimitError('You have used all 10 scans for today. Your allowance resets at midnight UTC.');
     }
-    if (error.code === '28000') {
+    if (error.code === '28000' || isGuestAuthError(error)) {
       scanUserId = null;
       updateScanAuthUi();
-      throw new ScanTrackingError('Your sign-in has expired. Sign in again to continue scanning.');
+      return null;
     }
-    console.error('SEO scan usage could not be reserved.', error);
-    throw new ScanTrackingError('Scan usage could not be verified. Please try again later.');
+    console.error('SEO scan usage could not be reserved; continuing without scan history.', error);
+    return null;
   }
 
   const reservation = data?.[0];
   if (!reservation?.scan_id || typeof reservation.scans_remaining !== 'number') {
-    throw new ScanTrackingError('Scan usage could not be verified. Please try again later.');
+    console.error('SEO scan reservation was incomplete; continuing without scan history.');
+    return null;
   }
   return {
     id: reservation.scan_id,
@@ -430,7 +440,7 @@ function persistPresets() {
 function updateProjectOptions() {
   if (!projectSelect) return;
   projectSelect.replaceChildren();
-  const placeholder = createElement('option', '', 'No project selected');
+  const placeholder = createElement('option', '', 'Direct URL scan');
   placeholder.value = '';
   projectSelect.append(placeholder);
   for (const project of projects) {
@@ -669,7 +679,7 @@ function renderView() {
   const meta = currentMeta();
   const isDefault = activeView === 'site.overview';
   if (viewTitle) viewTitle.textContent = isDefault ? 'Website SEO Checker & Site Explorer' : meta.title;
-  const projectName = projects.find((project) => project.id === activeProjectId)?.name ?? 'No project selected';
+  const projectName = projects.find((project) => project.id === activeProjectId)?.name ?? 'Direct URL scan';
   if (viewBreadcrumb) viewBreadcrumb.textContent = `${meta.group} · ${projectName}`;
   if (viewDescription) {
     viewDescription.textContent = isDefault
@@ -784,7 +794,7 @@ function renderInspectionView(meta: ViewMeta) {
       errorPanel.append(createElement(
         'p',
         'mt-2 pl-9 text-sm leading-6 text-amber-900/80',
-        'This website restricts external scanning. You can still scan your own verified domains (like rdelab.in).',
+        'This browser-based scan is limited by the target site’s CORS policy. Try a URL that allows cross-origin requests.',
       ));
     } else {
       errorPanel.append(createElement('p', 'mt-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-semibold text-red-700', scanError));
@@ -1268,16 +1278,6 @@ async function readHtmlResponse(response: Response) {
 
 async function scanTarget() {
   if (!domainInput || !protocolSelect || !scanButton || scanInProgress) return;
-  if (scanAuthPromise) await scanAuthPromise;
-  if (scanAuthError) {
-    setScanStatus(scanAuthError, true);
-    return;
-  }
-  if (!scanUserId) {
-    setScanStatus('Sign up or log in to scan websites and save your history.', true);
-    showScanSignupDialog();
-    return;
-  }
 
   let target: URL;
   try {
@@ -1302,13 +1302,17 @@ async function scanTarget() {
   if (scopeSelect) scopeSelect.disabled = true;
   if (projectSelect) projectSelect.disabled = true;
   selectView('site.page-inspect', false);
-  setScanStatus('Checking your daily scan allowance…', false, true);
+  setScanStatus('Fetching the live page for inspection…', false, true);
   syncUrl();
   let scanHistoryId: string | null = null;
+  let scansRemaining: number | null = null;
   try {
     const reservation = await reserveScanCredit(target.href);
-    scanHistoryId = reservation.id;
-    setScanStatus(`Scan reserved · ${reservation.remaining} remaining today. Fetching live page…`, false, true);
+    if (reservation) {
+      scanHistoryId = reservation.id;
+      scansRemaining = reservation.remaining;
+      setScanStatus(`Scan reserved · ${reservation.remaining} remaining today. Fetching live page…`, false, true);
+    }
 
     const response = await fetch(target.href, {
       method: 'GET',
@@ -1328,12 +1332,16 @@ async function scanTarget() {
     const sourceUrl = response.url || target.href;
     latestScan = inspectHtml(html, sourceUrl, response.status);
     syncUrl(true);
-    try {
-      await finishScanHistory(reservation.id, 'success');
-      setScanStatus(`Page inspection complete · ${reservation.remaining} scans remaining today.`);
-    } catch (error) {
-      console.error('The scan completed but its history status was not updated.', error);
-      setScanStatus('Scan complete, but its history status could not be updated.', true);
+    if (scanHistoryId && scansRemaining !== null) {
+      try {
+        await finishScanHistory(scanHistoryId, 'success');
+        setScanStatus(`Page inspection complete · ${scansRemaining} scans remaining today.`);
+      } catch (error) {
+        console.error('The scan completed but its history status was not updated.', error);
+        setScanStatus('Scan complete, but its history status could not be updated.', true);
+      }
+    } else {
+      setScanStatus('Page inspection complete.');
     }
   } catch (error) {
     console.error('Browser-based site inspection could not complete.', error);
@@ -1344,9 +1352,8 @@ async function scanTarget() {
         console.error('The failed scan could not be marked in history.', historyError);
       }
     }
-    if (error instanceof ScanLimitError || error instanceof ScanTrackingError) {
+    if (error instanceof ScanLimitError) {
       scanError = error.message;
-      if (!scanUserId && error instanceof ScanTrackingError) showScanSignupDialog();
     } else if (error instanceof TypeError && error.message.toLowerCase().includes('failed to fetch')) {
       scanError = "Scan Blocked by Target Site's Security.";
       scanErrorType = 'cors';
