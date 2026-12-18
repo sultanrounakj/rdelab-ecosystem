@@ -9,7 +9,7 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "deploy:cloudflare": "npm run build && wrangler deploy --config dist/server/wrangler.json",
+    "deploy:cloudflare": "npm run build && wrangler deploy --config dist/server/wrangler.json --name rdelab-ecosystem",
     "astro": "astro"
   },
   "dependencies": {
