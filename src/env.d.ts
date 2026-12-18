@@ -8,9 +8,13 @@ declare global {
   interface Env {
     PUBLIC_SUPABASE_URL: string;
     PUBLIC_SUPABASE_ANON_KEY: string;
+    SUPABASE_URL?: string;
     HUNTER_API_KEY?: string;
     RAPIDAPI_KEY?: string;
-    SUPABASE_SERVICE_ROLE_KEY?: string;
+    RESEND_API_KEY?: string;
+    LAUNCHDESK_ADMIN_EMAIL?: string;
+    LAUNCHDESK_FROM_EMAIL?: string;
+    LAUNCHDESK_IP_SALT?: string;
   }
 
   interface ImportMetaEnv {
@@ -18,7 +22,6 @@ declare global {
     readonly PUBLIC_ADSENSE_ENABLED?: string;
     readonly PUBLIC_ADSENSE_CLIENT_ID?: string;
     readonly PUBLIC_ADSENSE_CONTENT_SLOT_ID?: string;
-    readonly SUPABASE_SERVICE_ROLE_KEY?: string;
   }
 
   namespace App {

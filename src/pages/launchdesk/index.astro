@@ -1,0 +1,442 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import PublicFooter from '../../components/PublicFooter.astro';
+import PublicNav from '../../components/PublicNav.astro';
+import LeadForm from '../../components/launchdesk/LeadForm.tsx';
+import {
+  FOUNDING_OFFER,
+  PACKAGES,
+  QUICK_FIX,
+  RETAINER,
+  formatRange,
+} from '../../lib/launchdesk/packages';
+
+const CAL_LINK = 'https://cal.com/rdelab/15min';
+const CONTACT_NUMBER = '+917028128121';
+const CONTACT_NUMBER_DISPLAY = '+91 7028128121';
+const CALL = `tel:${CONTACT_NUMBER}`;
+const WHATSAPP = `https://wa.me/${CONTACT_NUMBER.slice(1)}?text=${encodeURIComponent("Hi, I'd like to know more about LaunchDesk.")}`;
+
+const whyUs = [
+  {
+    title: 'Fixed price, no surprises',
+    description: 'Agree on the scope, price, and delivery window before work begins.',
+  },
+  {
+    title: 'Local — Patna timezone, WhatsApp-first',
+    description: 'Talk with a local team on IST hours and get practical updates on WhatsApp.',
+  },
+  {
+    title: 'Production-grade, not template-grade',
+    description: 'Get a fast, reliable website shaped around your business and its workflows.',
+  },
+  {
+    title: 'You own everything',
+    description: 'Your website, content, and accounts stay yours, without platform lock-in.',
+  },
+];
+
+const portfolio = [
+  { slug: 'therounak', name: 'Therounak', category: 'Bridal makeup · Patna', detail: 'A focused digital presence for a local bridal makeup artist.' },
+  { slug: 'iconi', name: 'iConi', category: 'AI social platform', detail: 'A social platform connecting people with AI-powered experiences.' },
+  { slug: 'rdelab-in', name: 'rdelab.in', category: 'SaaS ecosystem', detail: 'Rdelab’s connected software products, services, and resources.' },
+];
+
+const faqItems = [
+  {
+    question: 'How long does a LaunchDesk project take?',
+    answer: 'Most Starter projects take 7–10 days and Growth projects take 14–21 days. Pro projects typically take 4–8 weeks. We confirm a delivery window after agreeing on scope and receiving the content and access needed to begin.',
+  },
+  {
+    question: 'Can you work with businesses outside Patna?',
+    answer: 'Yes. We work remotely with businesses across Bihar and beyond, and coordinate through WhatsApp and calls in India Standard Time.',
+  },
+  {
+    question: 'Will I own my website and accounts?',
+    answer: 'Yes. Your website, content, domain, and business accounts remain yours. We will confirm access and handover details as part of the project scope.',
+  },
+  {
+    question: 'Can you add online payments to my website?',
+    answer: 'Yes. We can integrate Razorpay or Stripe where appropriate. You will need to own and approve the payment-provider account, and any provider fees are separate from our project price.',
+  },
+  {
+    question: 'Can I upgrade to another package later?',
+    answer: 'Yes. We can plan an upgrade as a follow-on project, with its own agreed scope, price, and timeline.',
+  },
+  {
+    question: 'What if I need changes after launch?',
+    answer: 'You can choose ongoing retainer support or request a small, separately scoped Quick Fix. We will confirm the work and price before making changes.',
+  },
+];
+
+const serviceStructuredData = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'Service',
+  name: 'Rdelab LaunchDesk',
+  description: 'Booking websites, online payments, and local SEO for Patna businesses.',
+  serviceType: ['Website design and development', 'Online payment integration', 'Local SEO'],
+  provider: {
+    '@type': 'Organization',
+    name: 'Rdelab Technologies Pvt Ltd',
+    url: 'https://rdelab.in',
+    address: {
+      '@type': 'PostalAddress',
+      addressLocality: 'Patna',
+      addressRegion: 'Bihar',
+      addressCountry: 'IN',
+    },
+  },
+  areaServed: [
+    { '@type': 'City', name: 'Patna' },
+    { '@type': 'AdministrativeArea', name: 'Bihar' },
+  ],
+  offers: PACKAGES.map((item) => ({
+    '@type': 'Offer',
+    name: item.name,
+    priceCurrency: 'INR',
+    priceSpecification: {
+      '@type': 'PriceSpecification',
+      priceCurrency: 'INR',
+      minPrice: item.inr[0],
+      maxPrice: item.inr[1],
+    },
+  })),
+}).replace(/</g, '\\u003c');
+
+const faqStructuredData = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqItems.map(({ question, answer }) => ({
+    '@type': 'Question',
+    name: question,
+    acceptedAnswer: {
+      '@type': 'Answer',
+      text: answer,
+    },
+  })),
+}).replace(/</g, '\\u003c');
+
+const foundingPrice = FOUNDING_OFFER.price.toLocaleString('en-IN');
+const smallestMicroFix = Math.min(...QUICK_FIX.microFixes.map((item) => item.inr));
+---
+
+<Layout
+  title="LaunchDesk for Patna Businesses"
+  description="Launch a booking-ready, payment-enabled website with local SEO for your Patna business. Clear packages, fixed scope, and practical support from Rdelab."
+>
+  <PublicNav />
+
+  <main class="overflow-hidden bg-brand-bg pt-20 text-brand-text dark:bg-slate-950 dark:text-slate-100">
+    <script type="application/ld+json" set:html={serviceStructuredData} />
+    <script type="application/ld+json" set:html={faqStructuredData} />
+
+    <section class="relative isolate overflow-hidden px-6 pb-20 pt-16 md:pb-28 md:pt-24">
+      <div class="pointer-events-none absolute -right-32 -top-20 -z-10 h-96 w-96 rounded-full bg-indigo-200/50 blur-[110px] dark:bg-indigo-500/15"></div>
+      <div class="pointer-events-none absolute -bottom-28 -left-32 -z-10 h-96 w-96 rounded-full bg-orange-100/70 blur-[110px] dark:bg-orange-500/10"></div>
+      <div class="mx-auto max-w-7xl">
+        <div class="max-w-4xl">
+          <span class="inline-flex items-center gap-2 rounded-full border border-indigo-100 bg-white/80 px-4 py-2 text-xs font-extrabold uppercase tracking-[0.16em] text-brand-primary shadow-sm backdrop-blur dark:border-slate-700 dark:bg-slate-900/80">
+            <span class="h-2 w-2 rounded-full bg-brand-secondary"></span>
+            RDELAB LAUNCHDESK
+          </span>
+          <h1 class="mt-7 text-4xl font-extrabold leading-[1.05] tracking-tight text-brand-text dark:text-white md:text-7xl">
+            Launch your business online in 2 weeks.
+          </h1>
+          <p class="mt-6 max-w-3xl text-lg leading-8 text-gray-600 dark:text-slate-300 md:text-xl">
+            Booking websites, online payments, and local SEO for Patna businesses. Fixed price. Real results. Reference:
+            <a href="https://therounak.com" target="_blank" rel="noopener noreferrer" class="font-bold text-brand-primary underline decoration-brand-primary/30 underline-offset-4 hover:decoration-brand-primary">
+              therounak.com
+            </a>.
+          </p>
+          <div class="mt-9 flex flex-col gap-3 sm:flex-row">
+            <a
+              href={CAL_LINK}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex min-h-12 items-center justify-center rounded-xl bg-brand-primary px-6 py-3.5 text-sm font-extrabold text-white shadow-lg shadow-brand-primary/25 transition hover:-translate-y-0.5 hover:bg-indigo-600 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-primary/25"
+            >
+              Book free 15-min discovery
+            </a>
+            <a
+              href={WHATSAPP}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex min-h-12 items-center justify-center rounded-xl border border-gray-200 bg-white px-6 py-3.5 text-sm font-extrabold text-brand-text shadow-sm transition hover:border-indigo-200 hover:text-brand-primary focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-primary/15 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:border-indigo-400"
+            >
+              WhatsApp us
+            </a>
+          </div>
+          <p class="mt-8 text-sm font-semibold leading-6 text-gray-500 dark:text-slate-400">
+            Rdelab Technologies Pvt Ltd · Founder: MD Sultan Ahmad · Patna, Bihar
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="border-y border-gray-100 bg-white/70 px-6 py-16 dark:border-slate-800 dark:bg-slate-900/50 md:py-20" aria-labelledby="why-launchdesk">
+      <div class="mx-auto max-w-7xl">
+        <div class="mb-9 max-w-2xl">
+          <p class="text-xs font-extrabold uppercase tracking-[0.18em] text-brand-primary">Why LaunchDesk</p>
+          <h2 id="why-launchdesk" class="mt-3 text-3xl font-extrabold tracking-tight text-brand-text dark:text-white md:text-4xl">
+            A clearer way to get online.
+          </h2>
+        </div>
+        <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {whyUs.map((item) => (
+            <article class="rounded-2xl border border-gray-100 bg-brand-card p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+              <span class="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-50 text-brand-primary dark:bg-indigo-400/10">✓</span>
+              <h3 class="mt-4 text-base font-extrabold text-brand-text dark:text-white">{item.title}</h3>
+              <p class="mt-2 text-sm leading-6 text-gray-600 dark:text-slate-300">{item.description}</p>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section id="packages" class="scroll-mt-28 px-6 py-20 md:py-24" aria-labelledby="packages-heading">
+      <div class="mx-auto max-w-7xl">
+        <div class="mb-10 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <p class="text-xs font-extrabold uppercase tracking-[0.18em] text-brand-secondary">Straightforward scope</p>
+            <h2 id="packages-heading" class="mt-2 text-3xl font-extrabold tracking-tight text-brand-text dark:text-white md:text-4xl">Packages</h2>
+          </div>
+          <div class="inline-flex self-start rounded-xl border border-gray-200 bg-white p-1 shadow-sm dark:border-slate-700 dark:bg-slate-900" role="group" aria-label="Choose package currency">
+            <button type="button" class="currency-btn rounded-lg bg-white px-4 py-2.5 text-sm font-extrabold text-brand-text transition dark:bg-slate-800 dark:text-slate-200" data-currency="INR" aria-pressed="false">
+              INR
+            </button>
+            <button type="button" class="currency-btn rounded-lg bg-white px-4 py-2.5 text-sm font-extrabold text-brand-text transition dark:bg-slate-800 dark:text-slate-200" data-currency="USD" aria-pressed="false">
+              USD
+            </button>
+          </div>
+        </div>
+
+        <div class="grid items-stretch gap-5 lg:grid-cols-3">
+          {PACKAGES.map((item) => (
+            <article class:list={[
+              'relative flex flex-col rounded-3xl border bg-brand-card p-6 shadow-sm dark:bg-slate-900 sm:p-7',
+              item.popular
+                ? 'border-brand-primary ring-2 ring-brand-primary/15 dark:border-indigo-400 dark:ring-indigo-400/20'
+                : 'border-gray-200 dark:border-slate-800',
+            ]}>
+              {item.popular && (
+                <span class="absolute -top-3 left-6 rounded-full bg-brand-primary px-3 py-1 text-[10px] font-extrabold uppercase tracking-wider text-white shadow-sm">
+                  Most popular
+                </span>
+              )}
+              <div>
+                <h3 class="text-xl font-extrabold text-brand-text dark:text-white">{item.name}</h3>
+                <p class="mt-2 min-h-12 text-sm leading-6 text-gray-600 dark:text-slate-300">{item.tagline}</p>
+                <p
+                  class="mt-5 text-2xl font-extrabold tracking-tight text-brand-primary"
+                  data-range-inr={formatRange(item.inr, 'INR')}
+                  data-range-usd={formatRange(item.usd, 'USD')}
+                >
+                  {formatRange(item.inr, 'INR')}
+                </p>
+                <p class="mt-1 text-xs font-semibold text-gray-500 dark:text-slate-400">One-time project · {item.timeline}</p>
+              </div>
+              <ul class="mt-6 flex-1 space-y-3 border-t border-gray-100 pt-5 text-sm text-gray-600 dark:border-slate-800 dark:text-slate-300">
+                {item.features.map((feature) => (
+                  <li class="flex items-start gap-2.5">
+                    <span class="mt-0.5 text-sm font-extrabold text-emerald-600 dark:text-emerald-400" aria-hidden="true">✓</span>
+                    <span>{feature}</span>
+                  </li>
+                ))}
+              </ul>
+              <a
+                href="#enquire"
+                class="mt-7 inline-flex min-h-11 items-center justify-center rounded-xl border border-gray-200 px-4 py-3 text-sm font-extrabold text-brand-text transition hover:border-brand-primary hover:text-brand-primary focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-primary/15 dark:border-slate-700 dark:text-slate-100 dark:hover:border-indigo-400"
+                aria-label={`Enquire about ${item.name}`}
+              >
+                Enquire about {item.name}
+              </a>
+            </article>
+          ))}
+        </div>
+
+        <div class="mt-6 flex flex-col gap-2 rounded-2xl border border-gray-200 bg-brand-card px-5 py-4 dark:border-slate-800 dark:bg-slate-900 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h3 class="font-extrabold text-brand-text dark:text-white">Ongoing care and improvements</h3>
+            <p class="mt-1 text-sm text-gray-600 dark:text-slate-300">Monthly retainer support for updates and smaller improvements.</p>
+          </div>
+          <p class="text-lg font-extrabold text-brand-primary">
+            <span data-range-inr={formatRange(RETAINER.inr, 'INR')} data-range-usd={formatRange(RETAINER.usd, 'USD')}>
+              {formatRange(RETAINER.inr, 'INR')}
+            </span>
+            <span class="text-sm font-semibold text-gray-500 dark:text-slate-400"> / month</span>
+          </p>
+        </div>
+
+        <aside class="mt-6 rounded-2xl border border-amber-200 bg-amber-50 px-5 py-5 dark:border-amber-400/30 dark:bg-amber-400/10 sm:px-7">
+          <p class="text-sm font-extrabold leading-6 text-amber-950 dark:text-amber-100">
+            Founding-client offer — {FOUNDING_OFFER.slots} slots · ₹{foundingPrice} · {FOUNDING_OFFER.note}
+          </p>
+        </aside>
+      </div>
+    </section>
+
+    <section class="border-y border-gray-100 bg-white/70 px-6 py-20 dark:border-slate-800 dark:bg-slate-900/50 md:py-24" aria-labelledby="portfolio-heading">
+      <div class="mx-auto max-w-7xl">
+        <div class="mb-9 max-w-2xl">
+          <p class="text-xs font-extrabold uppercase tracking-[0.18em] text-brand-primary">Selected work</p>
+          <h2 id="portfolio-heading" class="mt-2 text-3xl font-extrabold tracking-tight text-brand-text dark:text-white md:text-4xl">Built for real products and businesses.</h2>
+        </div>
+        <div class="grid gap-5 md:grid-cols-3">
+          {portfolio.map((item, index) => (
+            <a
+              href={`/work/${item.slug}`}
+              class="group rounded-3xl border border-gray-100 bg-brand-card p-6 shadow-sm transition hover:-translate-y-1 hover:border-indigo-200 hover:shadow-lg dark:border-slate-800 dark:bg-slate-900 dark:hover:border-indigo-400/50"
+            >
+              <div class:list={[
+                'flex h-12 w-12 items-center justify-center rounded-2xl text-sm font-extrabold text-white',
+                index === 0 ? 'bg-gradient-to-br from-orange-400 to-rose-500' : index === 1 ? 'bg-gradient-to-br from-violet-500 to-indigo-600' : 'bg-gradient-to-br from-indigo-500 to-blue-700',
+              ]} aria-hidden="true">
+                {item.name.slice(0, 2)}
+              </div>
+              <p class="mt-5 text-xs font-extrabold uppercase tracking-[0.14em] text-brand-primary">{item.category}</p>
+              <h3 class="mt-2 text-xl font-extrabold text-brand-text transition group-hover:text-brand-primary dark:text-white">{item.name}</h3>
+              <p class="mt-2 text-sm leading-6 text-gray-600 dark:text-slate-300">{item.detail}</p>
+              <span class="mt-5 inline-flex items-center gap-2 text-sm font-bold text-brand-primary">
+                View case study <span aria-hidden="true">→</span>
+              </span>
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="px-6 py-16 md:py-20" aria-labelledby="quick-fix-heading">
+      <div class="mx-auto max-w-7xl">
+        <div class="flex flex-col gap-5 rounded-3xl border border-indigo-100 bg-gradient-to-br from-white via-indigo-50/60 to-orange-50/50 p-6 shadow-sm dark:border-slate-800 dark:from-slate-900 dark:via-slate-900 dark:to-indigo-950/60 sm:flex-row sm:items-center sm:justify-between sm:p-8">
+          <div>
+            <p class="text-xs font-extrabold uppercase tracking-[0.16em] text-brand-secondary">A smaller fix, without a big project</p>
+            <h2 id="quick-fix-heading" class="mt-2 text-2xl font-extrabold tracking-tight text-brand-text dark:text-white">Quick Fix Clinic</h2>
+            <p class="mt-3 text-sm leading-7 text-gray-600 dark:text-slate-300">
+              30-min ₹{QUICK_FIX.consult30.inr.toLocaleString('en-IN')} / ${QUICK_FIX.consult30.usd}
+              <span class="px-1" aria-hidden="true">·</span>
+              60-min ₹{QUICK_FIX.consult60.inr.toLocaleString('en-IN')} / ${QUICK_FIX.consult60.usd}
+              <span class="px-1" aria-hidden="true">·</span>
+              Micro-fixes from ₹{smallestMicroFix.toLocaleString('en-IN')}
+            </p>
+          </div>
+          <a href="/launchdesk/quick-fix" class="inline-flex shrink-0 items-center justify-center rounded-xl border border-gray-200 bg-white px-5 py-3 text-sm font-extrabold text-brand-text transition hover:border-brand-primary hover:text-brand-primary focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-primary/15 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:border-indigo-400">
+            Explore Quick Fix
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section id="enquire" class="scroll-mt-28 border-y border-gray-100 bg-white/70 px-6 py-20 dark:border-slate-800 dark:bg-slate-900/50 md:py-24" aria-labelledby="enquire-heading">
+      <div class="mx-auto grid max-w-7xl items-start gap-10 lg:grid-cols-[0.85fr_1.15fr] lg:gap-16">
+        <div>
+          <p class="text-xs font-extrabold uppercase tracking-[0.18em] text-brand-primary">Start a conversation</p>
+          <h2 id="enquire-heading" class="mt-3 text-3xl font-extrabold tracking-tight text-brand-text dark:text-white md:text-4xl">Tell us about your business</h2>
+          <p class="mt-4 text-base leading-7 text-gray-600 dark:text-slate-300">
+            Call <a href={CALL} class="font-bold text-brand-primary hover:underline">{CONTACT_NUMBER_DISPLAY}</a> or
+            <a href={WHATSAPP} target="_blank" rel="noopener noreferrer" class="ml-1 font-bold text-brand-primary hover:underline">WhatsApp us</a>.
+            We reply within one business day (IST).
+          </p>
+        </div>
+        <LeadForm client:load />
+      </div>
+    </section>
+
+    <section class="px-6 py-20 md:py-24" aria-labelledby="faq-heading">
+      <div class="mx-auto max-w-4xl">
+        <div class="mb-8 text-center">
+          <p class="text-xs font-extrabold uppercase tracking-[0.18em] text-brand-secondary">Good to know</p>
+          <h2 id="faq-heading" class="mt-2 text-3xl font-extrabold tracking-tight text-brand-text dark:text-white md:text-4xl">Frequently asked questions</h2>
+        </div>
+        <div class="space-y-3">
+          {faqItems.map((item) => (
+            <details class="group rounded-2xl border border-gray-200 bg-brand-card px-5 py-4 shadow-sm open:border-indigo-200 dark:border-slate-800 dark:bg-slate-900 dark:open:border-indigo-400/40">
+              <summary class="flex cursor-pointer list-none items-center justify-between gap-4 text-left font-bold text-brand-text marker:content-none dark:text-slate-100">
+                {item.question}
+                <span class="shrink-0 text-brand-primary transition group-open:rotate-45" aria-hidden="true">+</span>
+              </summary>
+              <p class="mt-3 border-t border-gray-100 pt-3 text-sm leading-7 text-gray-600 dark:border-slate-800 dark:text-slate-300">{item.answer}</p>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="px-6 pb-20 md:pb-24">
+      <div class="mx-auto max-w-7xl">
+        <div class="relative isolate overflow-hidden rounded-3xl bg-brand-text px-6 py-12 text-center shadow-2xl md:px-12 md:py-16">
+          <div class="pointer-events-none absolute -left-20 -top-24 -z-10 h-64 w-64 rounded-full bg-brand-primary/40 blur-3xl"></div>
+          <div class="pointer-events-none absolute -bottom-28 -right-10 -z-10 h-72 w-72 rounded-full bg-brand-secondary/25 blur-3xl"></div>
+          <p class="relative text-xs font-extrabold uppercase tracking-[0.18em] text-indigo-200">Your next step starts here</p>
+          <h2 class="relative mx-auto mt-3 max-w-3xl text-3xl font-extrabold tracking-tight text-white md:text-5xl">
+            Ready to launch your business online?
+          </h2>
+          <div class="relative mt-8 flex flex-col justify-center gap-3 sm:flex-row">
+            <a href={CAL_LINK} target="_blank" rel="noopener noreferrer" class="inline-flex min-h-12 items-center justify-center rounded-xl bg-white px-6 py-3.5 text-sm font-extrabold text-brand-primary shadow-lg transition hover:-translate-y-0.5 hover:bg-indigo-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-white/40">
+              Book free 15-min discovery
+            </a>
+            <a href={WHATSAPP} target="_blank" rel="noopener noreferrer" class="inline-flex min-h-12 items-center justify-center rounded-xl border border-white/30 bg-white/10 px-6 py-3.5 text-sm font-extrabold text-white transition hover:bg-white/20 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-white/40">
+              WhatsApp us
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <PublicFooter />
+
+  <script is:inline>
+    (() => {
+      const storageKey = 'launchdesk_currency';
+      const buttons = Array.from(document.querySelectorAll('.currency-btn'));
+      const ranges = Array.from(document.querySelectorAll('[data-range-inr]'));
+      let storedCurrency = null;
+
+      try {
+        storedCurrency = window.localStorage.getItem(storageKey);
+      } catch {
+        storedCurrency = null;
+      }
+
+      const preferredCurrency = navigator.language.toLowerCase().includes('en-us') ? 'USD' : 'INR';
+      const initialCurrency = storedCurrency === 'USD' || storedCurrency === 'INR'
+        ? storedCurrency
+        : preferredCurrency;
+
+      const setCurrency = (currency) => {
+        ranges.forEach((element) => {
+          const value = currency === 'USD' ? element.dataset.rangeUsd : element.dataset.rangeInr;
+          if (value) element.textContent = value;
+        });
+
+        buttons.forEach((button) => {
+          const isActive = button.dataset.currency === currency;
+          button.setAttribute('aria-pressed', String(isActive));
+          button.classList.toggle('bg-brand-primary', isActive);
+          button.classList.toggle('text-white', isActive);
+          button.classList.toggle('shadow-sm', isActive);
+          button.classList.toggle('bg-white', !isActive);
+          button.classList.toggle('text-brand-text', !isActive);
+          button.classList.toggle('dark:bg-slate-800', !isActive);
+          button.classList.toggle('dark:text-slate-200', !isActive);
+        });
+
+        try {
+          window.localStorage.setItem(storageKey, currency);
+        } catch {
+          // Currency still updates for this page view when storage is unavailable.
+        }
+      };
+
+      buttons.forEach((button) => {
+        button.addEventListener('click', () => {
+          if (button.dataset.currency === 'USD' || button.dataset.currency === 'INR') {
+            setCurrency(button.dataset.currency);
+          }
+        });
+      });
+
+      setCurrency(initialCurrency);
+    })();
+  </script>
+</Layout>
